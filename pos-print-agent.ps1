@@ -229,6 +229,14 @@ function Convert-EscPosToText {
         if ($c -eq 0x1D) {
             $next = if ($i + 1 -lt $n) { $Bytes[$i + 1] } else { 0 }
             if ($next -eq 0x56) { $i += 4; [void]$sb.Append("`n------------ CUT -------------`n"); continue }
+            if ($next -eq 0x76 -and ($i + 7) -lt $n) {
+                # GS v 0 m xL xH yL yH raster image
+                $xL = [int]$Bytes[$i + 4]; $xH = [int]$Bytes[$i + 5]; $yL = [int]$Bytes[$i + 6]; $yH = [int]$Bytes[$i + 7]
+                $rasterBytes = ($xL + ($xH * 256)) * ($yL + ($yH * 256))
+                $i += 8 + $rasterBytes
+                [void]$sb.Append("[STRIKETHROUGH ITEM: VOIDED]`n")
+                continue
+            }
             if ($next -eq 0x6B -and ($i + 3) -lt $n) {
                 $len = [int]$Bytes[$i + 3]
                 $dataLen = [Math]::Max(0, [Math]::Min($len - 2, $n - ($i + 6)))
@@ -324,9 +332,13 @@ Add-Type -AssemblyName System.Drawing -ErrorAction SilentlyContinue
 
 function New-EscPosStrikethroughRow {
     param(
-        [string]$text,
+        [string]$Qty = "1 x",
+        [string]$ItemName = "AA'S",
+        [string]$Price = "20.00",
+        [string]$Total = "20.00",
+        [string]$text = "",
         [int]$width = 384,
-        [int]$height = 28
+        [int]$height = 50
     )
 
     try {
@@ -335,24 +347,61 @@ function New-EscPosStrikethroughRow {
         $g.Clear([System.Drawing.Color]::White)
         $g.TextRenderingHint = [System.Drawing.Text.TextRenderingHint]::SingleBitPerPixelGridFit
 
-        $font = New-Object System.Drawing.Font("Lucida Console", 11, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+        # Normal font for Qty, VOID, Price, Total (crisp, bold, 18px)
+        $fontNormal = New-Object System.Drawing.Font("Consolas", 18, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+        # Extra large font for voided product name (makes it very clear and big for elderly buyers)
+        $fontLarge  = New-Object System.Drawing.Font("Consolas", 25, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
         $brush = [System.Drawing.Brushes]::Black
 
-        $rect = New-Object System.Drawing.RectangleF(0, 0, $width, $height)
-        $fmt = New-Object System.Drawing.StringFormat
-        $fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
-        $fmt.Alignment = [System.Drawing.StringAlignment]::Near
+        if ($text -and -not $ItemName) {
+            # Direct text fallback
+            $rect = New-Object System.Drawing.RectangleF(0, 0, $width, $height)
+            $fmt = New-Object System.Drawing.StringFormat
+            $fmt.LineAlignment = [System.Drawing.StringAlignment]::Center
+            $fmt.Alignment = [System.Drawing.StringAlignment]::Near
+            $g.DrawString($text, $fontNormal, $brush, $rect, $fmt)
+            $fmt.Dispose()
+        } else {
+            # Right side: "VOID  20.00  20.00"
+            $rightText = "VOID  {0,6}  {1,6}" -f $Price, $Total
+            $rightSz = $g.MeasureString($rightText, $fontNormal)
+            $rightX = $width - $rightSz.Width
 
-        $g.DrawString($text, $font, $brush, $rect, $fmt)
+            # Left side: Qty "1 x "
+            $qtyText = "$Qty "
+            $qtySz = $g.MeasureString($qtyText, $fontNormal)
+            $g.DrawString($qtyText, $fontNormal, $brush, 0, [int](($height - $qtySz.Height) / 2))
 
-        # Draw solid horizontal strike line right through the middle of the text
-        $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 2)
+            # Center/Middle: Product Name in LARGE BOLD font (enhanced size for elderly buyers)
+            $availWidth = $rightX - $qtySz.Width
+            $name = $ItemName
+            $nameFont = $fontLarge
+            $nameSz = $g.MeasureString($name, $nameFont)
+            if ($nameSz.Width -gt $availWidth) {
+                # If longer name, use 20px so it fits nicely
+                $nameFont = New-Object System.Drawing.Font("Consolas", 20, [System.Drawing.FontStyle]::Bold, [System.Drawing.GraphicsUnit]::Pixel)
+                $nameSz = $g.MeasureString($name, $nameFont)
+                if ($nameSz.Width -gt $availWidth) {
+                    while ($name.Length -gt 3 -and $g.MeasureString($name + "..", $nameFont).Width -gt $availWidth) {
+                        $name = $name.Substring(0, $name.Length - 1)
+                    }
+                    $name = $name + ".."
+                    $nameSz = $g.MeasureString($name, $nameFont)
+                }
+            }
+
+            $g.DrawString($name, $nameFont, $brush, ($qtySz.Width - 2), [int](($height - $nameSz.Height) / 2))
+            $g.DrawString($rightText, $fontNormal, $brush, $rightX, [int](($height - $rightSz.Height) / 2))
+        }
+
+        # Solid horizontal strike line right through the middle
+        $pen = New-Object System.Drawing.Pen([System.Drawing.Color]::Black, 4)
         $midY = [int]($height / 2)
         $g.DrawLine($pen, 0, $midY, $width, $midY)
 
         $pen.Dispose()
-        $font.Dispose()
-        $fmt.Dispose()
+        $fontNormal.Dispose()
+        $fontLarge.Dispose()
         $g.Dispose()
 
         # Convert to ESC/POS raster bit-image (GS v 0)
@@ -383,10 +432,10 @@ function New-EscPosStrikethroughRow {
         }
 
         $bmp.Dispose()
-        return $ms.ToArray()
+        return , [byte[]]$ms.ToArray()
     } catch {
         $enc = [System.Text.Encoding]::GetEncoding("ISO-8859-1")
-        return $enc.GetBytes($text + "`n")
+        return , [byte[]]$enc.GetBytes("$Qty $ItemName VOID $Price $Total`n")
     }
 }
 
@@ -431,21 +480,23 @@ function New-EscPosReceipt {
     $bw.Write($enc.GetBytes("QTY  ITEM         PRICE    TOTAL`n"))
     $bw.Write($enc.GetBytes("--------------------------------`n"))
 
-    # Items
+    # Items (Bold and clear for elderly readability)
     if ($data.items) {
+        $bw.Write([byte[]]@(0x1B, 0x45, 0x01)) # Bold on for items
         foreach ($it in $data.items) {
             $qtyVal = if ($it.qty) { [double]$it.qty } else { 1.0 }
             $priceVal = if ($it.price) { [double]$it.price } else { 0.0 }
             $qtyStr = "$qtyVal x"
             $nameStr = "$($it.name)"
-            if ($nameStr.Length -gt 16) { $nameStr = $nameStr.Substring(0, 16) }
+            if ($nameStr.Length -gt 13) { $nameStr = $nameStr.Substring(0, 13) }
             $priceStr = [string]::Format("{0:N2}", $priceVal)
             $totalStr = [string]::Format("{0:N2}", ($qtyVal * $priceVal))
             
-            # Format: "1 x  Item Name       25.00  25.00"
-            $line = "{0,-4} {1,-14} {2,6} {3,6}`n" -f $qtyStr, $nameStr, $priceStr, $totalStr
+            # Format: "1 x  Item Name    25.00  25.00" (32 columns)
+            $line = "{0,-4} {1,-13} {2,6} {3,6}`n" -f $qtyStr, $nameStr, $priceStr, $totalStr
             $bw.Write($enc.GetBytes($line))
         }
+        $bw.Write([byte[]]@(0x1B, 0x45, 0x00)) # Bold off
     }
 
     $bw.Write($enc.GetBytes("--------------------------------`n"))
@@ -763,7 +814,7 @@ function New-EscPosVoidReceipt {
     $bw.Write([byte[]]@(0x1B, 0x61, 0x01)) # Center
     $bw.Write([byte[]]@(0x1B, 0x45, 0x01)) # Bold on
     $bw.Write([byte[]]@(0x1D, 0x21, 0x11)) # Double size
-    $shopName = if ($data.shop_name) { $data.shop_name } else { "RE M STORE" }
+    $shopName = if ($data.shop_name) { $data.shop_name } else { "ProCast" }
     $bw.Write($enc.GetBytes("$shopName`n"))
     $bw.Write([byte[]]@(0x1D, 0x21, 0x00)) # Normal size
     $bw.Write([byte[]]@(0x1B, 0x45, 0x00)) # Bold off
@@ -781,10 +832,16 @@ function New-EscPosVoidReceipt {
 
     # Left align
     $bw.Write([byte[]]@(0x1B, 0x61, 0x00))
-    $bw.Write($enc.GetBytes("OR#:     $($data.order_ref)`n"))
-    $bw.Write($enc.GetBytes("CASHIER: $($data.cashier)`n"))
-    $bw.Write($enc.GetBytes("DATE:    $($data.date_time)`n"))
-    if ($data.reason) { $bw.Write($enc.GetBytes("REASON:  $($data.reason)`n")) }
+    $bw.Write($enc.GetBytes((Format-ReceiptLine "OR#:" "$($data.order_ref)" 32)))
+    $bw.Write($enc.GetBytes((Format-ReceiptLine "CASHIER:" "$($data.cashier)" 32)))
+    $bw.Write($enc.GetBytes((Format-ReceiptLine "DATE:" "$($data.date_time)" 32)))
+    if ($data.reason) {
+        if ($data.reason.Length -gt 23) {
+            $bw.Write($enc.GetBytes("REASON:  $($data.reason)`n"))
+        } else {
+            $bw.Write($enc.GetBytes((Format-ReceiptLine "REASON:" "$($data.reason)" 32)))
+        }
+    }
     $bw.Write($enc.GetBytes("--------------------------------`n"))
     $bw.Write($enc.GetBytes("QTY  ITEM         PRICE    TOTAL`n"))
     $bw.Write($enc.GetBytes("--------------------------------`n"))
@@ -814,23 +871,14 @@ function New-EscPosVoidReceipt {
             }
             if ($voidedQty -gt 0) {
                 $name = if ($it.product_name) { $it.product_name } else { "Item" }
-                if ($name.Length -gt 9) { $name = $name.Substring(0, 9) }
                 $tot = [string]::Format("{0:N2}", ($voidedQty * $price))
-                $voidText = "{0,-3} {1,-9} VOID {2,6} {3,6}" -f "$voidedQty x", $name, $priceFmt, $tot
                 
-                # Cross out voided item row with strike lines and raster line through text
-                $bw.Write($enc.GetBytes("--------------------------------`n"))
+                # Voided item row: enhanced product name with solid strikethrough (lines in red box removed)
                 $bw.Write($enc.GetBytes(">>> VOIDED (CROSSED OUT) <<<`n"))
-                $rasterLine = New-EscPosStrikethroughRow $voidText
+                $rasterLine = New-EscPosStrikethroughRow -Qty "$voidedQty x" -ItemName $name -Price $priceFmt -Total $tot
                 $bw.Write([byte[]]@($rasterLine))
-                $bw.Write($enc.GetBytes("--------------------------------`n"))
             }
         }
-    }
-
-    $hasVoided = ($data.items | Where-Object { (& $toNum $_.voided_qty) -gt 0 }).Count -gt 0
-    if (-not $hasVoided) {
-        $bw.Write($enc.GetBytes("--------------------------------`n"))
     }
 
     $cur = ""
@@ -838,7 +886,7 @@ function New-EscPosVoidReceipt {
     $netTotal  = & $toNum $data.net_total
 
     $bw.Write([byte[]]@(0x1B, 0x45, 0x01)) # Bold
-    $bw.Write($enc.GetBytes((Format-ReceiptLine "VOIDED / REFUNDED:" ([string]::Format("-{0:N2}", $voidedAmt)))))
+    $bw.Write($enc.GetBytes((Format-ReceiptLine "VOIDED / REFUNDED:" ([string]::Format("-{0:N2}", $voidedAmt)) 32)))
     $bw.Write([byte[]]@(0x1D, 0x21, 0x01)) # Double height
     $label = if ($isFullVoid) { "NEW TOTAL:" } else { "UPDATED TOTAL:" }
     $bw.Write($enc.GetBytes((Format-ReceiptLine $label ([string]::Format("{0:N2}", $netTotal)) 32)))
@@ -852,8 +900,8 @@ function New-EscPosVoidReceipt {
     $bw.Write($enc.GetBytes("________________________________`n`n"))
     $bw.Write($enc.GetBytes("Manager / Owner Authorization:`n`n"))
     $bw.Write($enc.GetBytes("________________________________`n`n"))
-    $bw.Write($enc.GetBytes("TRANSACTION VOID AUDIT SLIP`n"))
-    $bw.Write($enc.GetBytes("Please keep receipt for audit.`n`n"))
+    $bw.Write($enc.GetBytes("  TRANSACTION VOID AUDIT SLIP`n"))
+    $bw.Write($enc.GetBytes(" Please keep receipt for audit.`n`n"))
 
     # Feed and cut
     $bw.Write([byte[]]@(0x1B, 0x64, 4))
@@ -983,7 +1031,11 @@ while ($listener.IsListening) {
 
             $data = ConvertFrom-Json $body
             # Remove currency symbol for thermal receipts so no CP437 corrupt block characters appear
-            $data.currency = ""
+            if ($data.PSObject.Properties['currency']) {
+                $data.currency = ""
+            } else {
+                $data | Add-Member -NotePropertyName "currency" -NotePropertyValue "" -Force
+            }
 
             $printType = if ($data.type) { "$($data.type)" } else { "sale" }
             $jobRef = if ($data.ref) { "$($data.ref)" } elseif ($data.order_ref) { "$($data.order_ref)" } else { '' }

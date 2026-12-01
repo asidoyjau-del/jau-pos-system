@@ -1,205 +1,185 @@
-# 🛒 Smart POS & Inventory Management System
+# 🛒 ProCast POS — Online Cloud & Hybrid Local POS Platform
 
-A fast, lightweight, and modern **Point of Sale (POS) and Warehouse Inventory Management Web Application** designed for retail shops, grocery stores, and wholesale businesses.
+A fast, resilient, hybrid **Offline-First & Cloud-Synchronized Point-of-Sale (POS) and Multi-Unit Warehouse Inventory Management Platform** designed for retail shops, grocery stores, and wholesale businesses (built for store owners in **Lemery** transitioning from manual checkout ledgers and handwritten inventory to automated retail intelligence).
 
-Built with a responsive single-file PHP architecture, instant zero-reload SPA navigation, offline Progressive Web App (PWA) caching, AI-powered demand forecasting, multi-unit inventory tracking, hardware barcode scanning, and raw ESC/POS thermal printing with cash drawer automation.
+Built with a responsive single-file PHP architecture (`index.php`), a modular **Platform Super Admin Portal** (`platform-admin/`), instant zero-reload SPA navigation, offline Progressive Web App (PWA) caching, **ARIMA Sales & Inventory Demand Forecasting** (`ForecastingService.php`), **Apriori Market Basket Analysis**, **FEFO Expiration Alerts**, hardware barcode scanning, and **0-click ESC/POS thermal receipt printing** (including senior-friendly bold typography and raster strikethrough void audit slips).
 
 > **Author:** Arnolfo Reyes Asidoy Jr.  
-> **Compatibility:** PHP 8.0+ | PostgreSQL (Supabase / Render) | MySQL / MariaDB (Local XAMPP)
+> **Compatibility:** PHP 8.0+ (XAMPP PHP 8.2.12 / Docker `php:8.3-apache`) | PostgreSQL (Supabase / Render) | MySQL / MariaDB (Local XAMPP)  
+> **Download Local Offline POS Package (Google Drive):** [Download ProCast Local POS System](https://drive.google.com/drive/folders/1lpAmPaF-cdGidbJ8CJvEQOQ_e-3xkfPB?usp=drive_link)  
+> **Download XAMPP for Windows:** [Apache Friends — XAMPP Download](https://www.apachefriends.org/)
 
 ---
 
-## 🚀 Key Features
+## 📦 Download the Local Offline POS System
+
+Users who want to run **ProCast POS locally on a Windows 10 / Windows 11 PC or laptop** (with offline MySQL storage, 0-click USB thermal receipt printing, cash drawer kick, and automatic cloud synchronization) can download the complete local system folder here:
+
+- **Google Drive Download Link:** [https://drive.google.com/drive/folders/1lpAmPaF-cdGidbJ8CJvEQOQ_e-3xkfPB?usp=drive_link](https://drive.google.com/drive/folders/1lpAmPaF-cdGidbJ8CJvEQOQ_e-3xkfPB?usp=drive_link)
+- **XAMPP Prerequisites Download Link:** [https://www.apachefriends.org/](https://www.apachefriends.org/) *(Choose XAMPP for Windows with PHP 8.0+ / 8.2.x)*
+
+---
+
+## 🆕 Latest System Updates
+
+- **Zero-Click Thermal Auto-Print & Senior-Friendly Void Receipts**:
+  - Updated `tryNativePrintAgent()` timeout to `5000ms` across both Online and Offline POS so USB thermal printers (`POS-58` / `XP-58` / `XP-80`) complete GDI+ raster transfer reliably without premature aborting.
+  - Added `New-EscPosStrikethroughRow` in `pos-print-agent.ps1` rendering voided product names in **large 25px Bold font** with a solid horizontal **4px strikethrough line** (`GS v 0` raster), removing corrupt CP437 currency glyphs (`г,█`) and duplicate divider lines.
+- **Platform Super Admin Portal & Account Lifecycle (`platform-admin/` + Migration `008`)**:
+  - Merged pending staff/cashier approvals directly into the Super Admin **Stores** management view (`pending_approval`, `active`, `suspended`, `rejected`).
+  - **7-Day Free Trial Lifecycle**: Newly approved store owners start in `TRIAL` mode for 7 days (`trial_ends_at`), automatically lock (`LOCKED`) upon expiry, and unlock via a Super Admin-issued **6-digit access code**.
+  - **Staff First-Login Verification**: Newly created staff/cashier accounts start in `PENDING` state and receive a 6-digit access code (emailed via Brevo and CC'd to the store owner) upon Super Admin approval.
+- **AI Demand Forecasting & Accuracy Verification (`ForecastingService.php`)**:
+  - Connects to the Cloud ARIMA & Apriori microservice (`https://pos-ml-api.onrender.com`, 23 store models + 70 Apriori rules) with 12-hour `forecast_cache` persistence and automatic fallback to a **7-day Weighted Moving Average (WMA) + Day-of-Week Seasonality** heuristic (`92.79%` overall accuracy / `7.21%` WAPE / `7.33%` MAPE on an 80/20 100-day seasonal backtest).
+
+---
+
+## 💻 Complete Local System Setup Guide (Google Drive + XAMPP on Windows)
+
+Follow these exact steps to download, extract, and run the **ProCast Local POS System** on a fresh Windows 10/11 PC or laptop:
+
+### Step 1: Download & Install XAMPP
+1. Go to [https://www.apachefriends.org/](https://www.apachefriends.org/) and download **XAMPP for Windows** (**PHP 8.0+**, verified on **PHP 8.2.12**).
+2. Run the installer and make sure **Apache**, **MySQL**, **PHP**, and **phpMyAdmin** are checked.
+3. Keep the default installation folder:
+   ```text
+   C:\xampp
+   ```
+   *(All built-in launchers such as `START-POS-LOCAL.bat` and `setup-xampp-windows.bat` expect XAMPP at `C:\xampp`.)*
+4. When **Windows Defender Firewall** prompts during setup, click **Allow access** for Apache and MySQL on Private networks.
+
+### Step 2: Start Apache & MySQL in XAMPP
+1. Open **XAMPP Control Panel** (`C:\xampp\xampp-control.exe`) as **Administrator**.
+2. Click **Start** next to **Apache** (Ports `80` / `443`) and **MySQL** (Port `3306`) until both badges turn green.
+3. **Common Port Conflict Fixes**:
+   - **Port `80` busy (Windows IIS / `W3SVC`)**: Open Command Prompt as Administrator and run `net stop W3SVC /y` (or run `setup-xampp-windows.bat` which handles this automatically).
+   - **Port `3306` busy**: Open `services.msc` and stop any separate `MySQL80` / MariaDB service before starting XAMPP MySQL.
+
+### Step 3: Download & Correctly Place the ProCast Files
+1. Open the Google Drive folder: **[https://drive.google.com/drive/folders/1lpAmPaF-cdGidbJ8CJvEQOQ_e-3xkfPB?usp=drive_link](https://drive.google.com/drive/folders/1lpAmPaF-cdGidbJ8CJvEQOQ_e-3xkfPB?usp=drive_link)**.
+2. Click **Download all** (Google Drive zips the folder) and wait for the `.zip` download to finish.
+3. Right-click the downloaded `.zip` file → **Extract All...** into `C:\xampp\htdocs\`.
+4. **Verify the exact folder structure inside `C:\xampp\htdocs\`** (avoid double-nested folders such as `C:\xampp\htdocs\offline_POS-System\offline_POS-System\`):
+   ```text
+   C:\xampp\htdocs\offline_POS-System\pos_system-main\Offline_Pos_System\
+   ```
+   Inside `Offline_Pos_System\`, you should immediately see `index.php`, `ForecastingService.php`, `pos-print-agent.ps1`, `setup-xampp-windows.bat`, `START-POS-LOCAL.bat`, and `.env.example`.
+   > **Tip:** If you prefer a shorter path like `C:\xampp\htdocs\ProCast\`, you may move the contents of `Offline_Pos_System\` there — just update `TARGET_URL` inside `START-POS-LOCAL.bat` to `http://localhost/ProCast/?page=dashboard`.
+5. **Enable Required PHP Extensions** *(or run `setup-xampp-windows.bat` once to do Steps 3–5 automatically)*:
+   - Open `C:\xampp\php\php.ini` and remove the leading `;` from:
+     `extension=gd`, `extension=bcmath`, `extension=curl`, `extension=mbstring`, `extension=openssl`, `extension=pdo_mysql`.
+   - Restart Apache in XAMPP Control Panel if you edited `php.ini`.
+   - *No `composer install` or `npm install` is needed to run the POS.*
+
+### Step 4: Create the Local Database in phpMyAdmin
+1. Open your browser and go to: **[http://localhost/phpmyadmin](http://localhost/phpmyadmin)**
+2. Click **New** in the left sidebar.
+3. Enter database name **`POS_System`** (or `pos_system`), select collation **`utf8mb4_unicode_ci`**, and click **Create**.
+4. **No manual `.sql` file import is needed** — on first launch, `index.php` automatically runs `installDbMysql()` (`SCHEMA_VERSION = 14`), creating all tables (`stores`, `users`, `categories`, `products`, `batches`, `deliveries`, `warehouse`, `transactions`, `transaction_items`, `void_logs`, `shifts`, `cash_movements`, `forecast_cache`, `ml_cache`, `settings`, `auth_tokens`, `product_sync_outbox`, etc.) and seeding the default owner account.
+
+### Step 5: Configure Environment (`.env.local`)
+Inside `C:\xampp\htdocs\offline_POS-System\pos_system-main\Offline_Pos_System\`, copy `.env.example` to **`.env.local`** (or edit the existing `.env.local`):
+
+```ini
+# Leave DATABASE_URL blank on local XAMPP so the app uses local MySQL
+DATABASE_URL=
+
+# Default XAMPP MySQL / MariaDB Connection
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_NAME=POS_System
+DB_USER=root
+DB_PASS=
+
+# Optional: Connect Local Till to Online Cloud System (must match Render SYNC_TOKEN)
+CLOUD_DATABASE_URL=https://jau-pos-system.onrender.com
+SYNC_TOKEN=[TO FILL IN: 64-hex token matching your Render deployment]
+
+# Optional: Uncomment below to bypass 6-digit online pairing on purely offline lab setups
+# POS_PAIRING_ENFORCE=0
+
+# Optional: Brevo Transactional Email (Password resets & 6-digit access codes)
+BREVO_API_KEY=[TO FILL IN]
+BREVO_SENDER_EMAIL=[TO FILL IN]
+BREVO_SENDER_NAME=ProCast POS
+```
+
+### Step 6: Launch, Create Shortcuts & Verify Hardware
+1. *(Recommended)* Double-click **`CREATE-DESKTOP-SHORTCUTS.bat`** to place **"ProCast POS (Local - Silent Auto-Print)"** and **"ProCast POS (Online Cloud - Silent Auto-Print)"** shortcuts on your Windows Desktop.
+2. Double-click **`START-POS-LOCAL.bat`** (or the Desktop shortcut). This automatically:
+   - Ensures Apache (`80`) and MySQL (`3306`) are running,
+   - Starts the background thermal print daemon (`pos-print-agent.ps1`) on **`http://127.0.0.1:9100`**,
+   - Launches Chrome/Edge in standalone `--kiosk-printing` mode at:
+     ```text
+     http://localhost/offline_POS-System/pos_system-main/Offline_Pos_System/?page=dashboard
+     ```
+   *(Alternative: Run `START-POS.bat` / `start-local.ps1` to use PHP's built-in server at `http://localhost:8000/index.php`.)*
+3. **Default Admin Login**:
+   - **Username:** `admin`
+   - **Password:** `admin123`
+   *(Cashier/Staff accounts have no hardcoded default — create them in **Settings → Users**.)*
+4. **Verify Thermal Printer & Cash Drawer**:
+   - Visit `http://127.0.0.1:9100/status` to confirm the print agent is online (`POS-58` / `XP-58`, or automatic text-preview test mode saved under `receipt-previews/` if no physical printer is attached).
+   - Open **Hardware Devices & Diagnostics** inside ProCast to run **Test Print**, **Kick Drawer**, **Test Camera**, **Test Label**, and **USB Scanner** verification.
+
+---
+
+## 🚀 Key System Features
 
 ### 1. 💳 Cashier POS Terminal & Checkout
-- **Instant Product Search & Filter**: Real-time barcode and keyword search, category filter pills, and quick-add cards with live store stock indicators.
-- **Cart & Fast Payment Hotkeys**: Purpose-built no-mouse keyboard navigation for high-volume cashier throughput:
-  - `↑` / `↓`: Navigate line items
-  - `←` / `→`: Step quantity down / up
-  - `0-9`: Direct quantity input on focused line
-  - `Enter`: Instant payment processing & cash tendered input
-  - `H`: Hold order / `E`: Recall held carts
-  - `C`: Clear cart / `X`: Exit cart modal
-- **Discounts & Price Overrides**: On-the-spot cart line item markdown modal.
-- **Universal Smart Auto-Print & Thermal Receipts**:
-  - **Zero-Click Windows 11 Silent Printing**: Automatically triggers receipt printing immediately after completing checkout without requiring manual user clicks.
-  - **Smart Dual-Engine Pipeline**: Probes the local ESC/POS Thermal Print Agent (`pos-print-agent.ps1` on port 9100) and seamlessly cascades to the isolated browser thermal print engine (`executeUniversalReceiptPrint`) if unreachable or on HTTPS origins.
-  - **Hardware Drawer Automation**: Triggers the solenoid cash drawer kick pulse automatically via ESC/POS command (`1B 70 00 19 FA`) upon checkout.
-  - **One-Click Desktop Launcher**: Run `CREATE-DESKTOP-SHORTCUT.bat` to place a pre-configured Windows 11 desktop shortcut with `--kiosk-printing` and local agent permissions.
+- **Instant Product Search & Filter**: Real-time barcode/keyword search, category filter pills, and stock indicators.
+- **No-Mouse Keyboard Shortcuts** *(press `?` anytime to view)*:
+  - Global: `Space` / `F2` (Open Cart), `V` (Void Order), `N` (New Product), `D` (New Delivery), `?` (Help), `Esc` (Close modal).
+  - Cart Modal: `↑` / `↓` (Navigate lines), `←` / `→` (Adjust qty), `0–9` (Direct qty), `Enter` (Pay / Confirm cash), `H` (Hold order), `E` (Recall held carts), `C` (Clear cart), `X` (Exit cart).
+- **Post-Sale Void & Audit Slip**: Owner-password-authorized partial or full order voids, inventory restoration, drawer kick, and enlarged bold strikethrough void receipts.
+- **Shift Lifecycle ("No Count, No Transaction")**: Mandatory opening cash denomination float count, mid-shift Cash In/Out logs, and Z-Read closing reconciliation with variance reporting.
 
 ### 2. 📷 Barcode Scanning & Hardware Integration
-- **Draggable Camera Scanner**: Movable floating camera scanner widget on the dashboard with back/front camera switching and flashlight/torch toggle.
-- **Multi-Engine Detection**: Employs native `BarcodeDetector` API with automatic fallbacks to `ZXing-js` and `jsQR` for Code128, EAN-13, EAN-8, UPC-A, UPC-E, and QR codes.
-- **Physical Handheld Scanner Support**: Seamless auto-detection for USB and Bluetooth HID barcode scanners without requiring input focus or modal popups.
-- **Scan-to-Add**: Scan physical product barcodes directly into the Add/Edit form, featuring automatic product detail lookup via the public Open Food Facts database.
-- **Label Generation & Printing**: Built-in Code128 barcode generator with customizable sticker layout presets (5-per-row sheets, 3-in-1 rolls, single labels).
+- **USB / Bluetooth HID Handheld Scanner**: Auto-detects rapid scanner bursts (`avgGap < 50ms`) without needing cursor focus, including `ORD-XXXXXX` receipt scan-to-void.
+- **Draggable Camera Scanner**: Multi-engine `BarcodeDetector` + `ZXing-js` + `jsQR` scanner with front/back switch and torch toggle.
+- **Code128 Label Generator**: Multi-preset barcode sticker sheets via `JsBarcode`.
+- **Thermal Printing & Cash Drawer**: Silent ESC/POS via `pos-print-agent.ps1` (`127.0.0.1:9100` → `winspool.drv`), `--kiosk-printing`, and QZ Tray fallback. *(Note: Browser `navigator.serial` / `navigator.usb` APIs are `[TO FILL IN / Not Implemented in Current Codebase]`.)*
 
-### 3. 📦 Multi-Unit Warehouse & Stock Management
-- **Packaging Hierarchy**: Configure base **Pieces (pcs)**, **Bundles/Packs**, and **Cases** with automated conversion between units.
-- **Dual Stock Tracking**: Separate balances for **Store Shelf** and **Warehouse Backroom**.
-- **FEFO Batch & Lot Tracking**: First-Expired, First-Out lot assignment on supplier deliveries and automatic stock deduction.
-- **Stock Operations**: One-click Warehouse-to-Store transfers, Supplier Deliveries, and Pull-Out & Returns logging (damaged goods, customer returns, supplier pull-outs).
-- **Daily Alert Banners**: Automated daily warnings for critically low stock and expiring/expired batches right on the Warehouse page.
-- **Audit Trails & Excel Export**: Complete stock movement history with instant `.xlsx` spreadsheet export powered by SheetJS.
+### 3. 📦 Multi-Unit Warehouse & FEFO Expiration Alerts
+- **Packaging Hierarchy**: Piece, Bundle/Pack, and Case conversions across Store Shelf (`store_quantity`) and Warehouse (`warehouse_quantity`).
+- **FEFO Lot Depletion**: Batches consume oldest/soonest-expiring stock first (`expiry_date ASC, fefo_seq ASC, batch_uid ASC`).
+- **Expiration & Low-Stock Alerts**: `get_alert_products` powers **Daily** (expired), **Weekly** (within 7 days), and **Monthly** (within 30 days) Warehouse warning banners with `+ Quick Restock` and SheetJS `.xlsx` export.
 
-### 4. 🧠 Analytics & AI Sales Forecasting
-- **Machine Learning Sales Forecasting**: Cloud ML-powered demand predictions and reorder suggestions across daily, weekly, and monthly time horizons.
-- **Market Basket Analysis**: Co-purchase pair association (Apriori algorithm) revealing customer buying patterns and recommending product combos.
-- **Financial Metrics**: Real-time sales revenue, cost of goods, net profit, average order value, and top-selling products.
-
-### 5. 🔒 Shift Lifecycle & Cash Drawer Security
-- **"No Count, No Transaction"**: Mandatory opening denomination cash count before cashiers can open the register and ring up sales.
-- **Mid-Shift Cash Movements**: Log Cash In and Cash Out with detailed reason notes.
-- **Z-Read End of Shift**: Closing denomination count with automated expected cash computation and variance reporting (Cash Over / Short).
-- **Shift Monitor**: Owner-only live monitoring dashboard tracking cashier performance, voids, and cash discrepancies.
-
-### 6. ⚙️ Multi-Store & System Customization
-- **Multi-Tenant Architecture**: Multi-store isolation with per-store settings, categories, and inventory.
-- **Store Branding**: Upload custom shop logos with built-in crop tool, set custom receipt headers and footers, and choose local currency symbols.
-- **System Themes**: Toggle between Dark and Light mode themes with automatic persistence.
+### 4. 🧠 Analytics, Forecasting & Market Basket Analysis
+- **Sales & Inventory Demand Forecasting (`ForecastingService.php`)**: Hybrid Cloud ARIMA (`https://pos-ml-api.onrender.com`) + trailing 7d/30d SKU velocity + offline 7-day WMA + Day-of-Week seasonality fallback (`92.79%` accuracy / `7.33%` MAPE / `7.21%` WAPE / `₱112.94` MAE / `₱130.80` RMSE on an 80/20 100-day retail backtest via `forecast_accuracy_test.php`).
+- **Market Basket Analysis**: Local Apriori (`get_basket_analysis` — Support, Confidence, Lift) plus ML `/recommend` combos (`get_ml_basket_analysis` / `get_combo_recommendations`).
 
 ---
 
-## ⌨️ Cashier Keyboard Shortcuts
+## 🔑 Admin, Super Admin & User Credentials Summary
 
-Press <kbd>?</kbd> anywhere in the application to display the interactive keyboard shortcuts cheat sheet.
-
-### Global Shortcuts
-| Key | Action |
-| :--- | :--- |
-| <kbd>Space</kbd> / <kbd>F2</kbd> | Open Shopping Cart |
-| <kbd>V</kbd> | Open Void Order Modal (Dashboard & Sales) |
-| <kbd>N</kbd> | Add New Product (Products page) |
-| <kbd>D</kbd> | New Supplier Delivery (Warehouse page) |
-| <kbd>?</kbd> | Open Keyboard Shortcuts Cheat Sheet |
-| <kbd>Esc</kbd> | Close any active modal |
-
-### Cart Modal Hotkeys
-| Key | Action |
-| :--- | :--- |
-| <kbd>↑</kbd> / <kbd>↓</kbd> | Navigate between cart items |
-| <kbd>←</kbd> / <kbd>→</kbd> | Decrease / Increase item quantity |
-| <kbd>0</kbd>–<kbd>9</kbd> | Direct quantity input on active line |
-| <kbd>Enter</kbd> | Proceed to Payment / Confirm Tendered Cash |
-| <kbd>H</kbd> | Hold active cart |
-| <kbd>E</kbd> | Open held orders list |
-| <kbd>C</kbd> | Clear current cart |
-| <kbd>X</kbd> | Exit / Close cart |
+| Role | Username / Email | Password | Account Status / Notes |
+| :--- | :--- | :--- | :--- |
+| **Platform Super Admin** | `[Verify / Set in Database or Seeder]` (`SUPERADMIN_EMAIL`) | `[Verify / Set in Database or Seeder]` (min 12 chars) | Created via CLI only: `php platform-admin/seed_super_admin.php` (requires `APP_ENV=production` & `ENABLE_SUPER_ADMIN=true`). Optional TOTP 2FA. |
+| **Default Store Owner / Admin** | `admin` (email defaults to `BREVO_SENDER_EMAIL` if set) | `admin123` | Auto-seeded (`role = 'owner'`, `store_id = 1`, `ACTIVE`). Change in production. |
+| **Self-Registered Store Owner** | `[Verify / Set in Database or Seeder]` (`?page=signup`) | `[Verify / Set in Database or Seeder]` | Starts `PENDING` (`pending_approval`) → 7-day `TRIAL` on Super Admin approval → `LOCKED` until 6-digit unlock code is verified. |
+| **Cashier / Staff Account** | `[Verify / Set in Database or Seeder]` (No default seeded) | `[Verify / Set in Database or Seeder]` | Created in **Settings → Users**. Starts `PENDING` → `ACTIVE` with a 6-digit first-login activation code (7-day TTL) emailed via Brevo. |
 
 ---
 
-## 🛠️ Architecture & Tech Stack
+## 📧 Email & SMS Configuration
 
-- **Backend**: Single-file PHP 8.0+ (`index.php`) featuring a unified REST-like API router, session-hardened authentication, CSRF validation, and rate limiting.
-- **Database Layer**: PDO abstraction supporting both **PostgreSQL** (Supabase / Render) and **MySQL / MariaDB** (Local XAMPP / Apache).
-- **Automatic Migration**: `installDB()` executes automatically on the initial request, creating all necessary tables, indexes, and seeded records without requiring manual SQL imports.
-- **Frontend**: Vanilla JavaScript (ES6+) and modern CSS3 custom properties with zero external UI frameworks for sub-50ms page responsiveness.
-- **Single Page Application (SPA)**: Custom lightweight client-side PJAX router (`pageCache`) providing instant, reload-free transitions between views.
-- **Offline PWA**: Service Worker (`sw.php` / `sw.js`) implementing a Cache-First strategy for static assets and CDN libraries, accompanied by a Web App Manifest.
-- **Peripheral Hardware**: QZ Tray bridge for direct raw ESC/POS thermal printing and solenoid cash drawer kicks.
-
----
-
-## 💻 Local Development Setup (XAMPP / Windows)
-
-1. **Prerequisites**: Install [XAMPP](https://www.apachefriends.org/) with PHP 8.0+ and MySQL.
-2. **Installation**: Place the project folder into your web root:
-   ```text
-   C:\xampp\htdocs\pos_system\
-   ```
-3. **Start Servers**: Start Apache and MySQL from the XAMPP Control Panel.
-4. **Launch Application**:
-   - Double-click `START-POS.bat` or execute `start-local.ps1` in PowerShell.
-   - Alternatively, open your browser and navigate to:
-     ```text
-     http://localhost/pos_system/
-     ```
-5. **Initial Login**: The database and tables are provisioned automatically on first load:
-   - **Username**: `admin`
-   - **Password**: `admin123`
+- **Email (Brevo Transactional API v3 — Implemented)**: Configure `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, and `BREVO_SENDER_NAME` in `.env.local` or Render Environment Variables. Powers password resets (`?page=forgot`), store approval/rejection notices, staff 6-digit activation codes (CC'd to owner), owner trial-unlock codes, 24h pending reminders, and offline pairing requests (`cloud_pair_request`). Remember to authorize your outbound server IP in Brevo (`https://app.brevo.com/security/authorised_ips`).
+- **SMS Gateway (`[TO FILL IN]` — Not Implemented in Current Codebase)**: No SMS provider (Semaphore/Twilio/Vonage) exists in the codebase yet; access codes use Brevo Email + Super Admin encrypted reveal (`code_cipher`). Planned variables: `SMS_PROVIDER`, `SMS_API_KEY`, `SMS_SENDER_ID`, `SMS_WEBHOOK_URL` (`[TO FILL IN]`).
 
 ---
 
 ## ☁️ Cloud Deployment (Render + Supabase)
 
-### 1. Repository Files
-Commit the following files to your GitHub repository:
-```text
-index.php
-Dockerfile
-render.yaml
-.dockerignore
-.gitignore
-.env.example
-README.md
-manifest.json
-sw.php
-sw.js
-uploads/shop/.htaccess
-uploads/shop/index.html
-```
-
-### 2. Supabase Database Configuration
-1. Create a project on [Supabase](https://supabase.com/).
-2. Navigate to **Project Settings** → **Database** → **Connection string** (URI).
-3. Select **Session Pooler** (or Direct connection) and copy the URI. Ensure `sslmode=require` is present at the end:
-   ```text
-   postgresql://postgres:[YOUR-PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres?sslmode=require
+1. **Supabase PostgreSQL**: Copy your Session Pooler URI (`postgresql://postgres:[PASSWORD]@db.[PROJECT-REF].supabase.co:5432/postgres?sslmode=require`) into `DATABASE_URL`.
+2. **PostgreSQL Super Admin Migrations & Seeder** *(run once against production DB)*:
+   ```bash
+   php platform-admin/migrate.php
+   SUPERADMIN_EMAIL="you@domain.com" SUPERADMIN_NAME="Platform Admin" php platform-admin/seed_super_admin.php
    ```
-4. *No manual SQL script import is needed.* `index.php` executes `installDB()` automatically on deployment.
-
-### 3. Render Web Service Deployment
-1. Connect your repository to [Render](https://render.com/) as a new **Web Service** using Docker.
-2. **Persistent Disk (Crucial)**: Add a persistent disk mounted at:
-   ```text
-   /var/www/html/uploads
-   ```
-   *This ensures uploaded product photos and custom store logos are retained across restarts and redeployments.*
-3. **Environment Variables**:
-   | Variable | Description |
-   | :--- | :--- |
-   | `DATABASE_URL` | Your Supabase PostgreSQL connection URI |
-   | `BREVO_API_KEY` | *(Optional)* Brevo API key for password reset emails |
-   | `BREVO_SENDER_EMAIL` | *(Optional)* Verified sender email in Brevo |
-   | `BREVO_SENDER_NAME` | *(Optional)* Sender name displayed on emails |
-
----
-
-## 📁 Directory Structure
-
-```text
-pos_system/
-├── index.php             # Core single-file application (Backend API + Frontend SPA + Templates)
-├── sw.php / sw.js        # Service Worker scripts for offline PWA asset caching
-├── manifest.json         # Web App Manifest for mobile/desktop PWA installation
-├── Dockerfile            # Container configuration for Render/Docker deployment
-├── render.yaml           # Infrastructure-as-code configuration for Render
-├── START-POS.bat         # Windows one-click local development launcher
-├── start-local.ps1       # PowerShell local development startup script
-├── .env.example          # Sample environment variables configuration
-├── assets/               # Static icons, branding assets, and mirror files
-└── uploads/              # Persistent user uploads (product images and shop logos)
-    ├── products/         # Product catalog photos
-    └── shop/             # Store profile logos
-```
-
----
-
-## 🖨️ Windows 11 Auto-Print & Kiosk Setup (Online & Local)
-
-To enable 100% silent, zero-click thermal printing for receipts on Windows 11 / Windows 10 (Google Chrome & Microsoft Edge):
-
-### Option A: One-Click Desktop Shortcut (Recommended)
-1. Double-click `CREATE-DESKTOP-SHORTCUT.bat`.
-2. A shortcut named **"ProCast POS - Auto Print"** will be created directly on your Windows Desktop.
-3. Double-click this shortcut anytime to launch the POS. It automatically starts the background ESC/POS print agent and opens the POS with `--kiosk-printing` enabled.
-
-### Option B: Direct Batch Launchers
-- **Cloud / Online POS**: Run `START-POS-ONLINE.bat` to launch the live Render system (`https://pos-system-9f0n.onrender.com/?page=dashboard`).
-- **Local Offline POS**: Run `START-POS-KIOSK.bat` to launch the local XAMPP/Apache system.
-
-### Option C: Installed PWA / Standard Browser Mode
-- Receipts automatically invoke the browser thermal print sequence upon payment completion across all Windows devices without blocking transactions or stalling the cashier.
+3. **Render Docker Web Service (`render.yaml` + `Dockerfile`)**:
+   - Mount Persistent Disk at **`/var/www/html/uploads`** (`1 GB`) for product images and verification documents.
+   - Set Environment Variables: `DATABASE_URL`, `SYNC_TOKEN` (64-hex random string matching your local `.env.local`), `APP_ENV=production`, `ENABLE_SUPER_ADMIN=true`, `PLATFORM_ENC_KEY` (base64 32-byte key), `PLATFORM_SESSION_PATH=/tmp/procast_super_sess`, `PLATFORM_TIMEZONE=Asia/Manila`, `BREVO_API_KEY`, `BREVO_SENDER_EMAIL`, `BREVO_SENDER_NAME`.
 
 ---
 

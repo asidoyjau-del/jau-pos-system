@@ -18591,25 +18591,25 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             // Universal thermal printer support: auto-adapts to 58mm & 80mm rolls
             function receiptBaseCSS() {
                 return '*{box-sizing:border-box;margin:0;padding:0;}' +
-                    'body{background:#fff;font-family:"SF Mono","Menlo","Consolas","Courier New",monospace;font-size:12.5px;line-height:1.35;color:#000;}' +
-                    '.receipt-container{width:100%;max-width:290px;background:#fff;padding:10px 8px;margin:0 auto;}' +
+                    'body{background:#fff;font-family:"SF Mono","Menlo","Consolas","Courier New",monospace;font-size:13.5px;line-height:1.35;color:#000;}' +
+                    '.receipt-container{width:100%;max-width:310px;background:#fff;padding:12px 10px;margin:0 auto;}' +
                     '.receipt-header{text-align:center;margin-bottom:6px;}' +
-                    '.receipt-header h1{font-size:20px;font-weight:800;margin:0 0 3px 0;letter-spacing:1px;word-break:break-word;}' +
-                    '.receipt-header p{margin:1px 0;font-size:11px;word-break:break-word;}' +
-                    '.receipt-header .doc-type{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#333;margin-top:4px;}' +
-                    '.divider{border-top:1px dashed #000;margin:6px 0;}' +
-                    '.receipt-row{display:flex;justify-content:space-between;width:100%;margin:1.5px 0;gap:4px;}' +
-                    '.receipt-row.b{font-weight:800;}' +
-                    '.receipt-row.void{color:#C0392B;font-weight:800;}' +
-                    'table.items{width:100%;border-collapse:collapse;table-layout:fixed;margin:2px 0;}' +
-                    'table.items th{font-size:10px;font-weight:800;text-align:left;padding:2px 1px;border-bottom:1px dashed #000;}' +
-                    'table.items td{font-size:11.5px;padding:2px 1px;vertical-align:top;word-break:break-word;}' +
+                    '.receipt-header h1{font-size:22px;font-weight:900;margin:0 0 3px 0;letter-spacing:1px;word-break:break-word;}' +
+                    '.receipt-header p{margin:1px 0;font-size:12px;word-break:break-word;}' +
+                    '.receipt-header .doc-type{font-size:11.5px;font-weight:900;letter-spacing:.06em;color:#222;margin-top:4px;}' +
+                    '.divider{border-top:1px dashed #000;margin:7px 0;}' +
+                    '.receipt-row{display:flex;justify-content:space-between;width:100%;margin:2.5px 0;gap:4px;font-size:13px;}' +
+                    '.receipt-row.b{font-weight:800;font-size:13.5px;}' +
+                    '.receipt-row.void{color:#C0392B;font-weight:800;font-size:13.5px;}' +
+                    'table.items{width:100%;border-collapse:collapse;table-layout:fixed;margin:3px 0;}' +
+                    'table.items th{font-size:11.5px;font-weight:900;text-align:left;padding:3px 1px;border-bottom:1px dashed #000;}' +
+                    'table.items td{font-size:13.5px;font-weight:700;padding:3.5px 1px;vertical-align:top;word-break:break-word;}' +
                     'table.items th.right, table.items td.right{text-align:right;white-space:nowrap;}' +
                     'table.items col.qty{width:16%;} table.items col.desc{width:42%;} table.items col.price{width:21%;} table.items col.total{width:21%;}' +
-                    '.total-band{background:#e4e4e4;font-weight:800;font-size:14px;padding:5px 4px;margin:5px 0;display:flex;justify-content:space-between;border-radius:2px;}' +
-                    '.void-band{background:#fbe4e1;color:#C0392B;font-weight:800;font-size:12.5px;padding:5px 4px;margin:5px 0;display:flex;justify-content:space-between;border-radius:2px;}' +
-                    'tr.voided-row td{color:#e5484d;font-weight:600;text-decoration:line-through;text-decoration-color:#e5484d;text-decoration-thickness:2px;}' +
-                    'tr.voided-row .void-tag{font-size:9.5px;font-weight:800;letter-spacing:.04em;background:#fee2e2;color:#ef4444;padding:1px 4px;border-radius:3px;text-decoration:none;display:inline-block;margin-left:4px;}' +
+                    '.total-band{background:#e4e4e4;font-weight:900;font-size:16px;padding:7px 5px;margin:6px 0;display:flex;justify-content:space-between;border-radius:2px;}' +
+                    '.void-band{background:#fbe4e1;color:#C0392B;font-weight:900;font-size:14px;padding:6px 5px;margin:6px 0;display:flex;justify-content:space-between;border-radius:2px;}' +
+                    'tr.voided-row td{color:#e5484d;font-weight:700;font-size:13.5px;text-decoration:line-through;text-decoration-color:#e5484d;text-decoration-thickness:2.5px;}' +
+                    'tr.voided-row .void-tag{font-size:10px;font-weight:800;letter-spacing:.04em;background:#fee2e2;color:#ef4444;padding:1px 5px;border-radius:3px;text-decoration:none;display:inline-block;margin-left:4px;}' +
                     '.void-tag{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-decoration:none;}' +
                     'h3{font-size:10.5px;letter-spacing:.06em;color:#333;margin:8px 0 3px;}' +
                     '.receipt-footer{text-align:center;margin-top:10px;font-size:11px;}' +
@@ -18778,6 +18778,394 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 win.document.close();
             }
 
+            // ── NATIVE THERMAL PRINT AGENT & CASH DRAWER HELPERS ──
+            async function tryNativePrintAgent(payload) {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 5000);
+                    const res = await fetch('http://127.0.0.1:9100/print', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload),
+                        signal: ctrl.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) {
+                        console.warn('Native print agent returned status', res.status);
+                        return false;
+                    }
+                    const data = await res.json();
+                    return !!(data && data.success);
+                } catch (e) {
+                    console.warn('Native print agent error or timeout:', e);
+                    return false;
+                }
+            }
+
+            async function tryNativeDrawerKick() {
+                try {
+                    const ctrl = new AbortController();
+                    const timer = setTimeout(() => ctrl.abort(), 3000);
+                    const res = await fetch('http://127.0.0.1:9100/drawer', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        signal: ctrl.signal
+                    });
+                    clearTimeout(timer);
+                    if (!res.ok) return false;
+                    const data = await res.json();
+                    return !!(data && data.success);
+                } catch (e) {
+                    return false;
+                }
+            }
+
+            // PART 1 STEP 6 — print an updated receipt showing the remaining items,
+            // recalculated total, and the voided line + amount returned.
+            async function printVoidReceipt(tx, voidData) {
+                const esc = receiptEsc;
+                const items = (tx.items || []);
+                const isFullVoid = tx.status === 'VOIDED';
+                const reason = (voidData && voidData.reason) ? voidData.reason : 'Customer Return / Exchange';
+                const voidAmt = parseFloat(voidData?.voided_amount) || 0;
+                const netTot = parseFloat(tx.net_total) || 0;
+
+                // 1. Try Native Direct ESC/POS Print first (thermal printer on port 9100)
+                try {
+                    const nativePayload = {
+                        type: 'void_receipt',
+                        shop_name: (typeof SHOP_NAME !== 'undefined' && SHOP_NAME) ? SHOP_NAME : 'ProCast',
+                        shop_address: (typeof SHOP_ADDRESS !== 'undefined' && SHOP_ADDRESS) ? SHOP_ADDRESS : '',
+                        shop_tin: (typeof SHOP_TIN !== 'undefined' && SHOP_TIN) ? SHOP_TIN : '',
+                        order_ref: tx.order_ref,
+                        cashier: (typeof CASHIER_NAME !== 'undefined' && CASHIER_NAME) ? CASHIER_NAME : 'Cashier',
+                        date_time: fmtDate(new Date().toISOString()),
+                        reason: reason,
+                        is_full_void: isFullVoid,
+                        items: items.map(it => ({
+                            product_name: it.product_name,
+                            price: parseFloat(it.price) || 0,
+                            quantity: parseInt(it.quantity) || 0,
+                            voided_qty: parseInt(it.voided_qty) || 0
+                        })),
+                        voided_amount: voidAmt,
+                        net_total: netTot,
+                        currency: ''
+                    };
+                    const nativeOk = await tryNativePrintAgent(nativePayload);
+                    if (nativeOk) {
+                        toast('Void receipt printed directly to thermal printer', 'success');
+                        return;
+                    }
+                } catch (e) {}
+
+                // 2. Fallback to clean browser popup if native agent is offline
+                const win = window.open('', '_blank', 'width=380,height=650');
+                if (!win) {
+                    toast('Pop-up blocked — allow pop-ups to print the void receipt', 'warning');
+                    return;
+                }
+                const dt = new Date();
+                const dateStr = String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + '/' + dt.getFullYear();
+                let hh = dt.getHours();
+                const ampm = hh >= 12 ? 'PM' : 'AM';
+                hh = hh % 12;
+                if (hh === 0) hh = 12;
+                const timeStr = String(hh).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + ' ' + ampm;
+
+                const itemRows = items.map(it => {
+                    const voidedQty = it.voided_qty || 0;
+                    const remaining = it.quantity - voidedQty;
+                    let html = '';
+                    if (remaining > 0) {
+                        html += '<tr><td>' + remaining + ' x</td><td>' + esc(it.product_name) + '</td>' +
+                            '<td class="right">' + parseFloat(it.price).toFixed(2) + '</td>' +
+                            '<td class="right">' + (remaining * it.price).toFixed(2) + '</td></tr>';
+                    }
+                    if (voidedQty > 0) {
+                        html += '<tr class="voided-row" style="text-decoration:line-through;text-decoration-color:#e5484d;text-decoration-thickness:2px;color:#e5484d;font-weight:700;"><td style="font-size:1.15em;">' + voidedQty + ' x</td><td style="font-size:1.3em;font-weight:800;letter-spacing:0.02em;">' + esc(it.product_name) + ' <span class="void-tag" style="text-decoration:none;display:inline-block;background:#fee2e2;color:#ef4444;padding:1px 5px;border-radius:3px;font-size:10px;font-weight:700;vertical-align:middle;">VOIDED</span></td>' +
+                            '<td class="right" style="font-size:1.1em;">' + parseFloat(it.price).toFixed(2) + '</td>' +
+                            '<td class="right" style="font-size:1.1em;">-' + (voidedQty * it.price).toFixed(2) + '</td></tr>';
+                    }
+                    return html;
+                }).join('');
+
+                win.document.write(
+                    '<!DOCTYPE html><html><head><style>' +
+                    receiptBaseCSS() +
+                    '</style></head><body>' +
+                    '<div class="receipt-container">' +
+                    receiptHeaderHTML(isFullVoid ? 'VOID RECEIPT — ORDER VOIDED' : 'VOID RECEIPT — ITEM(S) VOIDED') +
+                    '<div class="receipt-row"><span>OR#: ' + esc(tx.order_ref) + '</span></div>' +
+                    '<div class="divider"></div>' +
+                    '<div class="receipt-row"><span>CASHIER: ' + esc(CASHIER_NAME) + '</span></div>' +
+                    '<div class="receipt-row"><span>TERM: ' + esc(TERMINAL_ID) + '</span><span>' + dateStr + ' ' + timeStr + '</span></div>' +
+                    (reason ? '<div class="receipt-row" style="font-size:10.5px;color:#555;"><span>REASON: ' + esc(reason) + '</span></div>' : '') +
+                    '<div class="divider"></div>' +
+                    '<table class="items">' +
+                    '<colgroup><col class="qty"><col class="desc"><col class="price"><col class="total"></colgroup>' +
+                    '<thead><tr><th>QTY</th><th>ITEM DESCRIPTION</th><th class="right">PRICE</th><th class="right">TOTAL</th></tr></thead>' +
+                    '<tbody>' + itemRows + '</tbody>' +
+                    '</table>' +
+                    '<div class="divider"></div>' +
+                    '<div class="void-band"><span>VOIDED — REFUNDED (THIS ACTION)</span><span>-' + parseFloat(voidAmt).toFixed(2) + '</span></div>' +
+                    '<div class="total-band"><span>' + (isFullVoid ? 'NEW TOTAL' : 'UPDATED TOTAL') + '</span><span>' + parseFloat(netTot).toFixed(2) + '</span></div>' +
+                    '<div class="divider"></div>' +
+                    '<div style="margin:12px 0 6px;font-size:10.5px;text-align:center;">' +
+                    'Customer Signature: _______________________<br><br>' +
+                    'Manager / Owner Auth: _______________________' +
+                    '</div>' +
+                    receiptFooterHTML(['TRANSACTION VOID AUDIT SLIP', 'Please keep receipt for refund audit.']) +
+                    '</div>' +
+                    receiptPrintScript() +
+                    '</body></html>'
+                );
+                win.document.close();
+            }
+
+            // ── VOID ORDER WORKFLOW ("Void Order" toolbar button + Sales History "view" modal) ──
+            let voOrderData = null;
+            let voSelections = {};
+
+            function openVoidOrderModal(prefillRef) {
+                voOrderData = null;
+                voSelections = {};
+                const codeInput = document.getElementById('vo-order-code');
+                const pwInput = document.getElementById('vo-password');
+                const errEl = document.getElementById('vo-lookup-error');
+                const summaryWrap = document.getElementById('vo-summary-wrap');
+                const confirmBtn = document.getElementById('vo-confirm-btn');
+                const itemsList = document.getElementById('vo-items-list');
+                const authLabel = document.getElementById('vo-auth-label');
+                const refundEl = document.getElementById('vo-refund-total');
+                const reasonSelect = document.getElementById('vo-reason');
+
+                if (codeInput) codeInput.value = prefillRef || '';
+                if (pwInput) pwInput.value = '';
+                if (errEl) {
+                    errEl.style.display = 'none';
+                    errEl.textContent = '';
+                }
+                if (summaryWrap) summaryWrap.style.display = 'none';
+                if (confirmBtn) {
+                    confirmBtn.disabled = true;
+                    confirmBtn.innerHTML = 'Authorize Void &amp; Release Cash Refund';
+                }
+                if (itemsList) itemsList.innerHTML = '';
+                if (refundEl) refundEl.textContent = fmt(0);
+                if (reasonSelect) reasonSelect.selectedIndex = 0;
+
+                if (authLabel) {
+                    if (typeof USER_ROLE !== 'undefined' && USER_ROLE === 'owner') {
+                        authLabel.innerHTML = 'Owner Authorization <span style="color:var(--text3);font-weight:400;">(Enter your password to authorize refund &amp; pop drawer)</span>';
+                    } else {
+                        authLabel.innerHTML = 'Manager / Owner Authorization <span style="color:var(--text3);font-weight:400;">(Owner must enter password to authorize refund)</span>';
+                    }
+                }
+
+                document.querySelectorAll('.modal-overlay.open').forEach(m => {
+                    if (m.id !== 'void-order-modal') m.classList.remove('open');
+                });
+                openModal('void-order-modal');
+                if (prefillRef) {
+                    verifyVoidOrderCode();
+                } else {
+                    setTimeout(() => codeInput?.focus(), 100);
+                }
+            }
+
+            function closeVoidOrderModal() {
+                voOrderData = null;
+                voSelections = {};
+                closeModal('void-order-modal');
+            }
+
+            function verifyVoidOrderCode() {
+                const codeInput = document.getElementById('vo-order-code');
+                const errEl = document.getElementById('vo-lookup-error');
+                const summaryWrap = document.getElementById('vo-summary-wrap');
+                const confirmBtn = document.getElementById('vo-confirm-btn');
+                const verifyBtn = document.getElementById('vo-verify-btn');
+                const code = (codeInput?.value || '').trim().toUpperCase();
+
+                if (errEl) {
+                    errEl.style.display = 'none';
+                    errEl.textContent = '';
+                }
+                if (summaryWrap) summaryWrap.style.display = 'none';
+                if (confirmBtn) confirmBtn.disabled = true;
+                voOrderData = null;
+                voSelections = {};
+
+                if (!code) {
+                    if (errEl) {
+                        errEl.textContent = 'Enter an order code first';
+                        errEl.style.display = 'block';
+                    }
+                    return;
+                }
+
+                setLoading(verifyBtn, true);
+                apiGet('find_order_by_ref', {
+                    order_ref: code
+                }).then(r => {
+                    setLoading(verifyBtn, false);
+                    if (!r?.success) {
+                        if (errEl) {
+                            errEl.textContent = r?.error || 'Order not found';
+                            errEl.style.display = 'block';
+                        }
+                        return;
+                    }
+                    voOrderData = r.data;
+                    document.getElementById('vo-sum-ref').textContent = voOrderData.order_ref;
+                    document.getElementById('vo-sum-cashier').textContent = voOrderData.cashier || '—';
+                    document.getElementById('vo-sum-items').textContent = voOrderData.item_count + ' item(s)';
+                    document.getElementById('vo-sum-total').textContent = fmt(voOrderData.total);
+                    voRenderItemsList();
+                    if (summaryWrap) summaryWrap.style.display = 'block';
+                    updateVoidOrderConfirmState();
+                    setTimeout(() => document.getElementById('vo-password')?.focus(), 100);
+                });
+            }
+
+            function voRenderItemsList() {
+                const list = document.getElementById('vo-items-list');
+                if (!list || !voOrderData) return;
+                const items = (voOrderData.items || []).filter(it => (it.quantity - (it.voided_qty || 0)) > 0);
+                if (!items.length) {
+                    list.innerHTML = '<div style="padding:12px;text-align:center;color:var(--text3);font-size:.8rem;">No voidable items remain on this order.</div>';
+                    return;
+                }
+                list.innerHTML = items.map(it => {
+                    const remaining = it.quantity - (it.voided_qty || 0);
+                    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);">' +
+                        '<input type="checkbox" id="vo-chk-' + it.id + '" onchange="voToggleItem(' + it.id + ',' + remaining + ',this.checked)" style="width:18px;height:18px;flex:none;"/>' +
+                        '<div style="flex:1;min-width:0;">' +
+                        '<div style="font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(it.product_name) + '</div>' +
+                        '<div style="font-size:.72rem;color:var(--text3);">' + fmt(it.price) + ' × ' + remaining + ' remaining</div>' +
+                        '</div>' +
+                        '<input type="number" id="vo-qty-' + it.id + '" min="1" max="' + remaining + '" value="' + remaining + '" disabled ' +
+                        'onchange="voUpdateQty(' + it.id + ',' + remaining + ',this.value)" style="width:56px;padding:5px;border:1px solid var(--border);border-radius:6px;text-align:center;"/>' +
+                        '</div>';
+                }).join('');
+            }
+
+            function voToggleItem(itemId, remaining, checked) {
+                const qtyInput = document.getElementById('vo-qty-' + itemId);
+                if (checked) {
+                    if (qtyInput) {
+                        qtyInput.disabled = false;
+                        qtyInput.value = remaining;
+                    }
+                    voSelections[itemId] = remaining;
+                } else {
+                    if (qtyInput) qtyInput.disabled = true;
+                    delete voSelections[itemId];
+                }
+                updateVoidOrderConfirmState();
+            }
+
+            function voUpdateQty(itemId, remaining, value) {
+                let qty = parseInt(value, 10) || 1;
+                qty = Math.max(1, Math.min(remaining, qty));
+                const qtyInput = document.getElementById('vo-qty-' + itemId);
+                if (qtyInput) qtyInput.value = qty;
+                if (voSelections[itemId] !== undefined) voSelections[itemId] = qty;
+                updateVoidOrderConfirmState();
+            }
+
+            function voSelectAll() {
+                if (!voOrderData) return;
+                const items = (voOrderData.items || []).filter(it => (it.quantity - (it.voided_qty || 0)) > 0);
+                items.forEach(it => {
+                    const remaining = it.quantity - (it.voided_qty || 0);
+                    const chk = document.getElementById('vo-chk-' + it.id);
+                    const qtyInput = document.getElementById('vo-qty-' + it.id);
+                    if (chk) chk.checked = true;
+                    if (qtyInput) {
+                        qtyInput.disabled = false;
+                        qtyInput.value = remaining;
+                    }
+                    voSelections[it.id] = remaining;
+                });
+                updateVoidOrderConfirmState();
+            }
+
+            function updateVoidOrderConfirmState() {
+                const confirmBtn = document.getElementById('vo-confirm-btn');
+                const pw = document.getElementById('vo-password')?.value || '';
+                const hasSelection = Object.keys(voSelections).length > 0;
+
+                let refundTotal = 0;
+                if (voOrderData && voOrderData.items) {
+                    const itemMap = {};
+                    voOrderData.items.forEach(it => { itemMap[it.id] = it; });
+                    Object.entries(voSelections).forEach(([itemId, qty]) => {
+                        const it = itemMap[itemId];
+                        if (it) refundTotal += (parseFloat(it.price) || 0) * qty;
+                    });
+                }
+                const refundEl = document.getElementById('vo-refund-total');
+                if (refundEl) refundEl.textContent = fmt(refundTotal);
+
+                if (confirmBtn) {
+                    confirmBtn.disabled = !(voOrderData && hasSelection && pw.trim().length > 0);
+                    if (hasSelection && refundTotal > 0) {
+                        confirmBtn.innerHTML = 'Authorize Refund (' + fmt(refundTotal) + ') &amp; Pop Drawer';
+                    } else {
+                        confirmBtn.innerHTML = 'Authorize Void &amp; Release Cash Refund';
+                    }
+                }
+            }
+
+            function confirmVoidOrder() {
+                if (!voOrderData) return;
+                const pw = document.getElementById('vo-password')?.value || '';
+                const reason = document.getElementById('vo-reason')?.value || 'Customer Return / Exchange';
+                const items = Object.entries(voSelections).map(([itemId, qty]) => ({
+                    item_id: parseInt(itemId, 10),
+                    qty
+                }));
+                if (!pw.trim() || !items.length) return;
+
+                const confirmBtn = document.getElementById('vo-confirm-btn');
+                setLoading(confirmBtn, true);
+                apiPost('void_order_items', {
+                    transaction_id: voOrderData.id,
+                    password: pw,
+                    reason: reason,
+                    items
+                }).then(async r => {
+                    setLoading(confirmBtn, false);
+                    if (!r?.success) {
+                        toast(r?.error || 'Void failed', 'error');
+                        return;
+                    }
+                    const cashBack = r.data.cash_due_to_customer;
+                    toast('Order ' + r.data.order_ref + ' updated — ' + fmt(cashBack) + ' refunded (Drawer opened)', 'success');
+                    closeVoidOrderModal();
+                    if (typeof loadTx === 'function') {
+                        loadTx();
+                    }
+
+                    // 7-Eleven flow: Cash drawer kicks open automatically so cashier/owner can refund customer!
+                    triggerShiftDrawerKick();
+
+                    // Automatic print trigger: re-issue the void receipt to thermal printer
+                    const txForPrint = {
+                        order_ref: r.data.order_ref,
+                        status: r.data.status,
+                        items: r.data.items,
+                        net_total: r.data.net_total,
+                    };
+                    await printVoidReceipt(txForPrint, {
+                        voided_amount: r.data.voided_amount,
+                        reason: reason
+                    });
+                });
+            }
+
             // ── IMAGE HELPERS ──
             const fileToB64 = f => new Promise((res, rej) => {
                 const r = new FileReader();
@@ -18865,3706 +19253,7 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 if (camera) camera.value = '';
             }
 
-            // ════════════════════════════════
-            // DASHBOARD
-            // ════════════════════════════════
-            let cart = [],
-                allProds = [],
-                allCats = [],
-                activeCat = 'All';
-            // Keyboard-nav: index of the cart row currently highlighted via ↑/↓.
-            let focusedCartIdx = -1;
-            // Held Carts: transactions parked mid-sale so the cashier can start a fresh
-            // one and come back later. Kept in memory only (cleared on page reload) —
-            // there's no backend table for this since a shift's held carts are meant to
-            // be resolved before close-out anyway.
-            let heldCarts = [];
-
-            // ══════════════════════════════════════════════════════════════════
-            // OFFLINE / POWER-LOSS RESILIENCE
-            // Two separate protections:
-            //  1. CART AUTOSAVE — the in-progress cart + cash tendered is mirrored to
-            //     localStorage on every change (see updateCartUI/calcChange above). If
-            //     the PC loses power or the tab closes mid-sale, reopening the Cashier
-            //     page offers to restore exactly what was there.
-            //  2. PENDING SALE QUEUE — if "Process Payment" is clicked while offline (or
-            //     the request to the server fails to reach it at all), the sale is NOT
-            //     lost or blocked: it's saved locally, the receipt still prints with a
-            //     clearly-marked local reference, and it auto-syncs to the server the
-            //     moment connectivity returns (via the browser's 'online' event, a
-            //     periodic retry timer, and a check on every page load).
-            // ══════════════════════════════════════════════════════════════════
-            const CART_AUTOSAVE_KEY = 'pangga_cart_autosave_v1';
-            const PENDING_SALES_KEY = 'pangga_pending_sales_v1';
-
-            // A connectivity failure can surface two different ways here:
-            //  - apiPost/apiGet return null (fetch itself threw — no service worker,
-            //    or the request wasn't intercepted).
-            //  - the inline service worker (see bottom of file) intercepts 'action='
-            //    requests while offline and resolves them with a normal 200 response
-            //    body of {success:false,error:'Offline'} instead of letting fetch
-            //    reject — so a plain `!r.success` check alone would misread this as a
-            //    real server-side rejection instead of "can't reach the server".
-            function isOfflineResult(r) {
-                return r === null || (r && r.success === false && r.error === 'Offline');
-            }
-
-            function saveCartAutosave() {
-                try {
-                    const cashVal = document.getElementById('cash-input')?.value || '';
-                    if (!cart.length) {
-                        localStorage.removeItem(CART_AUTOSAVE_KEY);
-                        return;
-                    }
-                    localStorage.setItem(CART_AUTOSAVE_KEY, JSON.stringify({
-                        cart,
-                        cash: cashVal,
-                        savedAt: Date.now()
-                    }));
-                } catch (e) {
-                    /* localStorage unavailable/full — autosave is best-effort, never blocks the sale */ }
-            }
-
-            function clearCartAutosave() {
-                try {
-                    localStorage.removeItem(CART_AUTOSAVE_KEY);
-                } catch (e) {}
-            }
-
-            // Called once from dashInit(). If a previous session left an unfinished
-            // cart behind (crash, power loss, accidental tab close), offer to bring it
-            // back instead of silently discarding it.
-            function restoreCartIfAny() {
-                let saved = null;
-                try {
-                    saved = JSON.parse(localStorage.getItem(CART_AUTOSAVE_KEY) || 'null');
-                } catch (e) {
-                    saved = null;
-                }
-                if (!saved || !Array.isArray(saved.cart) || !saved.cart.length) return;
-                if (cart.length) return; // don't clobber a cart already in progress this session
-
-                const ageMin = Math.round((Date.now() - (saved.savedAt || 0)) / 60000);
-                const ok = confirm(
-                    'An unfinished sale was found (from ' + (ageMin <= 1 ? 'less than a minute ago' : ageMin + ' minute(s) ago') + '), ' +
-                    'likely left over from a power loss, crash, or closed tab.\n\n' +
-                    'Restore it (' + saved.cart.length + ' item line(s)) and continue the sale?'
-                );
-                if (!ok) {
-                    clearCartAutosave();
-                    return;
-                }
-                cart = saved.cart;
-                updateCartUI();
-                renderGrid();
-                const cashInp = document.getElementById('cash-input');
-                if (cashInp && saved.cash) {
-                    cashInp.value = saved.cash;
-                    calcChange();
-                }
-                openModal('cart-modal');
-                toast('Previous cart restored', 'success');
-            }
-
-            function pendingSalesList() {
-                try {
-                    return JSON.parse(localStorage.getItem(PENDING_SALES_KEY) || '[]');
-                } catch (e) {
-                    return [];
-                }
-            }
-
-            function savePendingSalesList(list) {
-                try {
-                    localStorage.setItem(PENDING_SALES_KEY, JSON.stringify(list));
-                } catch (e) {}
-            }
-
-            // Queues a completed sale locally when the server can't be reached right
-            // now (offline / mid power-blip). Returns the local pending reference used
-            // on the receipt in the meantime — e.g. "PEND-8F3K2A".
-            function queuePendingSale(payload) {
-                const localRef = 'PEND-' + Date.now().toString(36).toUpperCase().slice(-6) + Math.random().toString(36).slice(2, 4).toUpperCase();
-                const list = pendingSalesList();
-                list.push({
-                    localRef,
-                    payload,
-                    createdAt: Date.now()
-                });
-                savePendingSalesList(list);
-                renderPendingSyncBadge();
-                return localRef;
-            }
-
-            // Retries every queued offline sale against the server. Safe to call
-            // repeatedly/aggressively — each entry is only removed from the queue once
-            // the server confirms it was actually recorded, so a sale can never be lost
-            // even if this fires several times back-to-back (e.g. 'online' event AND
-            // the periodic timer both firing around the same moment).
-            let _flushingPendingSales = false;
-            async function flushPendingSales() {
-                if (_flushingPendingSales) return;
-                const list = pendingSalesList();
-                if (!list.length) {
-                    renderPendingSyncBadge();
-                    return;
-                }
-                if (navigator.onLine === false) {
-                    renderPendingSyncBadge();
-                    return;
-                }
-                _flushingPendingSales = true;
-                let syncedCount = 0;
-                const remaining = [];
-                for (const entry of list) {
-                    const r = await apiPost('add_transaction', entry.payload);
-                    if (r?.success) {
-                        syncedCount++;
-                    } else if (isOfflineResult(r)) {
-                        // Still can't reach the server — keep this and every entry after it
-                        // queued, and stop trying for now rather than hammering repeatedly.
-                        remaining.push(entry);
-                        const idx = list.indexOf(entry);
-                        remaining.push(...list.slice(idx + 1));
-                        break;
-                    } else {
-                        // Server reachable but rejected it (e.g. stock validation) — surface
-                        // it instead of retrying forever on a sale that will never succeed.
-                        toast('Offline sale ' + entry.localRef + ' failed to sync: ' + (r?.error || 'unknown error') + ' — please review manually', 'error');
-                    }
-                }
-                savePendingSalesList(remaining);
-                _flushingPendingSales = false;
-                renderPendingSyncBadge();
-                if (syncedCount > 0) {
-                    toast('Synced ' + syncedCount + ' offline sale(s) to the server', 'success');
-                    loadStats();
-                    invalidateProdCache();
-                    loadAllProds(true);
-                    loadTopSellers();
-                }
-            }
-
-            // Small persistent badge (auto-injected, no HTML markup needed) showing how
-            // many sales are still waiting to sync — tap it to retry immediately.
-            function renderPendingSyncBadge() {
-                const list = pendingSalesList();
-                let badge = document.getElementById('pending-sync-badge');
-                if (!list.length) {
-                    if (badge) badge.remove();
-                    return;
-                }
-                if (!badge) {
-                    badge = document.createElement('div');
-                    badge.id = 'pending-sync-badge';
-                    badge.style.cssText = 'position:fixed;bottom:90px;right:20px;z-index:500;background:#e67e22;color:#fff;font-weight:700;font-size:.82rem;padding:10px 16px;border-radius:99px;box-shadow:var(--shadow-lg);cursor:pointer;display:flex;align-items:center;gap:8px;';
-                    badge.onclick = () => {
-                        toast('Retrying sync…', 'default');
-                        flushPendingSales();
-                    };
-                    document.body.appendChild(badge);
-                }
-                badge.innerHTML = list.length + ' sale(s) pending sync — tap to retry';
-            }
-
-            // Retry whenever the browser regains connectivity, plus a periodic sweep
-            // every 20s in case the 'online' event doesn't fire reliably on this
-            // device, and once immediately on page load in case sales were queued
-            // during a previous, now-closed session.
-            window.addEventListener('online', flushPendingSales);
-            setInterval(flushPendingSales, 20000);
-
-
-
-            function dashInit() {
-                if (cur_page !== 'dashboard') return;
-                const h = new Date().getHours();
-                document.getElementById('greet').textContent = h < 12 ? 'Morning' : h < 17 ? 'Afternoon' : 'Evening';
-                apiGet('get_settings').then(s => {
-                    CUR = s?.data?.currency || '₱';
-                    VAT_RATE = Math.max(0, parseFloat(s?.data?.vat_rate || 0));
-                    TAX_RATE = Math.max(0, parseFloat(s?.data?.tax_rate || 0));
-                    const rawName = s?.data?.shop_name;
-                    const finalShopName = rawName && rawName !== 'PANGGA STORE' && rawName !== 'PANGGA POS' && rawName !== 'POS SYSTEM' ? rawName : 'ProCast';
-                    document.getElementById('shop-name').textContent = finalShopName;
-                    updateCartUI();
-                });
-                loadStats();
-                loadAllProds();
-                loadTopSellers();
-                if (USER_ROLE !== 'staff') loadAIHighlights();
-                // Offline/power-loss protections: offer to restore any cart left over
-                // from a crash/power loss, and try syncing any sales that were queued
-                // locally while the server was unreachable.
-                restoreCartIfAny();
-                renderPendingSyncBadge();
-                flushPendingSales();
-            }
-
-            // Lightweight preview pull for the dashboard highlight cards —
-            // reuses the same endpoints as the Forecast page but only reads
-            // counts, so it stays fast even on a slow connection.
-            function loadAIHighlights() {
-                apiGet('get_all_forecasts', {
-                    period: 'daily'
-                }).then(r => {
-                    const cntEl = document.getElementById('dash-fc-count');
-                    const rstEl = document.getElementById('dash-fc-restock');
-                    if (!r?.success) {
-                        if (cntEl) cntEl.textContent = '—';
-                        if (rstEl) rstEl.textContent = '—';
-                        return;
-                    }
-                    const forecasts = r.data.forecasts || [];
-                    const needRestock = forecasts.filter(f => (f.restock_suggest || 0) > 0).length;
-                    if (cntEl) cntEl.textContent = forecasts.length;
-                    if (rstEl) rstEl.textContent = needRestock;
-                });
-                apiGet('get_combo_recommendations', {
-                    limit: 10
-                }).then(r => {
-                    const cEl = document.getElementById('dash-combo-count');
-                    if (!r?.success) {
-                        if (cEl) cEl.textContent = '—';
-                        return;
-                    }
-                    const combos = (r.data.combos && r.data.combos.length) ? r.data.combos : (r.data.recommendations || []);
-                    if (cEl) cEl.textContent = combos.length;
-                });
-            }
-
-            // Which window the Revenue/Profit cards show — 'week' (7-day) to match
-            // the dashboard's long-standing default, switchable to Today/30-Day/All
-            // (All replaces what used to be a separate fixed "All-Time Revenue"
-            // card). Both cards always read the SAME period so they describe one
-            // window, and both render their own copy of the same toggle buttons —
-            // clicking either copy moves both cards together.
-            let dashStatsData = null;
-            let dashPeriod = 'week';
-            const DASH_PERIODS = [
-                ['today', 'Today'],
-                ['week', '7D'],
-                ['month', '30D'],
-                ['all', 'All']
-            ];
-
-            function renderDashPeriodButtons() {
-                // Reuses the exact same .period-btn / .period-btn.active classes as
-                // the Daily/Weekly/Monthly toggle on Sales History — light pill when
-                // inactive, solid accent-blue pill when active — just sized down to
-                // fit a compact stat-card header instead of a full toolbar.
-                const html = DASH_PERIODS.map(([val, label]) =>
-                    '<button type="button" class="btn period-btn dash-period-btn' + (val === dashPeriod ? ' active' : '') + '" ' +
-                    'onclick="setDashPeriod(\'' + val + '\')">' + label + '</button>'
-                ).join('');
-                document.querySelectorAll('.stat-period-group').forEach(g => g.innerHTML = html);
-            }
-
-            function setDashPeriod(period) {
-                dashPeriod = period;
-                renderDashPeriodButtons();
-                renderPeriodStats();
-            }
-
-            function renderPeriodStats() {
-                if (!dashStatsData) return;
-                const d = dashStatsData;
-                const revKey = { today: 'today_revenue', week: 'week_revenue', month: 'month_revenue', all: 'total_revenue' }[dashPeriod];
-                const profitKey = { today: 'today_profit', week: 'week_profit', month: 'month_profit', all: 'total_profit' }[dashPeriod];
-                const txKey = { today: 'today_sales', week: 'week_sales', month: 'month_sales', all: 'total_tx' }[dashPeriod];
-                const label = { today: "today's", week: '7-day', month: '30-day', all: 'all-time' }[dashPeriod];
-                document.getElementById('s-week').textContent = fmt(d[revKey]);
-                document.getElementById('s-week-label').textContent = label + ' revenue · ' + (d[txKey] || 0) + ' orders';
-                document.getElementById('s-profit').textContent = fmt(d[profitKey]);
-                document.getElementById('s-profit-label').textContent = label + ' profit';
-            }
-
-            function loadStats() {
-                apiGet('get_stats').then(r => {
-                    // Previously a silent return here — if this call ever failed, every
-                    // dashboard card just sat on its "—" placeholder forever with no
-                    // indication anything was wrong. Now it says so, so a real backend
-                    // issue is visible instead of looking like the app is just slow.
-                    if (!r?.success) {
-                        toast(r?.error ? ('Dashboard stats: ' + r.error) : 'Could not load dashboard stats', 'error');
-                        return;
-                    }
-                    const d = r.data;
-                    dashStatsData = d;
-                    document.getElementById('s-today-rev').textContent = fmt(d.today_revenue);
-                    document.getElementById('s-today-cnt').textContent = d.today_sales + ' transactions';
-                    document.getElementById('s-prods').textContent = d.product_count;
-                    document.getElementById('s-lowstock').textContent = d.low_stock + ' low stock';
-                    renderDashPeriodButtons();
-                    renderPeriodStats();
-                });
-            }
-
-            function loadAllProds(force = false) {
-                if (force) invalidateProdCache();
-
-                // Instant paint from memory or session cache!
-                if (!force && _prodCache.data?.data && Array.isArray(_prodCache.data.data) && _prodCache.data.data.length > 0) {
-                    allProds = _prodCache.data.data;
-                    renderGrid(true);
-                }
-
-                let _loadingProdsFreshRendered = false;
-                Promise.all([
-                    apiGetProducts(force, (fresh) => {
-                        if (fresh?.success && Array.isArray(fresh.data)) {
-                            allProds = fresh.data;
-                            const succModal = document.getElementById('success-modal');
-                            if (!succModal || !succModal.classList.contains('open')) {
-                                renderGrid();
-                                _loadingProdsFreshRendered = true;
-                            }
-                        }
-                    }),
-                    apiGet('get_categories')
-                ]).then(([pr, cr]) => {
-                    if (pr?.success && Array.isArray(pr.data)) allProds = pr.data;
-                    if (cr?.success && Array.isArray(cr.data)) allCats = cr.data;
-                    renderCatPills();
-                    const succModal = document.getElementById('success-modal');
-                    if (!succModal || !succModal.classList.contains('open')) {
-                        if (!_loadingProdsFreshRendered) {
-                            renderGrid(true);
-                        }
-                    }
-                }).catch(() => {
-                    if (!allProds || !allProds.length) {
-                        const pg = document.getElementById('prods-grid');
-                        if (pg) pg.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:30px;"><div style="color:var(--text);font-weight:700;margin-bottom:6px;">Could not load products</div><button type="button" class="btn btn-primary btn-sm" onclick="loadAllProds(true)">Tap to Retry</button></div>';
-                    }
-                });
-            }
-
-            // ── PRODUCT AUTOCOMPLETE SUGGESTIONS (Based on first letters) ──
-            function getProductSuggestions(prods, rawQuery, maxResults = 8) {
-                if (!Array.isArray(prods) || !rawQuery) return [];
-                const q = rawQuery.trim().toLowerCase();
-                if (!q) return [];
-
-                const startsWith = [];
-                const wordStarts = [];
-                const containsSub = [];
-                const seen = new Set();
-
-                for (let i = 0; i < prods.length; i++) {
-                    const p = prods[i];
-                    if (!p || !p.name) continue;
-                    const name = p.name.toLowerCase();
-                    if (name.startsWith(q)) {
-                        startsWith.push(p);
-                        seen.add(p.id);
-                    }
-                }
-                startsWith.sort((a, b) => a.name.localeCompare(b.name));
-
-                for (let i = 0; i < prods.length; i++) {
-                    const p = prods[i];
-                    if (!p || !p.name || seen.has(p.id)) continue;
-                    const name = p.name.toLowerCase();
-                    if (name.includes(' ' + q) || name.includes('-' + q) || name.includes('/' + q)) {
-                        wordStarts.push(p);
-                        seen.add(p.id);
-                    }
-                }
-                wordStarts.sort((a, b) => a.name.localeCompare(b.name));
-
-                for (let i = 0; i < prods.length; i++) {
-                    const p = prods[i];
-                    if (!p || !p.name || seen.has(p.id)) continue;
-                    const name = p.name.toLowerCase();
-                    const brand = (p.brand || '').toLowerCase();
-                    const sup = (p.supplier || '').toLowerCase();
-                    const cat = (p.category_name || '').toLowerCase();
-                    const bar = (p.barcode || '').toLowerCase();
-                    if (name.includes(q) || brand.includes(q) || sup.includes(q) || cat.includes(q) || bar.includes(q)) {
-                        containsSub.push(p);
-                        seen.add(p.id);
-                    }
-                }
-
-                return [...startsWith, ...wordStarts, ...containsSub].slice(0, maxResults);
-            }
-
-            let _dashSuggestTimer = null;
-            function hideDashSearchSuggestSoon() {
-                clearTimeout(_dashSuggestTimer);
-                _dashSuggestTimer = setTimeout(() => {
-                    const box = document.getElementById('dash-search-suggest');
-                    if (box) box.style.display = 'none';
-                }, 220);
-            }
-
-            function selectDashSearchProduct(name) {
-                const inp = document.getElementById('search-inp');
-                if (inp) {
-                    inp.value = name;
-                }
-                const box = document.getElementById('dash-search-suggest');
-                if (box) {
-                    box.style.display = 'none';
-                    box.innerHTML = '';
-                }
-                filterProds();
-            }
-
-            function onDashSearchInput(el) {
-                filterProds();
-                const box = document.getElementById('dash-search-suggest');
-                if (!box) return;
-                const val = (el ? el.value : (document.getElementById('search-inp')?.value || '')).trim();
-                if (!val) {
-                    box.style.display = 'none';
-                    box.innerHTML = '';
-                    return;
-                }
-                const prods = Array.isArray(allProds) && allProds.length ? allProds : [];
-                const matches = getProductSuggestions(prods, val, 8);
-                if (!matches.length) {
-                    box.style.display = 'none';
-                    box.innerHTML = '';
-                    return;
-                }
-                box.innerHTML = matches.map(p => {
-                    const price = CUR + parseFloat(p.price || 0).toFixed(2);
-                    const stock = p.quantity !== undefined ? p.quantity : (p.store_quantity ?? 0);
-                    return '<div class="search-suggest-item" onmousedown="selectDashSearchProduct(' + jsAttr(p.name) + ')">' +
-                        '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">' +
-                            '<span style="font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(p.name) + '</span>' +
-                            '<span style="font-size:.78rem;font-weight:700;color:var(--accent);white-space:nowrap;">' + price + '</span>' +
-                        '</div>' +
-                        '<div style="font-size:.74rem;color:var(--text3);margin-top:2px;display:flex;gap:8px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' +
-                            (p.category_name ? '<span>' + escapeHtml(p.category_name) + '</span>' : '') +
-                            '<span>Stock: ' + stock + '</span>' +
-                            (p.barcode ? '<span>SKU: ' + escapeHtml(p.barcode) + '</span>' : '') +
-                        '</div>' +
-                    '</div>';
-                }).join('');
-                box.style.display = 'block';
-            }
-
-            document.addEventListener('click', function(e) {
-                if (!e.target.closest('.search-wrap')) {
-                    const d = document.getElementById('dash-search-suggest');
-                    if (d) d.style.display = 'none';
-                    const w = document.getElementById('wh-search-suggest');
-                    if (w) w.style.display = 'none';
-                }
-            });
-
-            function filterProds() {
-                renderGrid();
-            }
-
-            function renderCatPills() {
-                const el = document.getElementById('cat-pills');
-                if (!el) return;
-                const cats = ['All', ...allCats.map(c => c.name)];
-                el.innerHTML = cats.map(c =>
-                    '<button class="cat-pill ' + (c === activeCat ? 'active' : '') + '" onclick="setActiveCat(\'' + c + '\')">' + c + '</button>'
-                ).join('');
-            }
-
-            function setActiveCat(c) {
-                activeCat = c;
-                renderCatPills();
-                renderGrid();
-            }
-
-            // Resolves whether a product currently has an active promo/discount price —
-            // valid only when promo_price is a positive number strictly lower than the
-            // regular price. Used by the Sales grid, Products grid, Cart, and Receipt so
-            // they all agree on what counts as "on promo".
-            function getPromoInfo(p) {
-                const price = parseFloat(p.price) || 0;
-                const promo = (p.promo_price !== null && p.promo_price !== undefined && p.promo_price !== '') ? parseFloat(p.promo_price) : null;
-                const active = promo !== null && !isNaN(promo) && promo > 0 && promo < price;
-                return {
-                    active,
-                    price,
-                    promo: active ? promo : null
-                };
-            }
-
-            // ── VIRTUAL / CHUNKED GRID RENDERING ────────────────────────────────
-            // Rendering 800+ cards into innerHTML freezes the main thread on lower-end
-            // POS terminals and phones. This chunked renderer draws 30 cards first so
-            // the interface appears instantly, then transparently appends subsequent
-            // chunks of 30 as the cashier scrolls down using an IntersectionObserver.
-            let _gridFilteredProds = [];
-            let _gridRenderedCount = 0;
-            const _GRID_CHUNK_SIZE = 30;
-            let _gridObserver = null;
-
-            let _dashStockSource = 'store'; // 'store', 'warehouse', 'all'
-
-            function isOwnerOrAdmin() {
-                return typeof USER_ROLE !== 'undefined' && (USER_ROLE === 'owner' || USER_ROLE === 'admin');
-            }
-
-            function setDashStockSource(src, btn) {
-                _dashStockSource = src;
-                document.querySelectorAll('.dash-src-btn').forEach(b => b.classList.remove('active'));
-                if (btn) btn.classList.add('active');
-                renderGrid();
-            }
-
-            function buildProductCardHtml(p) {
-                const inCartQty = cart.filter(c => c.product_id === p.id).reduce((s, c) => s + c.qty, 0);
-                const privileged = isOwnerOrAdmin();
-                const threshold = p.low_stock_threshold ?? 5;
-
-                let availStock = 0;
-                let isOut = false;
-                let isLow = false;
-                let stockMeta = '';
-                let clickHandler = '';
-
-                if (privileged) {
-                    const stQty = parseInt(p.quantity) || 0;
-                    const whQty = parseInt(p.warehouse_quantity) || 0;
-                    if (_dashStockSource === 'warehouse') {
-                        availStock = whQty;
-                        isOut = availStock <= 0;
-                        isLow = availStock > 0 && availStock <= threshold;
-                        stockMeta = (p.category_name || 'Uncategorized') + ' · Wh: ' + whQty;
-                        clickHandler = isOut ? '' : 'onclick="addToCart(' + p.id + ', 1, \'warehouse\')"';
-                    } else if (_dashStockSource === 'all') {
-                        availStock = stQty + whQty;
-                        isOut = availStock <= 0;
-                        isLow = availStock > 0 && availStock <= threshold;
-                        stockMeta = (p.category_name || 'Uncategorized') + ' · Store: ' + stQty + ' | Wh: ' + whQty;
-                        clickHandler = isOut ? '' : 'onclick="addToCart(' + p.id + ')"';
-                    } else { // 'store'
-                        availStock = stQty;
-                        isOut = availStock <= 0;
-                        isLow = availStock > 0 && availStock <= threshold;
-                        stockMeta = (p.category_name || 'Uncategorized') + ' · Store: ' + stQty;
-                        clickHandler = isOut ? '' : 'onclick="addToCart(' + p.id + ', 1, \'store\')"';
-                    }
-                } else {
-                    availStock = parseInt(p.quantity) || 0;
-                    isOut = availStock <= 0;
-                    isLow = availStock > 0 && availStock <= threshold;
-                    stockMeta = (p.category_name || 'Uncategorized') + ' · Stock: ' + availStock;
-                    clickHandler = isOut ? '' : 'onclick="addToCart(' + p.id + ')"';
-                }
-
-                const promoInfo = getPromoInfo(p);
-                const img = p.has_image == 1 ?
-                    '<img src="' + prodImgUrl(p.id, p.updated_at) + '" class="product-card-img" loading="lazy" data-fallback="div" onerror="imgFallback(this)"/>' :
-                    '<div class="product-card-ph"><img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" alt=""></div>';
-                const priceHTML = promoInfo.active ?
-                    '<span class="promo-strike">' + fmt(promoInfo.price) + '</span><span class="promo-now">' + fmt(promoInfo.promo) + '</span>' :
-                    fmt(p.price);
-                const descLine = p.description ?
-                    '<div class="product-card-meta" style="opacity:.7;font-style:italic;">' + escapeHtml(p.description.length > 60 ? p.description.slice(0, 60) + '…' : p.description) + '</div>' : '';
-                return '<div class="product-card" ' + clickHandler + (isOut ? ' style="opacity:.55;cursor:not-allowed;"' : '') + '>' +
-                    img +
-                    (isLow && !isOut ? '<span class="low-badge">Low</span>' : '') +
-                    (isOut ? '<span class="low-badge">Out</span>' : '') +
-                    (promoInfo.active && !isOut ? '<span class="sale-badge">SALE</span>' : '') +
-                    (inCartQty > 0 ? '<span class="qty-badge">' + inCartQty + '</span>' : '') +
-                    '<div class="product-card-body">' +
-                    '<div class="product-card-name">' + escapeHtml(p.name) + '</div>' +
-                    '<div class="product-card-price">' + priceHTML + '</div>' +
-                    '<div class="product-card-meta">' + stockMeta + '</div>' +
-                    descLine +
-                    '</div></div>';
-            }
-
-            function renderNextGridChunk() {
-                const grid = document.getElementById('prods-grid');
-                if (!grid) return;
-                const nextChunk = _gridFilteredProds.slice(_gridRenderedCount, _gridRenderedCount + _GRID_CHUNK_SIZE);
-                if (!nextChunk.length) {
-                    const sentinel = document.getElementById('prods-grid-sentinel');
-                    if (sentinel) sentinel.remove();
-                    return;
-                }
-                const sentinel = document.getElementById('prods-grid-sentinel');
-                const html = nextChunk.map(buildProductCardHtml).join('');
-                if (sentinel) {
-                    sentinel.insertAdjacentHTML('beforebegin', html);
-                } else {
-                    grid.insertAdjacentHTML('beforeend', html);
-                }
-                _gridRenderedCount += nextChunk.length;
-                if (_gridRenderedCount >= _gridFilteredProds.length) {
-                    const s = document.getElementById('prods-grid-sentinel');
-                    if (s) s.remove();
-                }
-            }
-
-            function setupGridObserver() {
-                if (_gridObserver) {
-                    _gridObserver.disconnect();
-                    _gridObserver = null;
-                }
-                const sentinel = document.getElementById('prods-grid-sentinel');
-                if (!sentinel) return;
-                if ('IntersectionObserver' in window) {
-                    _gridObserver = new IntersectionObserver((entries) => {
-                        if (entries[0] && entries[0].isIntersecting) {
-                            renderNextGridChunk();
-                        }
-                    }, { root: null, rootMargin: '300px' });
-                    _gridObserver.observe(sentinel);
-                } else {
-                    while (_gridRenderedCount < _gridFilteredProds.length) {
-                        renderNextGridChunk();
-                    }
-                }
-            }
-
-            function renderGrid(reset = true) {
-                const q = (document.getElementById('search-inp')?.value || '').toLowerCase();
-                _gridFilteredProds = allProds.filter(p => {
-                    const mc = activeCat === 'All' || p.category_name === activeCat;
-                    const mq = !q || p.name.toLowerCase().includes(q) || (p.category_name || '').toLowerCase().includes(q);
-                    return mc && mq;
-                });
-                const grid = document.getElementById('prods-grid');
-                if (!grid) return;
-                if (!_gridFilteredProds.length) {
-                    if (_gridObserver) { _gridObserver.disconnect(); _gridObserver = null; }
-                    grid.innerHTML = '<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-icon" style="display:flex;justify-content:center;"><img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" style="width:56px;height:56px;object-fit:cover;border-radius:10px;margin-bottom:8px;opacity:.7;" alt=""></div><div class="empty-text">No products found</div></div></div>';
-                    return;
-                }
-                if (reset) {
-                    _gridRenderedCount = Math.min(_GRID_CHUNK_SIZE, _gridFilteredProds.length);
-                } else {
-                    _gridRenderedCount = Math.min(Math.max(_GRID_CHUNK_SIZE, _gridRenderedCount), _gridFilteredProds.length);
-                }
-                grid.innerHTML = _gridFilteredProds.slice(0, _gridRenderedCount).map(buildProductCardHtml).join('');
-                if (_gridRenderedCount < _gridFilteredProds.length) {
-                    const sentinel = document.createElement('div');
-                    sentinel.id = 'prods-grid-sentinel';
-                    sentinel.style.cssText = 'grid-column:1/-1;height:40px;display:flex;align-items:center;justify-content:center;color:var(--text3);font-size:.82rem;';
-                    sentinel.innerHTML = '<span>Loading more products…</span>';
-                    grid.appendChild(sentinel);
-                    setupGridObserver();
-                }
-            }
-
-            function loadTopSellers() {
-                apiGet('get_top_products', {
-                    limit: 8
-                }).then(r => {
-                    if (!r?.success) return;
-                    const tops = r.data;
-                    const el = document.getElementById('top-sellers');
-                    if (!el) return;
-                    if (!tops.length) {
-                        el.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text3);font-size:.83rem;">No sales yet</div>';
-                        return;
-                    }
-                    el.innerHTML = tops.map((p, i) => {
-                        const rc = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-                        const imgEl = p.has_image ? '<img src="' + prodImgUrl(p.id, p.updated_at) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="imgFallback(this)"/>' : '<img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" alt="">';
-                        return '<div class="top-row">' +
-                            '<div class="top-rank ' + rc + '">' + (i + 1) + '</div>' +
-                            '<div class="top-img">' + imgEl + '</div>' +
-                            '<div class="top-info"><div class="top-name">' + p.name + '</div><div class="top-sales">' + p.total_sold + ' sold</div></div>' +
-                            '<div class="top-rev">' + fmt(p.total_revenue) + '</div>' +
-                            '</div>';
-                    }).join('');
-                });
-            }
-
-            // ── CART FUNCTIONS ──
-            // ── SMART BUNDLE/CASE-AWARE SALE PRICING ──
-            // When a product has a Case and/or Bundle configured (Multi-Unit Configuration
-            // in Add Product), selling more pieces than one of those thresholds should
-            // price the covered portion at the Case/Bundle rate and only the leftover at
-            // the piece rate — e.g. Bundle = 12 pcs @ ₱1,000; buyer takes 13 pcs → 1
-            // bundle (₱1,000) + 1 loose piece at the piece price, not 13x piece price.
-            // Greedy breakdown, largest unit first: Case, then Bundle, then Piece.
-            function computeUnitBreakdown(item) {
-                const price = +item.price || 0;
-                const qty = +item.qty || 0;
-                const caseQty = +item.case_qty || 0;
-                const casePrice = +item.case_price || 0;
-                const packQty = +item.pack_qty || 0;
-                const packPrice = +item.pack_price || 0;
-
-                let remaining = qty;
-                let subtotal = 0;
-                const parts = [];
-
-                if (caseQty > 0 && casePrice > 0) {
-                    const cases = Math.floor(remaining / caseQty);
-                    if (cases > 0) {
-                        subtotal += cases * casePrice;
-                        remaining -= cases * caseQty;
-                        parts.push({
-                            unit: 'case',
-                            count: cases
-                        });
-                    }
-                }
-                if (packQty > 0 && packPrice > 0) {
-                    const bundles = Math.floor(remaining / packQty);
-                    if (bundles > 0) {
-                        subtotal += bundles * packPrice;
-                        remaining -= bundles * packQty;
-                        parts.push({
-                            unit: 'bundle',
-                            count: bundles
-                        });
-                    }
-                }
-                if (remaining > 0) {
-                    if (item.manual_discount) {
-                        const md = item.manual_discount;
-                        const discQty = Math.min(remaining, Math.max(1, parseInt(md.qty) || remaining));
-                        const basePrice = item.catalog_price ?? item.regular_price ?? price;
-                        const discPrice = md.discounted_price ?? price;
-                        const regularQty = remaining - discQty;
-
-                        subtotal += (discQty * discPrice) + (regularQty * basePrice);
-
-                        if (discQty < remaining) {
-                            parts.push({
-                                unit: 'piece',
-                                count: discQty,
-                                is_discount: true,
-                                price: discPrice
-                            });
-                            parts.push({
-                                unit: 'piece',
-                                count: regularQty,
-                                is_discount: false,
-                                price: basePrice
-                            });
-                        } else {
-                            parts.push({
-                                unit: 'piece',
-                                count: remaining,
-                                is_discount: true,
-                                price: discPrice
-                            });
-                        }
-                    } else {
-                        subtotal += remaining * price;
-                        parts.push({
-                            unit: 'piece',
-                            count: remaining
-                        });
-                    }
-                }
-
-                const breakdownText = parts.length > 1 ?
-                    parts.map(p => p.count + ' ' + (p.unit === 'piece' ? ('pc' + (p.count !== 1 ? 's' : '')) : (p.unit + (p.count !== 1 ? 's' : '')))).join(' + ') :
-                    '';
-                return {
-                    subtotal,
-                    parts,
-                    breakdownText
-                };
-            }
-
-            // A barcode lookup that matched a product's Bundle or Case barcode (instead
-            // of its base Piece barcode) returns matched_unit='pack'/'case'. Scanning
-            // that barcode should add the whole bundle/case worth of pieces at once.
-            function scanUnitQty(p) {
-                if (p?.matched_unit === 'case' && p.case_qty) return parseInt(p.case_qty) || 1;
-                if (p?.matched_unit === 'pack' && p.pack_qty) return parseInt(p.pack_qty) || 1;
-                return 1;
-            }
-
-            function addToCart(pid, qtyOverride, explicitSource) {
-                const p = allProds.find(x => x.id == pid);
-                if (!p) return;
-
-                const privileged = isOwnerOrAdmin();
-                let source = 'store';
-                if (privileged) {
-                    if (explicitSource) {
-                        source = explicitSource;
-                    } else if (_dashStockSource === 'warehouse') {
-                        source = 'warehouse';
-                    } else if (_dashStockSource === 'all') {
-                        const stQty = parseInt(p.quantity) || 0;
-                        const whQty = parseInt(p.warehouse_quantity) || 0;
-                        if (stQty > 0) source = 'store';
-                        else if (whQty > 0) source = 'warehouse';
-                        else source = 'store';
-                    }
-                }
-
-                const maxStock = (source === 'warehouse') ? (parseInt(p.warehouse_quantity) || 0) : (parseInt(p.quantity) || 0);
-                if (maxStock <= 0) {
-                    toast('Out of ' + (source === 'warehouse' ? 'warehouse' : 'store') + ' stock!', 'error');
-                    return;
-                }
-
-                const addQty = Math.max(1, parseInt(qtyOverride) || 1);
-                const ex = cart.find(c => c.product_id === pid && (c.stock_source || 'store') === source);
-                if (ex) {
-                    if (ex.qty + addQty > maxStock) {
-                        toast('Not enough ' + (source === 'warehouse' ? 'warehouse' : 'store') + ' stock! (Max: ' + maxStock + ')', 'warning');
-                        return;
-                    }
-                    ex.qty += addQty;
-                } else {
-                    if (addQty > maxStock) {
-                        toast('Not enough ' + (source === 'warehouse' ? 'warehouse' : 'store') + ' stock! (Max: ' + maxStock + ')', 'warning');
-                        return;
-                    }
-                    // Price chain per line item:
-                    //   regular_price  → the shelf/catalog price, always kept as reference
-                    //   catalog_price  → regular_price, or the catalog Promo Price if one is active
-                    //   price          → what's actually charged (starts equal to catalog_price;
-                    //                     a cashier-applied manual_discount, added later in the
-                    //                     Cart via the discount button, can markdown it further for
-                    //                     this sale only — it never touches the stored product)
-                    const promoInfo = getPromoInfo(p);
-                    const catalogPrice = promoInfo.active ? promoInfo.promo : parseFloat(p.price);
-                    // Bundle/Case tiers each resolve their own promo independently, same rule
-                    // as the piece tier: only active when promo < regular and > 0.
-                    const packRegular = p.pack_price ? parseFloat(p.pack_price) : 0;
-                    const packPromo = (p.promo_pack_price !== null && p.promo_pack_price !== undefined && p.promo_pack_price !== '') ? parseFloat(p.promo_pack_price) : null;
-                    const packPromoActive = packPromo !== null && !isNaN(packPromo) && packPromo > 0 && packRegular > 0 && packPromo < packRegular;
-                    const caseRegular = p.case_price ? parseFloat(p.case_price) : 0;
-                    const casePromo = (p.promo_case_price !== null && p.promo_case_price !== undefined && p.promo_case_price !== '') ? parseFloat(p.promo_case_price) : null;
-                    const casePromoActive = casePromo !== null && !isNaN(casePromo) && casePromo > 0 && caseRegular > 0 && casePromo < caseRegular;
-                    cart.push({
-                        product_id: pid,
-                        stock_source: source,
-                        name: p.name,
-                        price: catalogPrice,
-                        qty: addQty,
-                        is_promo: promoInfo.active,
-                        regular_price: parseFloat(p.price),
-                        catalog_price: catalogPrice,
-                        manual_discount: null,
-                        has_image: p.has_image == 1,
-                        img_v: p.updated_at || '',
-                        category_name: p.category_name || '',
-                        description: p.description || '',
-                        barcode: p.barcode || '',
-                        brand: p.brand || '',
-                        supplier: p.supplier || '',
-                        unit_type: p.unit_type || '',
-                        unit_size: p.unit_size || '',
-                        pack_qty: p.pack_qty ? parseInt(p.pack_qty) : 0,
-                        pack_price: packPromoActive ? packPromo : packRegular,
-                        pack_regular_price: packRegular,
-                        is_pack_promo: packPromoActive,
-                        case_qty: p.case_qty ? parseInt(p.case_qty) : 0,
-                        case_price: casePromoActive ? casePromo : caseRegular,
-                        case_regular_price: caseRegular,
-                        is_case_promo: casePromoActive
-                    });
-                }
-                const srcLabel = (privileged && source === 'warehouse') ? ' (Warehouse)' : '';
-                toast(p.name + (addQty > 1 ? ' ×' + addQty : '') + srcLabel + ' added', 'success');
-                updateCartUI();
-                renderGrid(false);
-                const cartModalEl = document.getElementById('cart-modal');
-                if (cartModalEl && cartModalEl.classList.contains('open')) {
-                    const active = document.activeElement;
-                    if (!active || (!active.classList?.contains('cart-qty-input') && active.id !== 'search-inp')) {
-                        setTimeout(() => focusCartCashTendered(false), 50);
-                    }
-                }
-            }
-
-            function removeFromCart(pid, stockSource) {
-                cart = cart.filter(c => !(c.product_id === pid && (!stockSource || (c.stock_source || 'store') === stockSource)));
-                updateCartUI();
-                const cartModal = document.getElementById('cart-modal');
-                if (!cartModal || !cartModal.classList.contains('open')) {
-                    renderGrid(false);
-                }
-            }
-
-            function changeQty(pid, d, stockSource) {
-                const item = cart.find(c => c.product_id === pid && (!stockSource || (c.stock_source || 'store') === stockSource));
-                const prod = allProds.find(p => p.id == pid);
-                if (!item) return;
-                const src = item.stock_source || 'store';
-                const maxStock = (src === 'warehouse') ? (parseInt(prod?.warehouse_quantity) || 0) : (parseInt(prod?.quantity) || 0);
-                const nextQty = item.qty + d;
-                if (d > 0 && nextQty > maxStock) {
-                    toast('Only ' + maxStock + ' available in ' + (src === 'warehouse' ? 'warehouse' : 'store'), 'warning');
-                    return;
-                }
-                item.qty = Math.max(1, Math.min(nextQty, maxStock || 999));
-                if (item.manual_discount && item.manual_discount.qty > item.qty) {
-                    item.manual_discount.qty = item.qty;
-                }
-                updateCartUI();
-                const cartModal = document.getElementById('cart-modal');
-                if (!cartModal || !cartModal.classList.contains('open')) {
-                    renderGrid(false);
-                }
-                focusCartQtyInput(pid, src);
-            }
-
-            // Called when a cart row's qty <input> is edited directly — either by typing
-            // (keyboard nav "type a number to set qty") or by the browser's native number
-            // spinner. Clamps to available stock and re-renders.
-            function setQtyDirect(pid, val, stockSource) {
-                const item = cart.find(c => c.product_id === pid && (!stockSource || (c.stock_source || 'store') === stockSource));
-                const prod = allProds.find(p => p.id == pid);
-                if (!item) return;
-                let n = parseInt(val);
-                if (isNaN(n) || n < 1) n = 1;
-                const src = item.stock_source || 'store';
-                const max = (src === 'warehouse') ? (parseInt(prod?.warehouse_quantity) || 0) : (parseInt(prod?.quantity) || 0);
-                if (n > max) {
-                    n = max;
-                    toast('Only ' + max + ' in stock', 'warning');
-                }
-                item.qty = n;
-                if (item.manual_discount && item.manual_discount.qty > item.qty) {
-                    item.manual_discount.qty = item.qty;
-                }
-                updateCartUI();
-                const cartModal = document.getElementById('cart-modal');
-                if (!cartModal || !cartModal.classList.contains('open')) {
-                    renderGrid(false);
-                }
-                focusCartQtyInput(pid, src);
-            }
-
-            function focusCartQtyInput(pid, stockSource) {
-                // On mobile touchscreens, never force-focus numeric inputs when tapping +/- buttons
-                // to prevent the mobile virtual keyboard from popping up/flashing and resizing viewport
-                if (window.matchMedia && window.matchMedia('(hover: none) and (pointer: coarse)').matches) {
-                    return;
-                }
-                const src = stockSource || 'store';
-                const inp = document.getElementById('cart-qty-' + pid + '-' + src) || document.getElementById('cart-qty-' + pid);
-                if (inp) {
-                    inp.focus();
-                    inp.select();
-                }
-            }
-
-            function toggleCartItemSource(pid, currentSrc) {
-                if (!isOwnerOrAdmin()) return;
-                const prod = allProds.find(p => p.id == pid);
-                if (!prod) return;
-                const targetSrc = currentSrc === 'warehouse' ? 'store' : 'warehouse';
-                const targetMax = targetSrc === 'warehouse' ? (parseInt(prod.warehouse_quantity) || 0) : (parseInt(prod.quantity) || 0);
-                if (targetMax <= 0) {
-                    toast('No stock available in ' + (targetSrc === 'warehouse' ? 'warehouse' : 'store') + ' to switch!', 'warning');
-                    return;
-                }
-                const item = cart.find(c => c.product_id === pid && (c.stock_source || 'store') === currentSrc);
-                if (!item) return;
-                const existingTarget = cart.find(c => c.product_id === pid && (c.stock_source || 'store') === targetSrc);
-                if (existingTarget) {
-                    const combined = existingTarget.qty + item.qty;
-                    if (combined > targetMax) {
-                        toast('Exceeds available ' + targetSrc + ' stock (' + targetMax + ')', 'warning');
-                        return;
-                    }
-                    existingTarget.qty = combined;
-                    cart = cart.filter(c => c !== item);
-                } else {
-                    if (item.qty > targetMax) {
-                        item.qty = targetMax;
-                        toast('Adjusted qty to ' + targetMax + ' (' + targetSrc + ' limit)', 'info');
-                    }
-                    item.stock_source = targetSrc;
-                }
-                toast('Switched to ' + (targetSrc === 'warehouse' ? 'Warehouse' : 'Store') + ' stock', 'success');
-                updateCartUI();
-                renderGrid(false);
-            }
-
-            // Resolves what the cart line's "PRICE" column should show. Previously this
-            // always showed the plain piece price (item.price), even when the qty sold
-            // entirely at the Bundle or Case rate — e.g. a product with Bundle = 12 pcs
-            // @₱1,000 sold at qty 12 would show "₱1,000 ÷ 12 = ₱83.33/pc" worth of
-            // pieces but the column displayed the raw piece price instead, which didn't
-            // match what was actually charged. Now: single-tier sales show that tier's
-            // real unit price with a small "/bundle" or "/case" tag; mixed-tier sales
-            // (see the bulk breakdown card below the row) show the piece price with a
-            // "mixed" tag since one column can't show two different tier prices at once.
-            function cartPriceColHTML(item, bd) {
-                // Piece tier: strike through the regular price whenever the charged price
-                // is lower than it — whether that's from a catalog Promo, a cashier's
-                // manual Discount, or both stacked together.
-                if (item.manual_discount && item.manual_discount.qty && item.manual_discount.qty < item.qty) {
-                    const md = item.manual_discount;
-                    const base = item.catalog_price ?? item.regular_price ?? item.price;
-                    return '<div style="font-size:.78rem;font-weight:700;color:#e74c3c;">' + fmt(md.discounted_price) + ' <span style="font-size:.65rem;color:var(--text3);font-weight:normal;">(' + md.qty + ' pc' + (md.qty !== 1 ? 's' : '') + ')</span></div>' +
-                           '<div style="font-size:.72rem;color:var(--text2);">' + fmt(base) + ' <span style="font-size:.65rem;color:var(--text3);font-weight:normal;">(' + (item.qty - md.qty) + ' pc' + ((item.qty - md.qty) !== 1 ? 's' : '') + ')</span></div>';
-                }
-                const pieceStrike = (item.regular_price && item.price < item.regular_price && bd.parts.length === 1 && bd.parts[0].unit === 'piece') ?
-                    '<div style="font-size:.65rem;color:var(--text3);text-decoration:line-through;">' + fmt(item.regular_price) + '</div>' :
-                    '';
-                if (bd.parts.length === 1 && bd.parts[0].unit !== 'piece') {
-                    const p = bd.parts[0];
-                    const isCase = p.unit === 'case';
-                    const unitPrice = isCase ? item.case_price : item.pack_price;
-                    const regular = isCase ? item.case_regular_price : item.pack_regular_price;
-                    const tierPromo = isCase ? item.is_case_promo : item.is_pack_promo;
-                    const strike = (tierPromo && regular) ? '<div style="font-size:.62rem;color:var(--text3);text-decoration:line-through;">' + fmt(regular) + '</div>' : '';
-                    return strike + fmt(unitPrice) + '<div style="font-size:.65rem;color:var(--text3);">/' + p.unit + '</div>';
-                }
-                if (bd.parts.length > 1) {
-                    return fmt(item.price) + '<div style="font-size:.65rem;color:var(--text3);">mixed</div>';
-                }
-                return pieceStrike + fmt(item.price);
-            }
-
-            // ── CART LINE DISCOUNT (ad-hoc, cashier-applied) ──
-            // For a product nobody set a Promo Price on ahead of time (e.g. it turns out
-            // to expire tomorrow), the cashier/admin can mark it down right here in the
-            // Cart for this sale only. This never edits the stored product — it just
-            // adjusts item.price for this one line, on top of whatever price was
-            // already showing (regular or catalog-promo).
-            let cartDiscountTargetId = null;
-            let cartDiscountType = 'percent';
-
-            // productId is optional: when set (clicked from a specific cart line's discount button
-            // button) that product is preselected; when omitted (clicked from the "Give
-            // a Discount on a Product" button that appears once Cash Tendered is
-            // entered) the cashier picks the product from the dropdown themselves.
-            function openCartDiscountModal(productId) {
-                if (!cart.length) {
-                    toast('Cart is empty', 'warning');
-                    return;
-                }
-                const select = document.getElementById('cd-product-select');
-                if (select) {
-                    select.innerHTML = cart.map(c => {
-                        let discTag = '';
-                        if (c.manual_discount) {
-                            const md = c.manual_discount;
-                            discTag = ' — Discounted (' + (md.qty && md.qty < c.qty ? (md.qty + '/' + c.qty + ' pcs') : 'All') + ')';
-                        }
-                        const curP = c.catalog_price ?? c.regular_price ?? c.price;
-                        return '<option value="' + c.product_id + '">' + escapeHtml(c.name) + ' (' + c.qty + ' pc' + (c.qty !== 1 ? 's' : '') + ' @ ' + fmt(curP) + ')' + discTag + '</option>';
-                    }).join('');
-                    select.value = (productId != null && cart.some(c => c.product_id === productId)) ? productId : cart[0].product_id;
-                }
-                cartDiscountTargetId = select ? parseInt(select.value) : (productId ?? cart[0].product_id);
-                loadCartDiscountFieldsForTarget();
-                openModal('cart-discount-modal');
-            }
-
-            function onCartDiscountProductChange() {
-                const select = document.getElementById('cd-product-select');
-                if (!select) return;
-                cartDiscountTargetId = parseInt(select.value);
-                loadCartDiscountFieldsForTarget();
-            }
-
-            function setCartDiscountAllQty() {
-                const item = cart.find(c => c.product_id === cartDiscountTargetId);
-                if (!item) return;
-                const qtyInp = document.getElementById('cd-qty');
-                if (qtyInp) {
-                    qtyInp.value = item.qty;
-                    updateCartDiscountPreview();
-                }
-            }
-
-            function loadCartDiscountFieldsForTarget() {
-                const item = cart.find(c => c.product_id === cartDiscountTargetId);
-                if (!item) return;
-                const curPriceEl = document.getElementById('cd-current-price');
-                const base = item.catalog_price ?? item.regular_price ?? item.price;
-                if (curPriceEl) curPriceEl.textContent = fmt(base);
-
-                const inCartQtyEl = document.getElementById('cd-in-cart-qty');
-                const maxQtyEl = document.getElementById('cd-max-qty');
-                const qtyInp = document.getElementById('cd-qty');
-                if (inCartQtyEl) inCartQtyEl.textContent = item.qty;
-                if (maxQtyEl) maxQtyEl.textContent = item.qty;
-                if (qtyInp) {
-                    qtyInp.max = item.qty;
-                }
-
-                const removeBtn = document.getElementById('cd-remove-btn');
-                const valInp = document.getElementById('cd-value');
-                const reasonInp = document.getElementById('cd-reason');
-                if (item.manual_discount) {
-                    cartDiscountType = item.manual_discount.type;
-                    if (valInp) valInp.value = item.manual_discount.value;
-                    if (qtyInp) qtyInp.value = Math.min(item.qty, Math.max(1, parseInt(item.manual_discount.qty) || item.qty));
-                    if (reasonInp) reasonInp.value = item.manual_discount.reason || '';
-                    if (removeBtn) removeBtn.style.display = '';
-                } else {
-                    cartDiscountType = 'percent';
-                    if (valInp) valInp.value = '';
-                    if (qtyInp) qtyInp.value = item.qty;
-                    if (reasonInp) reasonInp.value = '';
-                    if (removeBtn) removeBtn.style.display = 'none';
-                }
-                setCartDiscountType(cartDiscountType);
-            }
-
-            function setCartDiscountType(type) {
-                cartDiscountType = type;
-                const pctBtn = document.getElementById('cd-type-percent');
-                const amtBtn = document.getElementById('cd-type-amount');
-                const label = document.getElementById('cd-value-label');
-                if (pctBtn) pctBtn.className = 'btn btn-sm ' + (type === 'percent' ? 'btn-primary' : 'btn-secondary');
-                if (amtBtn) amtBtn.className = 'btn btn-sm ' + (type === 'amount' ? 'btn-primary' : 'btn-secondary');
-                if (label) label.textContent = type === 'percent' ? 'Percent Off (%)' : 'Amount Off (₱)';
-                updateCartDiscountPreview();
-            }
-
-            // Discounts stack from whatever price the line is *currently* charging
-            // (item.catalog_price — the regular price, or a catalog Promo price if one
-            // was already active) rather than from item.price, so re-opening this modal
-            // to edit a discount doesn't compound on top of the previous discount.
-            function updateCartDiscountPreview() {
-                const preview = document.getElementById('cd-preview');
-                if (!preview || cartDiscountTargetId === null) return;
-                const item = cart.find(c => c.product_id === cartDiscountTargetId);
-                if (!item) return;
-                const base = item.catalog_price ?? item.regular_price ?? item.price;
-                const val = parseFloat(document.getElementById('cd-value')?.value);
-                if (isNaN(val) || val <= 0) {
-                    preview.textContent = 'Enter a discount amount to see the new price.';
-                    return;
-                }
-                let newPrice = cartDiscountType === 'percent' ? base * (1 - val / 100) : base - val;
-                newPrice = Math.max(0, Math.round(newPrice * 100) / 100);
-                if (newPrice >= base) {
-                    preview.innerHTML = '<span style="color:var(--danger);">That doesn\'t lower the price below ' + fmt(base) + '.</span>';
-                    return;
-                }
-
-                const inCartQty = item.qty || 1;
-                let discQty = parseInt(document.getElementById('cd-qty')?.value);
-                if (isNaN(discQty) || discQty < 1) discQty = inCartQty;
-                discQty = Math.min(inCartQty, discQty);
-
-                const regQty = inCartQty - discQty;
-                const totalSubtotal = (discQty * newPrice) + (regQty * base);
-                const regTotal = inCartQty * base;
-                const savings = regTotal - totalSubtotal;
-
-                if (discQty < inCartQty) {
-                    preview.innerHTML = 
-                        '<div style="font-size:.84rem;"><strong>' + discQty + ' pc' + (discQty !== 1 ? 's' : '') + '</strong> @ <strong style="color:#e74c3c;">' + fmt(newPrice) + '</strong> <span style="color:var(--text3);text-decoration:line-through;">' + fmt(base) + '</span></div>' +
-                        '<div style="font-size:.78rem;color:var(--text3);margin-top:2px;">' + regQty + ' pc' + (regQty !== 1 ? 's' : '') + ' at regular ' + fmt(base) + '</div>' +
-                        '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--border);font-weight:700;">' +
-                        'Line Total: <strong style="color:var(--accent);">' + fmt(totalSubtotal) + '</strong> ' +
-                        '<span style="font-size:.75rem;color:var(--text3);text-decoration:line-through;">' + fmt(regTotal) + '</span> ' +
-                        '<span style="color:var(--green,#10b981);font-size:.78rem;">(Save ' + fmt(savings) + ')</span>' +
-                        '</div>';
-                } else {
-                    preview.innerHTML = 
-                        '<div style="font-size:.84rem;">All ' + inCartQty + ' pcs @ <strong style="color:#e74c3c;">' + fmt(newPrice) + '</strong> <span style="color:var(--text3);text-decoration:line-through;">' + fmt(base) + '</span> / pc</div>' +
-                        '<div style="margin-top:6px;padding-top:5px;border-top:1px dashed var(--border);font-weight:700;">' +
-                        'Line Total: <strong style="color:var(--accent);">' + fmt(totalSubtotal) + '</strong> ' +
-                        '<span style="font-size:.75rem;color:var(--text3);text-decoration:line-through;">' + fmt(regTotal) + '</span> ' +
-                        '<span style="color:var(--green,#10b981);font-size:.78rem;">(Save ' + fmt(savings) + ')</span>' +
-                        '</div>';
-                }
-            }
-
-            function applyCartDiscount() {
-                if (cartDiscountTargetId === null) return;
-                const item = cart.find(c => c.product_id === cartDiscountTargetId);
-                if (!item) return;
-                const val = parseFloat(document.getElementById('cd-value')?.value);
-                if (isNaN(val) || val <= 0) {
-                    toast('Enter a valid discount amount', 'error');
-                    return;
-                }
-                const base = item.catalog_price ?? item.regular_price ?? item.price;
-                let newPrice = cartDiscountType === 'percent' ? base * (1 - val / 100) : base - val;
-                newPrice = Math.max(0, Math.round(newPrice * 100) / 100);
-                if (newPrice >= base) {
-                    toast('Discount must lower the price', 'error');
-                    return;
-                }
-
-                const inCartQty = item.qty || 1;
-                let discQty = parseInt(document.getElementById('cd-qty')?.value);
-                if (isNaN(discQty) || discQty < 1) discQty = inCartQty;
-                discQty = Math.min(inCartQty, discQty);
-
-                const reason = document.getElementById('cd-reason')?.value.trim() || '';
-                item.manual_discount = {
-                    type: cartDiscountType,
-                    value: val,
-                    qty: discQty,
-                    discounted_price: newPrice,
-                    base_price: base,
-                    reason
-                };
-                item.price = newPrice;
-                closeModal('cart-discount-modal');
-                updateCartUI();
-                const qtyText = discQty < inCartQty ? (' on ' + discQty + ' of ' + inCartQty + ' pcs') : '';
-                toast('Discount applied to ' + item.name + qtyText, 'success');
-            }
-
-            function removeCartDiscount() {
-                if (cartDiscountTargetId === null) return;
-                const item = cart.find(c => c.product_id === cartDiscountTargetId);
-                if (!item) return;
-                item.manual_discount = null;
-                item.price = item.catalog_price ?? item.regular_price;
-                closeModal('cart-discount-modal');
-                updateCartUI();
-                toast('Discount removed', 'success');
-            }
-
-            function clearCart() {
-                cart = [];
-                updateCartUI();
-                renderGrid(false);
-            }
-
-            function setCash(v) {
-                const el = document.getElementById('cash-input');
-                if (el) {
-                    el.value = v;
-                    el.focus();
-                    el.select();
-                }
-                calcChange();
-            }
-
-            function focusCartCashTendered(smooth = false) {
-                const cartModal = document.getElementById('cart-modal');
-                if (!cartModal || !cartModal.classList.contains('open')) return;
-                if (!cart.length) return;
-
-                const cashInp = document.getElementById('cash-input');
-                if (!cashInp) return;
-
-                // Put focus and selection on the Cash Tendered field so cashier can type immediately without mouse
-                try {
-                    cashInp.focus({ preventScroll: true });
-                } catch (err) {
-                    cashInp.focus();
-                }
-                cashInp.select();
-
-                // Bring Cash Tendered, fixed value presets, and payment controls cleanly into view
-                const wrap = document.getElementById('cash-tendered-wrap') || cashInp;
-                const modalEl = cartModal.querySelector('.modal');
-                if (wrap && modalEl) {
-                    wrap.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'center' });
-                }
-            }
-
-            function buildCartBulkCardHtml(item, bd) {
-                const hasBulkTier = bd.parts.some(p => p.unit === 'case' || p.unit === 'bundle');
-                if (!hasBulkTier) return '';
-                const naive = item.qty * item.price;
-                const savings = naive - bd.subtotal;
-                const lines = bd.parts.map(p => {
-                    if (p.unit === 'case') return '<div class="cart-bulk-line"><span>' + p.count + 'x Case (' + item.case_qty + ' Pcs)</span><span>' + fmt(item.case_price) + '</span></div>';
-                    if (p.unit === 'bundle') return '<div class="cart-bulk-line"><span>' + p.count + 'x Bundle (' + item.pack_qty + ' Pcs)</span><span>' + fmt(item.pack_price) + '</span></div>';
-                    return '<div class="cart-bulk-line"><span>' + p.count + 'x Pieces</span><span>' + fmt(item.price) + ' each</span></div>';
-                }).join('');
-                return '<div class="cart-bulk-card">' + lines +
-                    (savings > 0.004 ? '<span class="cart-savings-badge">Auto-optimized (Saved ' + fmt(savings) + ')</span>' : '') +
-                    '</div>';
-            }
-
-            function buildCartLineHtml(item, idx) {
-                const bd = computeUnitBreakdown(item);
-                const imgEl = item.has_image ?
-                    '<img class="cart-line-img" src="' + prodImgUrl(item.product_id, item.img_v) + '" data-fallback="cart" onerror="imgFallback(this)"/>' :
-                    '<div class="cart-line-img"><img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" alt=""></div>';
-                const metaParts = [];
-
-                if (isOwnerOrAdmin()) {
-                    const isWh = item.stock_source === 'warehouse';
-                    const prod = allProds.find(p => p.id == item.product_id);
-                    const stStock = parseInt(prod?.quantity) || 0;
-                    const whStock = parseInt(prod?.warehouse_quantity) || 0;
-                    const badgeColor = isWh ? 'background:rgba(59,130,246,0.18);color:#60a5fa;border:1px solid rgba(59,130,246,0.35);' : 'background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(16,185,129,0.35);';
-                    const badgeLabel = isWh ? 'Warehouse Stock (' + whStock + ' avail)' : 'Store Stock (' + stStock + ' avail)';
-                    const canSwitch = isWh ? stStock > 0 : whStock > 0;
-                    const switchBtn = canSwitch ? ' <span style="text-decoration:underline;cursor:pointer;margin-left:5px;font-weight:700;" onclick="toggleCartItemSource(' + item.product_id + ', \'' + (item.stock_source || 'store') + '\')" title="Switch fulfillment source">⇄ Switch to ' + (isWh ? 'Store' : 'Wh') + '</span>' : '';
-                    metaParts.push('<span style="' + badgeColor + 'font-size:.72rem;padding:2px 7px;border-radius:5px;font-weight:700;display:inline-flex;align-items:center;">' + badgeLabel + switchBtn + '</span>');
-                }
-
-                if (item.manual_discount) {
-                    const md = item.manual_discount;
-                    const tagLabel = md.type === 'percent' ? md.value + '% OFF' : fmt(md.value) + ' OFF';
-                    const qtyLabel = (md.qty && md.qty < item.qty) ? ' on ' + md.qty + ' pc' + (md.qty !== 1 ? 's' : '') : '';
-                    metaParts.push('<span style="color:#e74c3c;font-weight:700;">DISCOUNT (' + tagLabel + qtyLabel + ')' + (md.reason ? ' — ' + escapeHtml(md.reason) : '') + '</span>');
-                } else if (item.is_promo) {
-                    metaParts.push('<span style="color:#e74c3c;font-weight:700;">PROMO</span>');
-                }
-                if (item.category_name) metaParts.push('Category: ' + escapeHtml(item.category_name));
-                if (item.brand) metaParts.push('Brand: ' + escapeHtml(item.brand));
-                if (item.supplier) metaParts.push('Supplier: ' + escapeHtml(item.supplier));
-                if (item.unit_type) metaParts.push('Size: ' + escapeHtml(formatUnitSizeLabel(item.unit_type, item.unit_size)));
-                if (item.description) metaParts.push(escapeHtml(item.description.length > 42 ? item.description.slice(0, 42) + '…' : item.description));
-                if (item.barcode) metaParts.push('SKU: ' + escapeHtml(item.barcode));
-                const metaLine = metaParts.length ? '<div class="cart-line-meta">' + metaParts.join(' | ') + '</div>' : '';
-
-                const bulkCard = buildCartBulkCardHtml(item, bd);
-                const lineSrc = item.stock_source || 'store';
-                return '<div class="cart-line' + (idx === focusedCartIdx ? ' kbd-focused' : '') + '" data-pid="' + item.product_id + '" data-src="' + lineSrc + '">' +
-                    imgEl +
-                    '<div><div class="cart-line-name">' + escapeHtml(item.name) + '</div></div>' +
-                    '<div class="cart-qty-box">' +
-                    '<button type="button" class="qty-btn" onclick="changeQty(' + item.product_id + ',-1,\'' + lineSrc + '\')">−</button>' +
-                    '<input type="number" class="cart-qty-input" id="cart-qty-' + item.product_id + '-' + lineSrc + '" value="' + item.qty + '" min="1" ' +
-                    'onfocus="focusedCartIdx=' + idx + ';renderCartFocusHighlight();" ' +
-                    'onchange="setQtyDirect(' + item.product_id + ',this.value,\'' + lineSrc + '\')"/>' +
-                    '<button type="button" class="qty-btn" onclick="changeQty(' + item.product_id + ',1,\'' + lineSrc + '\')">+</button>' +
-                    '</div>' +
-                    '<div class="cart-price-col">' + cartPriceColHTML(item, bd) + '</div>' +
-                    '<div class="cart-sub-col">' + fmt(bd.subtotal) + '</div>' +
-                    '<div style="display:flex;flex-direction:column;gap:4px;">' +
-                    '<button type="button" class="cart-del-btn" onclick="removeFromCart(' + item.product_id + ',\'' + lineSrc + '\')" title="Remove">✕</button>' +
-                    '<button type="button" class="cart-del-btn" style="color:#e74c3c;" onclick="openCartDiscountModal(' + item.product_id + ')" title="Discount this item">%</button>' +
-                    '</div>' +
-                    metaLine + bulkCard +
-                    '</div>';
-            }
-
-            function updateCartUI() {
-                // ── CART AUTOSAVE (crash/power-loss protection) ──
-                // Persisted on every cart change, not just at checkout, so if the PC loses
-                // power or the browser closes mid-sale, reopening the Cashier page can
-                // restore exactly what was in the cart instead of losing it. See
-                // restoreCartIfAny() (called from dashInit) for the recovery prompt.
-                saveCartAutosave();
-
-                const totals = cartTotals();
-                const total = totals.total;
-                const count = cart.reduce((s, c) => s + c.qty, 0);
-
-                const badge = document.getElementById('cart-badge');
-                const fabCnt = document.getElementById('cart-fab-cnt');
-                const emptyEl = document.getElementById('cart-empty');
-                const summaryEl = document.getElementById('cart-summary');
-                const itemsEl = document.getElementById('cart-items');
-                const colHeaderEl = document.getElementById('cart-col-header');
-
-                if (badge) badge.textContent = count;
-                if (fabCnt) {
-                    fabCnt.textContent = count;
-                    fabCnt.style.display = count > 0 ? 'flex' : 'none';
-                }
-                if (emptyEl) emptyEl.style.display = cart.length ? 'none' : 'block';
-                if (summaryEl) summaryEl.style.display = cart.length ? 'block' : 'none';
-                if (colHeaderEl) colHeaderEl.style.display = cart.length ? 'grid' : 'none';
-
-                if (itemsEl) {
-                    const existingRows = Array.from(itemsEl.children).filter(c => c.classList && c.classList.contains('cart-line'));
-                    const matchesCurrentCart = existingRows.length === cart.length && cart.every((item, idx) => {
-                        const row = existingRows[idx];
-                        const lineSrc = item.stock_source || 'store';
-                        return row && String(row.dataset.pid) === String(item.product_id) && row.dataset.src === lineSrc;
-                    });
-
-                    if (matchesCurrentCart && cart.length > 0) {
-                        // Smooth in-place DOM update without tearing down img tags or losing input focus
-                        cart.forEach((item, idx) => {
-                            const row = existingRows[idx];
-                            const bd = computeUnitBreakdown(item);
-
-                            const qtyInp = row.querySelector('.cart-qty-input');
-                            if (qtyInp && String(qtyInp.value) !== String(item.qty)) {
-                                qtyInp.value = item.qty;
-                            }
-                            const priceCol = row.querySelector('.cart-price-col');
-                            if (priceCol) {
-                                priceCol.innerHTML = cartPriceColHTML(item, bd);
-                            }
-                            const subCol = row.querySelector('.cart-sub-col');
-                            if (subCol) {
-                                subCol.textContent = fmt(bd.subtotal);
-                            }
-                            const existingBulk = row.querySelector('.cart-bulk-card');
-                            const newBulkHtml = buildCartBulkCardHtml(item, bd);
-                            if (existingBulk) {
-                                if (newBulkHtml) {
-                                    existingBulk.outerHTML = newBulkHtml;
-                                } else {
-                                    existingBulk.remove();
-                                }
-                            } else if (newBulkHtml) {
-                                row.insertAdjacentHTML('beforeend', newBulkHtml);
-                            }
-                            row.classList.toggle('kbd-focused', idx === focusedCartIdx);
-                        });
-                    } else {
-                        // Full rebuild when items are added, removed, or empty
-                        itemsEl.innerHTML = cart.map((item, idx) => buildCartLineHtml(item, idx)).join('');
-                    }
-                }
-
-                const subEl = document.getElementById('cart-sub');
-                const totalEl = document.getElementById('cart-total');
-                const presetsEl = document.getElementById('presets');
-                if (subEl) subEl.textContent = fmt(total);
-                const vatEl = document.getElementById('cart-vat');
-                const taxEl = document.getElementById('cart-tax');
-                const vatRateEl = document.getElementById('cart-vat-rate');
-                const taxRateEl = document.getElementById('cart-tax-rate');
-                if (vatEl) vatEl.textContent = fmt(totals.vat);
-                if (taxEl) taxEl.textContent = fmt(totals.tax);
-                if (vatRateEl) vatRateEl.textContent = VAT_RATE.toFixed(2).replace(/\.00$/, '');
-                if (taxRateEl) taxRateEl.textContent = TAX_RATE.toFixed(2).replace(/\.00$/, '');
-                if (totalEl) totalEl.textContent = fmt(total);
-
-                if (presetsEl) {
-                    const exactVal = Math.round(total * 100) / 100;
-                    const presets = [...new Set([
-                        exactVal,
-                        Math.ceil(total / 20) * 20,
-                        Math.ceil(total / 50) * 50,
-                        Math.ceil(total / 100) * 100,
-                        Math.ceil(total / 500) * 500,
-                        1000
-                    ].filter(v => v >= total && v > 0))].slice(0, 5);
-                    const currentCash = parseFloat(document.getElementById('cash-input')?.value) || 0;
-                    presetsEl.innerHTML = presets.map(p => {
-                        const isExact = Math.abs(p - exactVal) < 0.009;
-                        const isAct = currentCash > 0 && Math.abs(p - currentCash) < 0.009;
-                        const label = isExact ? (fmt(p) + ' (Exact)') : fmt(p);
-                        return '<button type="button" class="preset-btn' + (isAct ? ' active' : '') + (isExact ? ' preset-exact' : '') + '" data-val="' + p + '" onclick="setCash(' + p + ')" title="' + (isExact ? 'Pay exact amount' : 'Tender ' + fmt(p)) + '">' + label + '</button>';
-                    }).join('');
-                }
-                if (focusedCartIdx >= cart.length) focusedCartIdx = cart.length - 1;
-                updateHeldCartsBadge();
-                calcChange();
-            }
-
-            // Toggles the .kbd-focused outline onto whichever row matches focusedCartIdx
-            // without rebuilding the row HTML — rebuilding on every focus event would
-            // yank keyboard focus back out of the <input> the browser just focused.
-            function renderCartFocusHighlight() {
-                document.querySelectorAll('#cart-items .cart-line').forEach((row, idx) => {
-                    row.classList.toggle('kbd-focused', idx === focusedCartIdx);
-                });
-            }
-
-            // ── HELD CARTS ──
-            function holdCurrentCart() {
-                if (!cart.length) {
-                    toast('Cart is empty — nothing to hold', 'warning');
-                    return;
-                }
-                heldCarts.push({
-                    id: Date.now(),
-                    cart: cart.map(c => ({
-                        ...c
-                    })),
-                    heldAt: new Date()
-                });
-                cart = [];
-                focusedCartIdx = -1;
-                updateCartUI();
-                renderGrid(false);
-                toast('Transaction held', 'success');
-            }
-
-            function resumeHeldCart(id) {
-                const idx = heldCarts.findIndex(h => h.id === id);
-                if (idx === -1) return;
-                if (cart.length && !confirm('Resuming this held cart will replace your current cart items. Continue?')) return;
-                cart = heldCarts[idx].cart.map(c => ({
-                    ...c
-                }));
-                heldCarts.splice(idx, 1);
-                focusedCartIdx = -1;
-                document.getElementById('held-carts-menu').style.display = 'none';
-                updateCartUI();
-                renderGrid(false);
-                toast('Held cart resumed', 'success');
-            }
-
-            function deleteHeldCart(id, evt) {
-                if (evt) evt.stopPropagation();
-                heldCarts = heldCarts.filter(h => h.id !== id);
-                renderHeldCartsMenu();
-                updateHeldCartsBadge();
-            }
-
-            function updateHeldCartsBadge() {
-                const el = document.getElementById('held-carts-count');
-                if (el) el.textContent = heldCarts.length;
-            }
-
-            function toggleHeldCartsMenu() {
-                const menu = document.getElementById('held-carts-menu');
-                if (!menu) return;
-                const show = menu.style.display === 'none';
-                if (show) {
-                    renderHeldCartsMenu();
-                    menu.style.display = 'block';
-                } else {
-                    menu.style.display = 'none';
-                }
-            }
-
-            function renderHeldCartsMenu() {
-                const menu = document.getElementById('held-carts-menu');
-                if (!menu) return;
-                if (!heldCarts.length) {
-                    menu.innerHTML = '<div style="padding:14px;text-align:center;font-size:.78rem;color:var(--text3);">No held carts</div>';
-                    return;
-                }
-                menu.innerHTML = heldCarts.map(h => {
-                    const itemCount = h.cart.reduce((s, c) => s + c.qty, 0);
-                    const total = h.cart.reduce((s, c) => s + computeUnitBreakdown(c).subtotal, 0);
-                    return '<div class="held-cart-row" onclick="resumeHeldCart(' + h.id + ')">' +
-                        '<div class="hc-info">' + itemCount + ' items · ' + fmt(total) + '<div class="hc-time">' + h.heldAt.toLocaleTimeString() + '</div></div>' +
-                        '<button type="button" class="hc-del" onclick="deleteHeldCart(' + h.id + ',event)" title="Discard">✕</button>' +
-                        '</div>';
-                }).join('');
-            }
-
-            function calcChange() {
-                const total = cartTotals().total;
-                const cashInp = document.getElementById('cash-input');
-                const box = document.getElementById('change-display');
-                const btn = document.getElementById('pay-btn');
-                if (!cashInp || !box || !btn) return;
-                saveCartAutosave();
-                const cash = parseFloat(cashInp.value) || 0;
-                // Sync active highlight state on fix money preset buttons
-                document.querySelectorAll('#presets .preset-btn').forEach(b => {
-                    const bVal = parseFloat(b.getAttribute('data-val'));
-                    b.classList.toggle('active', cash > 0 && Math.abs(bVal - cash) < 0.01);
-                });
-                // The "Give Discount" button only appears once the cashier has entered a
-                // cash tendered amount — before that there's no active sale to discount.
-                const discBtn = document.getElementById('cart-discount-trigger-btn');
-                if (discBtn) discBtn.style.display = (cash > 0 && cart.length) ? 'flex' : 'none';
-                const chg = cash - total;
-                if (cash <= 0) {
-                    box.innerHTML = '';
-                    btn.disabled = true;
-                    return;
-                }
-                if (chg < 0) {
-                    box.innerHTML = '<div class="change-box neg"><div class="change-label">Amount Short</div><div class="change-amount" style="color:var(--danger);">' + fmt(Math.abs(chg)) + '</div></div>';
-                    btn.disabled = true;
-                } else {
-                    box.innerHTML = '<div class="change-box"><div class="change-label">Change to Give</div><div class="change-amount">' + fmt(chg) + '</div></div>';
-                    btn.disabled = false;
-                }
-            }
-
-            function processPayment() {
-                if (!cart.length) return;
-                const btn = document.getElementById('pay-btn');
-                const totals = cartTotals();
-                const total = totals.total;
-                const cash = parseFloat(document.getElementById('cash-input').value) || 0;
-                const chg = cash - total;
-                if (chg < 0) {
-                    toast('Insufficient cash!', 'error');
-                    return;
-                }
-                setLoading(btn, true);
-                // The backend stores subtotal as price*qty, so we send the *effective*
-                // blended unit price (smart subtotal ÷ qty) rather than the plain piece
-                // price — that keeps recorded revenue correct even when part of the
-                // line sold at the Bundle/Case rate.
-                const txPayload = {
-                    items: cart.map(c => {
-                        const bd = computeUnitBreakdown(c);
-                        const effPrice = c.qty > 0 ? bd.subtotal / c.qty : c.price;
-                        return {
-                            product_id: c.product_id,
-                            name: c.name,
-                            price: effPrice,
-                            qty: c.qty,
-                            category_name: c.category_name,
-                            stock_source: c.stock_source || 'store'
-                        };
-                    }),
-                    subtotal: totals.subtotal,
-                    vat_rate: VAT_RATE,
-                    vat_amount: totals.vat,
-                    tax_rate: TAX_RATE,
-                    tax_amount: totals.tax,
-                    total,
-                    cash,
-                    change: chg
-                };
-                apiPost('add_transaction', txPayload).then(r => {
-                    setLoading(btn, false);
-
-                    // Real server-side rejection (e.g. stock validation) — NOT a connectivity
-                    // issue, so the sale must not be queued or completed; let the cashier fix
-                    // it and retry.
-                    if (r && !r.success && !isOfflineResult(r)) {
-                        toast(r.error || 'Payment failed', 'error');
-                        return;
-                    }
-
-                    let ref, isOffline = false;
-                    if (isOfflineResult(r)) {
-                        // Server unreachable (offline / power blip) — don't block the sale.
-                        // Queue it locally with a temporary reference; it auto-syncs to a real
-                        // Order # the moment connectivity returns (see flushPendingSales).
-                        ref = queuePendingSale(txPayload);
-                        isOffline = true;
-                        toast('No connection — sale saved offline, will sync automatically', 'warning');
-                    } else {
-                        ref = r.data.order_ref;
-                    }
-
-                    const now = new Date();
-                    const refLabel = isOffline ? ref + ' (Offline — pending sync)' : ref;
-                    let receipt = SHOP_NAME + '\n' + '─'.repeat(26) + '\n' + now.toLocaleString() + '\nOrder #' + refLabel + '\n' + '─'.repeat(26) + '\n';
-                    cart.forEach(it => {
-                        const bd = computeUnitBreakdown(it);
-                        const tag = bd.breakdownText ? ' [' + bd.breakdownText + ']' : (' ' + it.qty + 'x' + CUR + it.price.toFixed(2));
-                        receipt += it.name + '\n  ' + tag + ' = ' + CUR + bd.subtotal.toFixed(2) + '\n';
-                    });
-                    const receiptTotals = cartTotals();
-                    receipt += '─'.repeat(26) + '\n' + 'SUBTOTAL'.padEnd(18) + (CUR + receiptTotals.subtotal.toFixed(2)).padStart(8) + '\n' + ('VAT ' + VAT_RATE.toFixed(2) + '%').padEnd(18) + (CUR + receiptTotals.vat.toFixed(2)).padStart(8) + '\n' + ('TAX ' + TAX_RATE.toFixed(2) + '%').padEnd(18) + (CUR + receiptTotals.tax.toFixed(2)).padStart(8) + '\n' + 'TOTAL'.padEnd(18) + (CUR + total.toFixed(2)).padStart(8) + '\n' + 'CASH'.padEnd(18) + (CUR + cash.toFixed(2)).padStart(8) + '\n' + 'CHANGE'.padEnd(18) + (CUR + chg.toFixed(2)).padStart(8) + '\n' + '─'.repeat(26) + '\n  Thank you! Come again!\n' + (isOffline ? '  (Offline sale — will sync automatically)\n' : '');
-                    document.getElementById('receipt-display').textContent = receipt;
-                    document.getElementById('final-change').textContent = fmt(chg);
-                    // Saved separately from the plain-text preview above so the print
-                    // window can render a proper itemized layout instead of a text dump.
-                    lastReceiptData = {
-                        ref: refLabel,
-                        date: now.toISOString(),
-                        items: cart.map(c => ({
-                            ...c
-                        })),
-                        total,
-                        subtotal: receiptTotals.subtotal,
-                        vat_rate: VAT_RATE,
-                        vat_amount: receiptTotals.vat,
-                        tax_rate: TAX_RATE,
-                        tax_amount: receiptTotals.tax,
-                        cash,
-                        change: chg
-                    };
-                    closeModal('cart-modal');
-                    cart = [];
-                    clearCartAutosave();
-                    document.getElementById('cash-input').value = '';
-                    document.getElementById('change-display').innerHTML = '';
-                    showSuccessModal();
-                    // Automatic print trigger (matches void_order_items and end-of-shift,
-                    // which already auto-print their receipts) — the cashier no longer has
-                    // to remember to click Print after every sale. The button in the
-                    // success modal stays as a manual re-print option if the first copy
-                    // jams or a pop-up blocker caught it.
-                    printSaleReceipt();
-                    // Best-effort only — see openCashDrawer()'s silent=true behavior.
-                    openCashDrawer(true).catch(() => {});
-                    if (!isOffline) {
-                        loadStats();
-                        invalidateProdCache();
-                        loadAllProds(true);
-                        loadTopSellers();
-                    }
-                    updateCartUI();
-                });
-            }
-
-            // Holds the most recently completed sale so the Print button can rebuild a
-            // full receipt in a dedicated window — see printSaleReceipt() below.
-            let lastReceiptData = null;
-
-            // ── NATIVE THERMAL PRINT AGENT & CASH DRAWER HELPERS ──
-            async function tryNativePrintAgent(payload) {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 1200);
-                    const res = await fetch('http://127.0.0.1:9100/print', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload),
-                        signal: ctrl.signal
-                    });
-                    clearTimeout(timer);
-                    if (!res.ok) return false;
-                    const data = await res.json();
-                    return !!(data && data.success);
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            async function tryNativeDrawerKick() {
-                try {
-                    const ctrl = new AbortController();
-                    const timer = setTimeout(() => ctrl.abort(), 1000);
-                    const res = await fetch('http://127.0.0.1:9100/drawer', {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        signal: ctrl.signal
-                    });
-                    clearTimeout(timer);
-                    if (!res.ok) return false;
-                    const data = await res.json();
-                    return !!(data && data.success);
-                } catch (e) {
-                    return false;
-                }
-            }
-
-            // ── PRINT SALE RECEIPT ──
-            async function printSaleReceipt(isManual = false) {
-                // If cashier re-prints manually, pause auto-close so the modal doesn't vanish mid-interaction
-                if (isManual) cancelSuccessModalTimer();
-                if (!lastReceiptData) {
-                    toast('No receipt to print yet', 'warning');
-                    return;
-                }
-                const d = lastReceiptData;
-                const esc = receiptEsc;
-
-                const dt = new Date(d.date);
-                const dateStr = String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + '/' + dt.getFullYear();
-                let hh = dt.getHours();
-                const ampm = hh >= 12 ? 'PM' : 'AM';
-                hh = hh % 12;
-                if (hh === 0) hh = 12;
-                const timeStr = String(hh).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + ' ' + ampm;
-
-                const cleanRef = String(d.ref).split(' (')[0];
-                const itemCount = d.items.reduce((s, it) => s + it.qty, 0);
-                const receiptSubtotal = d.subtotal ?? d.items.reduce((s, it) => s + computeUnitBreakdown(it).subtotal, 0);
-                const receiptVat = d.vat_amount ?? receiptSubtotal * (d.vat_rate || 0) / 100;
-                const receiptTax = d.tax_amount ?? receiptSubtotal * (d.tax_rate || 0) / 100;
-
-                // 1. Try POS Native Print Agent first (silent ESC/POS thermal printing + instant hardware drawer kick)
-                const agentPayload = {
-                    shop_name: SHOP_NAME || 'RE M STORE',
-                    shop_address: SHOP_ADDRESS || '',
-                    shop_tin: SHOP_TIN || '',
-                    terminal_id: TERMINAL_ID || 'POS-01',
-                    cashier: CASHIER_NAME || 'Cashier',
-                    ref: cleanRef,
-                    date_time: dateStr + ' ' + timeStr,
-                    currency: '',
-                    items: d.items.map(it => ({
-                        name: it.name,
-                        qty: it.qty,
-                        price: it.price
-                    })),
-                    item_count: itemCount,
-                    subtotal: receiptSubtotal,
-                    vat_rate: d.vat_rate || 0,
-                    vat: receiptVat,
-                    tax_rate: d.tax_rate || 0,
-                    tax: receiptTax,
-                    total: d.total,
-                    cash: d.cash,
-                    change: d.change
-                };
-
-                const nativePrinted = await tryNativePrintAgent(agentPayload);
-                if (nativePrinted) {
-                    toast('Receipt printed silently via Native Thermal Print Agent', 'success');
-                    return;
-                }
-
-                // If native print agent is unreachable (e.g. mobile phone, tablet, or browser client)
-                // and this was an automatic checkout trigger (isManual === false),
-                // DO NOT trigger the fallback browser window.print() iframe!
-                // On mobile PWA / browsers, calling window.print() via hidden iframe triggers the OS print
-                // spooler/preview, violently flickering the screen, causing webview reflows, and killing the auto-close timer.
-                // The cashier can still tap the "Print" button manually if they want a browser print preview.
-                if (!isManual) {
-                    return;
-                }
-
-                // 2. Fallback to browser print preview if native agent is unreachable AND cashier manually clicked Print
-                cancelSuccessModalTimer();
-
-                const itemRows = d.items.map(it => {
-                    const bd = computeUnitBreakdown(it);
-                    // Multi-tier sale (e.g. 1 bundle + 1 loose pc): print one row per tier so
-                    // the PRICE column always shows that tier's real price (bundle/case/pc)
-                    // instead of a blended average across the whole line.
-                    if (bd.parts.length > 1) {
-                        return bd.parts.map((p, i) => {
-                            const unitPrice = p.price !== undefined ? p.price : (p.unit === 'case' ? it.case_price : p.unit === 'bundle' ? it.pack_price : it.price);
-                            const lineTotal = p.count * unitPrice;
-                            const unitLabel = p.unit === 'piece' ? ('pc' + (p.count !== 1 ? 's' : '')) : (p.unit + (p.count !== 1 ? 's' : ''));
-                            const discLabel = p.is_discount ? ' <span style="font-size:.78em;color:#a02515;font-weight:700;">DISCOUNT</span>' : '';
-                            const nameCell = (i === 0 ? esc(it.name) : '<span style="color:#666;">&#8618; ' + esc(it.name) + '</span>') + discLabel;
-                            return '<tr><td>' + p.count + ' ' + unitLabel + '</td><td>' + nameCell + '</td>' +
-                                '<td class="right">' + CUR + unitPrice.toFixed(2) + '</td>' +
-                                '<td class="right">' + CUR + lineTotal.toFixed(2) + '</td></tr>';
-                        }).join('');
-                    }
-                    // Single tier — could be all loose pieces, or the whole qty exactly
-                    // filling one Bundle/Case tier. Either way, show that tier's real price.
-                    const soleUnit = bd.parts[0] ? bd.parts[0].unit : 'piece';
-                    const unitPrice = soleUnit === 'case' ? it.case_price : soleUnit === 'bundle' ? it.pack_price : it.price;
-                    const unitTag = soleUnit === 'piece' ? '' : ' <span style="font-size:.82em;color:#666;">/' + soleUnit + '</span>';
-                    // Discounted sale — show the regular price struck through next to the
-                    // name so whatever markdown was applied (catalog Promo, a cashier's
-                    // manual Discount, or bundle/case promo) is visible on the printout.
-                    let discountTag = '';
-                    if (soleUnit === 'piece' && it.regular_price && unitPrice < it.regular_price) {
-                        const label = it.manual_discount ? 'DISCOUNT' : 'PROMO';
-                        discountTag = ' <span style="font-size:.78em;color:#666;text-decoration:line-through;">' + CUR + it.regular_price.toFixed(2) + '</span> <span style="font-size:.78em;color:#a02515;font-weight:700;">' + label + '</span>';
-                    } else if (soleUnit === 'bundle' && it.is_pack_promo && it.pack_regular_price) {
-                        discountTag = ' <span style="font-size:.78em;color:#666;text-decoration:line-through;">' + CUR + it.pack_regular_price.toFixed(2) + '</span> <span style="font-size:.78em;color:#a02515;font-weight:700;">PROMO</span>';
-                    } else if (soleUnit === 'case' && it.is_case_promo && it.case_regular_price) {
-                        discountTag = ' <span style="font-size:.78em;color:#666;text-decoration:line-through;">' + CUR + it.case_regular_price.toFixed(2) + '</span> <span style="font-size:.78em;color:#a02515;font-weight:700;">PROMO</span>';
-                    }
-                    return '<tr><td>' + it.qty + ' x</td><td>' + esc(it.name) + unitTag + discountTag + '</td>' +
-                        '<td class="right">' + CUR + unitPrice.toFixed(2) + '</td>' +
-                        '<td class="right">' + CUR + bd.subtotal.toFixed(2) + '</td></tr>';
-                }).join('');
-
-                const writeReceiptDoc = (barcodeImgHtml) => {
-                    const fullReceiptHtml = '<!DOCTYPE html><html><head><style>' +
-                        receiptBaseCSS() +
-                        '</style></head><body>' +
-                        '<div class="receipt-container">' +
-                        receiptHeaderHTML() +
-                        '<div class="receipt-row"><span>OR#: ' + esc(d.ref) + '</span></div>' +
-                        '<div class="divider"></div>' +
-                        '<div class="receipt-row"><span>CASHIER: ' + esc(CASHIER_NAME) + '</span></div>' +
-                        '<div class="receipt-row"><span>TERM: ' + esc(TERMINAL_ID) + '</span><span>' + dateStr + ' ' + timeStr + '</span></div>' +
-                        '<div class="divider"></div>' +
-                        '<table class="items">' +
-                        '<colgroup><col class="qty"><col class="desc"><col class="price"><col class="total"></colgroup>' +
-                        '<thead><tr><th>QTY</th><th>ITEM DESCRIPTION</th><th class="right">PRICE</th><th class="right">TOTAL</th></tr></thead>' +
-                        '<tbody>' + itemRows + '</tbody>' +
-                        '</table>' +
-                        '<div class="divider"></div>' +
-                        '<div class="receipt-row"><span>SUBTOTAL:</span><span>' + CUR + receiptSubtotal.toFixed(2) + '</span></div>' +
-                        '<div class="receipt-row"><span>VAT (' + (d.vat_rate || 0) + '%):</span><span>' + CUR + receiptVat.toFixed(2) + '</span></div>' +
-                        '<div class="receipt-row"><span>TAX (' + (d.tax_rate || 0) + '%):</span><span>' + CUR + receiptTax.toFixed(2) + '</span></div>' +
-                        '<div class="total-band"><span>TOTAL DUE:</span><span>' + CUR + d.total.toFixed(2) + '</span></div>' +
-                        '<div class="divider"></div>' +
-                        '<div class="receipt-row"><span>PAYMENT: CASH</span></div>' +
-                        '<div class="receipt-row"><span>CASH TENDERED:</span><span>' + CUR + d.cash.toFixed(2) + '</span></div>' +
-                        '<div class="receipt-row"><span>CHANGE DUE:</span><span>' + CUR + d.change.toFixed(2) + '</span></div>' +
-                        '<div class="receipt-row"><span>ITEMS:</span><span>' + itemCount + '</span></div>' +
-                        receiptFooterHTML(['Thank You for Shopping!', 'Please keep receipt for returns.']) +
-                        barcodeImgHtml +
-                        '</div>' +
-                        receiptPrintScript() +
-                        '</body></html>';
-
-                    // Use hidden iframe to avoid popup blocker blocking automatic print on checkout
-                    let printFrame = document.getElementById('receipt-print-frame');
-                    if (!printFrame) {
-                        printFrame = document.createElement('iframe');
-                        printFrame.id = 'receipt-print-frame';
-                        printFrame.style.position = 'fixed';
-                        printFrame.style.right = '0';
-                        printFrame.style.bottom = '0';
-                        printFrame.style.width = '1px';
-                        printFrame.style.height = '1px';
-                        printFrame.style.opacity = '0.01';
-                        printFrame.style.border = '0';
-                        printFrame.style.pointerEvents = 'none';
-                        document.body.appendChild(printFrame);
-                    }
-
-                    try {
-                        const frameDoc = printFrame.contentWindow.document;
-                        frameDoc.open();
-                        frameDoc.write(fullReceiptHtml);
-                        frameDoc.close();
-                        // Note: receiptPrintScript inside fullReceiptHtml triggers window.print() once cleanly on load
-                    } catch (e) {
-                        // Fallback to popup window if iframe print fails
-                        const win = window.open('', '_blank', 'width=380,height=650');
-                        if (win) {
-                            win.document.write(fullReceiptHtml);
-                            win.document.close();
-                        }
-                    }
-                };
-
-                if (typeof JsBarcode === 'undefined') {
-                    writeReceiptDoc('');
-                } else {
-                    const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-                    try {
-                        JsBarcode(tmpSvg, cleanRef, {
-                            format: 'CODE128',
-                            width: 1.6,
-                            height: 38,
-                            displayValue: true,
-                            fontSize: 10,
-                            margin: 6,
-                            background: '#ffffff',
-                            lineColor: '#000000'
-                        });
-                        svgToCanvasPng(tmpSvg, (dataUrl) => {
-                            writeReceiptDoc(dataUrl ?
-                                '<div style="text-align:center;margin-top:8px;"><img src="' + dataUrl + '" style="max-width:100%;"/><div style="font-size:.68rem;color:#666;margin-top:2px;">Scan to void this order</div></div>' :
-                                '');
-                        });
-                    } catch (e) {
-                        writeReceiptDoc('');
-                    }
-                }
-            }
-
-
-            // ════════════════════════════════
-            // PRODUCTS PAGE
-            // ════════════════════════════════
-            let invProds = [],
-                invCats = [],
-                activeProdCat = '';
-
-            function prodsInit() {
-                if (cur_page !== 'products') return;
-                apiGet('get_settings').then(s => {
-                    CUR = s?.data?.currency || '₱';
-                });
-                loadInvProds();
-                loadInvCats();
-            }
-
-            function loadInvProds(force = false) {
-                if (force) invalidateProdCache();
-                const countEl = document.getElementById('prod-count');
-                const grid = document.getElementById('prod-grid');
-
-                // Instant Paint: check if we already have products in memory or session cache!
-                if (!force && _prodCache.data?.data && Array.isArray(_prodCache.data.data) && _prodCache.data.data.length > 0) {
-                    invProds = _prodCache.data.data;
-                    renderProds();
-                } else if (!invProds || !invProds.length) {
-                    if (countEl) countEl.textContent = 'Loading products…';
-                    if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:50px;color:var(--text3);"><div class="spinner" style="margin:0 auto 12px;width:32px;height:32px;border-width:3px;border-top-color:var(--accent,#2563eb);"></div>Loading product catalog…</div>';
-                }
-
-                apiGetProducts(force, (fresh) => {
-                    // Background sync callback if server had fresh updates
-                    if (fresh?.success && Array.isArray(fresh.data)) {
-                        invProds = fresh.data;
-                        renderProds();
-                    }
-                }).then(r => {
-                    if (r?.success && Array.isArray(r.data)) {
-                        invProds = r.data;
-                        renderProds();
-                    } else if (!invProds || !invProds.length) {
-                        if (countEl) countEl.textContent = 'Failed to load';
-                        if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;"><div style="display:flex;justify-content:center;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="var(--warning,#F39C12)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div style="color:var(--text);font-weight:700;margin-bottom:6px;">Could not load products</div><div style="color:var(--text3);font-size:.85rem;margin-bottom:14px;">The server took too long to respond. Tap to retry.</div><button type="button" class="btn btn-primary btn-sm" onclick="loadInvProds(true)">Retry Now</button></div>';
-                    }
-                }).catch(err => {
-                    if (!invProds || !invProds.length) {
-                        if (countEl) countEl.textContent = 'Failed to load';
-                        if (grid) grid.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:40px;"><div style="display:flex;justify-content:center;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="var(--warning,#F39C12)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div style="color:var(--text);font-weight:700;margin-bottom:6px;">Could not reach server</div><div style="color:var(--text3);font-size:.85rem;margin-bottom:14px;">' + (err?.message || 'Connection timeout') + '</div><button type="button" class="btn btn-primary btn-sm" onclick="loadInvProds(true)">Retry Now</button></div>';
-                    }
-                });
-            }
-
-            function loadInvCats() {
-                // Returns the promise (instead of firing-and-forgetting) so callers like
-                // deleteCat()/addCat() can wait for the REFRESHED list before re-rendering
-                // the category modal — otherwise the modal redraws immediately using the
-                // stale array, making a just-deleted category look like it's still there.
-                return apiGet('get_categories').then(r => {
-                    if (!r?.success) return;
-                    invCats = r.data;
-                    const sel = document.getElementById('cat-filter');
-                    if (sel) sel.innerHTML = '<option value="">All Categories</option>' + invCats.map(c => '<option value="' + c.id + '">' + c.name + '</option>').join('');
-                    renderProdCatPills();
-                });
-            }
-
-            function renderProdCatPills() {
-                const el = document.getElementById('prod-cat-pills');
-                if (!el) return;
-                el.innerHTML = ['All', ...invCats.map(c => c.name)].map(c =>
-                    '<button class="cat-pill ' + ((activeProdCat === '' && c === 'All') || c === activeProdCat ? 'active' : '') + '" onclick="setProdCat(\'' + c + '\')">' + c + '</button>'
-                ).join('');
-            }
-
-            function setProdCat(c) {
-                activeProdCat = c === 'All' ? '' : c;
-                renderProdCatPills();
-                renderProds();
-            }
-
-            function renderProds() {
-                const q = (document.getElementById('prod-search')?.value || '').toLowerCase();
-                const catF = document.getElementById('cat-filter')?.value || '';
-                const sort = document.getElementById('sort-sel')?.value || 'name';
-                let list = invProds.filter(p => {
-                    const mq = !q || p.name.toLowerCase().includes(q);
-                    const mc = activeProdCat ? p.category_name === activeProdCat : (!catF || p.category_id == catF);
-                    return mq && mc;
-                });
-                list.sort((a, b) =>
-                    sort === 'price' ? a.price - b.price :
-                    sort === 'qty' ? b.quantity - a.quantity :
-                    sort === 'sold' ? b.total_sold - a.total_sold :
-                    a.name.localeCompare(b.name)
-                );
-                const countEl = document.getElementById('prod-count');
-                if (countEl) countEl.textContent = list.length + ' products';
-                const grid = document.getElementById('prod-grid');
-                if (!grid) return;
-                if (!list.length) {
-                    grid.innerHTML = '<div style="grid-column:1/-1"><div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div><div class="empty-text">No products</div></div></div>';
-                    return;
-                }
-                grid.innerHTML = list.map(p => {
-                    const storeQ = p.store_quantity !== undefined ? p.store_quantity : p.quantity;
-                    const stockColor = storeQ <= 0 ? 'var(--danger)' : storeQ <= 5 ? 'var(--accent2)' : 'var(--green)';
-                    const img = p.has_image == 1 ? '<img src="' + prodImgUrl(p.id, p.updated_at) + '" class="product-card-img" loading="lazy" data-fallback="div" onerror="imgFallback(this)"/>' : '<div class="product-card-ph"><img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" alt=""></div>';
-                    const promoInfo = getPromoInfo(p);
-                    const priceHTML = promoInfo.active ?
-                        '<span class="promo-strike">' + CUR + promoInfo.price.toFixed(2) + '</span><span class="promo-now">' + CUR + promoInfo.promo.toFixed(2) + '</span>' :
-                        CUR + parseFloat(p.price).toFixed(2);
-                    return '<div class="product-card" onclick="openEditModal(' + p.id + ')">' +
-                        img +
-                        (promoInfo.active ? '<span class="sale-badge">SALE</span>' : '') +
-                        '<div class="product-card-body">' +
-                        '<div class="product-card-name">' + escapeHtml(p.name) + '</div>' +
-                        '<div class="product-card-price">' + priceHTML + '</div>' +
-                        '<div class="product-card-meta">' + escapeHtml(p.category_name || 'Uncategorized') + '</div>' +
-                        '<div class="product-card-meta" style="color:' + stockColor + ';font-weight:600;margin-top:2px;">Store: ' + formatUnitBreakdown(storeQ, p) + '</div>' +
-                        '<div class="product-card-meta" style="color:var(--text3);margin-top:2px;">Warehouse: ' + formatUnitBreakdown(p.warehouse_quantity || 0, p) + '</div>' +
-                        '</div></div>';
-                }).join('');
-            }
-
-            // Toggles the Unit of Measurement's #p-unit-size id between the visible
-            // numeric input (for ml/L/g/kg/pcs/box/pack/case) and a visible, editable
-            // text field (for a picked Diaper/Sleeper size). The text field starts
-            // pre-filled with the picked size's own label, since a type="number" input
-            // can never hold text like "Medium (M) – 6-11kg" — the browser just
-            // silently blanks it — but it's left fully editable afterward so the actual
-            // size/weight (e.g. "XXL – 16kg", or a specific number like "42" for
-            // slippers) can be recorded instead of only the preset bracket. The person
-            // only ever touches the ONE Unit Type dropdown; this just makes
-            // #p-unit-size resolve to whichever element can actually hold what was
-            // picked, so save, edit-population, reset, and barcode autofill all keep
-            // working unchanged either way.
-            function onUnitTypeChange() {
-                const typeEl = document.getElementById('p-unit-type');
-                const numEl = document.querySelector('[data-role="unit-size-number"]');
-                const sizeEl = document.querySelector('[data-role="unit-size-size"]');
-                if (!typeEl || !numEl || !sizeEl) return;
-                if (typeEl.value.startsWith('size|')) {
-                    numEl.removeAttribute('id');
-                    numEl.style.display = 'none';
-                    // Only overwrite what's there when the picked size actually changed
-                    // (tracked via a data attribute) — so re-running this after the person
-                    // has already typed their own actual size doesn't wipe it out.
-                    const presetLabel = typeEl.value.slice(5); // everything after "size|"
-                    if (sizeEl.dataset.lastPreset !== presetLabel) {
-                        sizeEl.value = presetLabel === 'Custom' ? '' : presetLabel;
-                        sizeEl.dataset.lastPreset = presetLabel;
-                    }
-                    sizeEl.style.display = '';
-                    sizeEl.id = 'p-unit-size';
-                    if (presetLabel === 'Custom') {
-                        setTimeout(() => sizeEl.focus(), 50);
-                    }
-                } else {
-                    sizeEl.removeAttribute('id');
-                    sizeEl.style.display = 'none';
-                    numEl.id = 'p-unit-size';
-                    numEl.style.display = '';
-                }
-            }
-
-            function openAddModal() {
-                document.getElementById('edit-id').value = '';
-                document.getElementById('prod-modal-title').textContent = 'Add Product';
-                document.getElementById('p-name').value = '';
-                document.getElementById('p-price').value = '';
-                const pCostReset = document.getElementById('p-cost');
-                if (pCostReset) pCostReset.value = '';
-                document.getElementById('p-desc').value = '';
-                setExpiryFromIso('');
-                setDeliveryFromIso('');
-                document.getElementById('p-barcode').value = '';
-                _barcodeAutoGenerated = false;
-                const pBcCheck = document.getElementById('p-barcode-check');
-                if (pBcCheck) pBcCheck.textContent = '';
-                ['p-qty-cases', 'p-qty-bundles', 'p-qty-loose', 'p-wh-qty-cases', 'p-wh-qty-bundles', 'p-wh-qty-loose'].forEach(fid => {
-                    const el = document.getElementById(fid);
-                    if (el) el.value = '';
-                });
-                document.getElementById('delete-prod-btn').style.display = 'none';
-                const showQrBtn = document.getElementById('show-qr-btn');
-                if (showQrBtn) showQrBtn.style.display = 'none';
-                const qrWrap = document.getElementById('qr-preview-wrap');
-                if (qrWrap) qrWrap.style.display = 'none';
-                document.getElementById('p-cat-input').value = '';
-                document.getElementById('p-cat').value = '';
-                closeCatDropdown();
-                const packQty = document.getElementById('p-pack-qty');
-                if (packQty) packQty.value = '';
-                const packBc = document.getElementById('p-pack-barcode');
-                if (packBc) packBc.value = '';
-                const packPrice = document.getElementById('p-pack-price');
-                if (packPrice) packPrice.value = '';
-                const caseQty = document.getElementById('p-case-qty');
-                if (caseQty) caseQty.value = '';
-                const caseBc = document.getElementById('p-case-barcode');
-                if (caseBc) caseBc.value = '';
-                const casePrice = document.getElementById('p-case-price');
-                if (casePrice) casePrice.value = '';
-                const autoConv = document.getElementById('p-auto-convert');
-                if (autoConv) autoConv.checked = false;
-                const lowStockThr = document.getElementById('p-low-stock-threshold');
-                if (lowStockThr) lowStockThr.value = '';
-                const pBrand = document.getElementById('p-brand');
-                if (pBrand) pBrand.value = '';
-                const pSupplier = document.getElementById('p-supplier');
-                if (pSupplier) pSupplier.value = '';
-                const pUnitType = document.getElementById('p-unit-type');
-                if (pUnitType) pUnitType.value = 'pcs';
-                onUnitTypeChange();
-                const pUnitSize = document.getElementById('p-unit-size');
-                if (pUnitSize) pUnitSize.value = '';
-                const sizeHolderReset = document.querySelector('[data-role="unit-size-size"]');
-                if (sizeHolderReset) delete sizeHolderReset.dataset.lastPreset;
-                const promoEnabled = document.getElementById('p-promo-enabled');
-                if (promoEnabled) promoEnabled.checked = false;
-                const promoPrice = document.getElementById('p-promo-price');
-                if (promoPrice) promoPrice.value = '';
-                const promoPackEnabled = document.getElementById('p-promo-pack-enabled');
-                if (promoPackEnabled) promoPackEnabled.checked = false;
-                const promoPackPrice = document.getElementById('p-promo-pack-price');
-                if (promoPackPrice) promoPackPrice.value = '';
-                const promoCaseEnabled = document.getElementById('p-promo-case-enabled');
-                if (promoCaseEnabled) promoCaseEnabled.checked = false;
-                const promoCasePrice = document.getElementById('p-promo-case-price');
-                if (promoCasePrice) promoCasePrice.value = '';
-                onPromoToggle();
-                onPromoToggle('pack');
-                onPromoToggle('case');
-                populateBrandSupplierDatalists();
-                updatePackHints();
-                removeImg();
-                openModal('prod-modal');
-            }
-
-            // tier: 'piece' (default), 'pack' (Bundle), or 'case' — each tier has its own
-            // enable checkbox + promo price field, following the p-promo(-TIER)-* naming.
-            function onPromoToggle(tier) {
-                const suffix = !tier || tier === 'piece' ? '' : '-' + tier;
-                const enabled = document.getElementById('p-promo' + suffix + '-enabled')?.checked;
-                const wrap = document.getElementById('p-promo' + suffix + '-wrap');
-                if (wrap) wrap.style.display = enabled ? '' : 'none';
-                updatePromoHint(tier);
-            }
-
-            function updatePromoHint(tier) {
-                const suffix = !tier || tier === 'piece' ? '' : '-' + tier;
-                const priceFieldId = tier === 'pack' ? 'p-pack-price' : tier === 'case' ? 'p-case-price' : 'p-price';
-                const hint = document.getElementById('p-promo' + suffix + '-hint');
-                if (!hint) return;
-                const enabled = document.getElementById('p-promo' + suffix + '-enabled')?.checked;
-                if (!enabled) {
-                    hint.textContent = '';
-                    return;
-                }
-                const price = parseFloat(document.getElementById(priceFieldId)?.value);
-                const promo = parseFloat(document.getElementById('p-promo' + suffix + '-price')?.value);
-                if (isNaN(promo) || promo <= 0) {
-                    hint.textContent = 'Enter a promo price lower than the Selling Price.';
-                    hint.style.color = 'var(--text3)';
-                    return;
-                }
-                if (isNaN(price) || promo >= price) {
-                    hint.textContent = 'Promo price must be lower than the Selling Price (₱' + (isNaN(price) ? '0.00' : price.toFixed(2)) + ') to take effect.';
-                    hint.style.color = 'var(--danger)';
-                    return;
-                }
-                const pct = Math.round((1 - promo / price) * 100);
-                hint.textContent = pct + '% off — will show as ₱' + promo.toFixed(2) + ' (was ₱' + price.toFixed(2) + ') in Sales, Cart, and Receipt.';
-                hint.style.color = 'var(--green)';
-            }
-
-            function populateBrandSupplierDatalists() {
-                const allProds = (invProds && invProds.length ? invProds : whProds) || [];
-                const brands = [...new Set(allProds.map(p => p.brand).filter(Boolean))].sort();
-                const suppliers = [...new Set(allProds.map(p => p.supplier).filter(Boolean))].sort();
-                const brandDl = document.getElementById('p-brand-datalist');
-                const supDl = document.getElementById('p-supplier-datalist');
-                if (brandDl) brandDl.innerHTML = brands.map(b => '<option value="' + escapeHtml(b) + '">').join('');
-                if (supDl) supDl.innerHTML = suppliers.map(s => '<option value="' + escapeHtml(s) + '">').join('');
-            }
-
-            function openEditModal(id) {
-                const p = (typeof invProds !== 'undefined' && invProds.find(x => x.id == id)) ||
-                          (typeof whProds !== 'undefined' && whProds.find(x => x.id == id)) ||
-                          (typeof allProds !== 'undefined' && allProds.find(x => x.id == id)) ||
-                          (typeof window._alertBannerProds !== 'undefined' && window._alertBannerProds.find(x => x.id == id)) || null;
-                if (!p) return;
-                const editIdEl = document.getElementById('edit-id');
-                if (!editIdEl) return;
-                editIdEl.value = p.id;
-                document.getElementById('prod-modal-title').textContent = 'Edit Product';
-                document.getElementById('p-name').value = p.name;
-                document.getElementById('p-price').value = p.price;
-                const pCostEdit = document.getElementById('p-cost');
-                if (pCostEdit) pCostEdit.value = (p.cost_price ?? '');
-                document.getElementById('p-desc').value = p.description || '';
-                setExpiryFromIso(p.expiry_date || p.next_batch_expiry || '');
-                setDeliveryFromIso(p.delivery_date || '');
-                document.getElementById('p-barcode').value = p.barcode || '';
-                _barcodeAutoGenerated = false; // editing an existing real barcode — never silently swap it
-                const pBcCheck2 = document.getElementById('p-barcode-check');
-                if (pBcCheck2) pBcCheck2.textContent = '';
-                // Decompose the saved totals back into Cases/Bundles/Loose Pcs using this
-                // product's own Case/Bundle sizes — e.g. a saved total of 2880 pcs on a
-                // 120-pcs case re-opens as "24 Cases", not "0 Cases, 2880 Loose Pcs".
-                // (Previously this just dumped the whole total into Loose Pcs on every
-                // edit, silently discarding whatever Cases/Bundles split was entered.)
-                const storeTotal = p.store_quantity !== undefined ? p.store_quantity : p.quantity;
-                const storeSplit = splitQtyIntoUnits(storeTotal, p);
-                const qtyLoose = document.getElementById('p-qty-loose');
-                if (qtyLoose) qtyLoose.value = storeSplit.pcs;
-                const qtyCases = document.getElementById('p-qty-cases');
-                if (qtyCases) qtyCases.value = storeSplit.cases || '';
-                const qtyBundles = document.getElementById('p-qty-bundles');
-                if (qtyBundles) qtyBundles.value = storeSplit.bundles || '';
-                const whSplit = splitQtyIntoUnits(p.warehouse_quantity ?? 0, p);
-                const whLoose = document.getElementById('p-wh-qty-loose');
-                if (whLoose) whLoose.value = whSplit.pcs;
-                const whCases = document.getElementById('p-wh-qty-cases');
-                if (whCases) whCases.value = whSplit.cases || '';
-                const whBundles = document.getElementById('p-wh-qty-bundles');
-                if (whBundles) whBundles.value = whSplit.bundles || '';
-                document.getElementById('delete-prod-btn').style.display = '';
-                const showQrBtn = document.getElementById('show-qr-btn');
-                if (showQrBtn) showQrBtn.style.display = p.barcode ? '' : 'none';
-                // invCats may not be loaded yet if this modal was opened from a page other
-                // than Products (e.g. Warehouse) — fetch it on demand so the dropdown
-                // still has options to show/filter against.
-                if (!invCats.length) loadInvCats();
-                // category_name is always returned by get_products, so use it directly
-                // rather than depending on invCats being loaded/matched.
-                document.getElementById('p-cat-input').value = p.category_name || '';
-                document.getElementById('p-cat').value = p.category_id || '';
-                const packQty = document.getElementById('p-pack-qty');
-                if (packQty) packQty.value = p.pack_qty || '';
-                const packBc = document.getElementById('p-pack-barcode');
-                if (packBc) packBc.value = p.pack_barcode || '';
-                const packPrice = document.getElementById('p-pack-price');
-                if (packPrice) packPrice.value = p.pack_price || '';
-                const caseQty = document.getElementById('p-case-qty');
-                if (caseQty) caseQty.value = p.case_qty || '';
-                const caseBc = document.getElementById('p-case-barcode');
-                if (caseBc) caseBc.value = p.case_barcode || '';
-                const casePrice = document.getElementById('p-case-price');
-                if (casePrice) casePrice.value = p.case_price || '';
-                const autoConv = document.getElementById('p-auto-convert');
-                if (autoConv) autoConv.checked = !!p.auto_convert;
-                const lowStockThr = document.getElementById('p-low-stock-threshold');
-                if (lowStockThr) lowStockThr.value = (p.low_stock_threshold ?? 5);
-                const pBrand = document.getElementById('p-brand');
-                if (pBrand) pBrand.value = p.brand || '';
-                const pSupplier = document.getElementById('p-supplier');
-                if (pSupplier) pSupplier.value = p.supplier || '';
-                const pUnitType = document.getElementById('p-unit-type');
-                if (pUnitType) {
-                    if (p.unit_type === 'size' && p.unit_size) {
-                        // The stored size may be an exact preset ("size|XXL – 15kg & up") or
-                        // a since-edited actual size ("size|XXL – 16kg") that no longer matches
-                        // any option verbatim — the dropdown's own value only needs to land on
-                        // ANY "size|…" option to switch the field into size/text mode; the real
-                        // value the person sees and can keep editing is set from p.unit_size
-                        // itself just below, not from what the dropdown resolves to.
-                        const exactValue = 'size|' + p.unit_size;
-                        const hasExactOption = [...pUnitType.options].some(o => o.value === exactValue);
-                        pUnitType.value = hasExactOption ? exactValue :
-                            ([...pUnitType.options].find(o => o.value.startsWith('size|'))?.value || 'pcs');
-                    } else {
-                        pUnitType.value = p.unit_type || 'pcs';
-                    }
-                }
-                onUnitTypeChange(); // resolve #p-unit-size to the right element BEFORE setting the value below
-                const pUnitSize = document.getElementById('p-unit-size');
-                if (pUnitSize) pUnitSize.value = p.unit_size ?? '';
-                const hasPromo = p.promo_price !== null && p.promo_price !== undefined && p.promo_price !== '';
-                const promoEnabled = document.getElementById('p-promo-enabled');
-                if (promoEnabled) promoEnabled.checked = hasPromo;
-                const promoPrice = document.getElementById('p-promo-price');
-                if (promoPrice) promoPrice.value = hasPromo ? p.promo_price : '';
-                const hasPackPromo = p.promo_pack_price !== null && p.promo_pack_price !== undefined && p.promo_pack_price !== '';
-                const promoPackEnabled = document.getElementById('p-promo-pack-enabled');
-                if (promoPackEnabled) promoPackEnabled.checked = hasPackPromo;
-                const promoPackPrice = document.getElementById('p-promo-pack-price');
-                if (promoPackPrice) promoPackPrice.value = hasPackPromo ? p.promo_pack_price : '';
-                const hasCasePromo = p.promo_case_price !== null && p.promo_case_price !== undefined && p.promo_case_price !== '';
-                const promoCaseEnabled = document.getElementById('p-promo-case-enabled');
-                if (promoCaseEnabled) promoCaseEnabled.checked = hasCasePromo;
-                const promoCasePrice = document.getElementById('p-promo-case-price');
-                if (promoCasePrice) promoCasePrice.value = hasCasePromo ? p.promo_case_price : '';
-                onPromoToggle();
-                onPromoToggle('pack');
-                onPromoToggle('case');
-                populateBrandSupplierDatalists();
-                updatePackHints();
-                imgB64 = null;
-                const preview = document.getElementById('img-preview');
-                const placeholder = document.getElementById('img-placeholder');
-                const removeBtn = document.getElementById('img-remove-btn');
-                const qrWrap = document.getElementById('qr-preview-wrap');
-                if (qrWrap) qrWrap.style.display = 'none';
-                if (p.has_image == 1) {
-                    if (preview) {
-                        preview.src = prodImgUrl(p.id, p.updated_at);
-                        preview.style.display = 'block';
-                        // If the DB record says there's a photo but the actual file is
-                        // gone (e.g. lost on a restart without a persisted uploads disk),
-                        // fall back to the same placeholder shown for "no photo at all"
-                        // instead of the browser's broken-image icon.
-                        preview.onerror = function() {
-                            this.style.display = 'none';
-                            this.onerror = null;
-                            if (placeholder) placeholder.style.display = 'block';
-                            if (removeBtn) removeBtn.style.display = 'none';
-                        };
-                    }
-                    if (placeholder) placeholder.style.display = 'none';
-                    if (removeBtn) removeBtn.style.display = '';
-                } else {
-                    if (preview) {
-                        preview.src = '';
-                        preview.style.display = 'none';
-                    }
-                    if (placeholder) placeholder.style.display = 'block';
-                    if (removeBtn) removeBtn.style.display = 'none';
-                }
-                openModal('prod-modal');
-            }
-
-            async function saveProduct() {
-                const id = document.getElementById('edit-id').value;
-                const name = document.getElementById('p-name').value.trim();
-                const price = parseFloat(document.getElementById('p-price').value);
-                const costRaw = document.getElementById('p-cost')?.value;
-                const cost = (costRaw !== '' && costRaw !== undefined) ? parseFloat(costRaw) : null;
-                const qty = parseInt(document.getElementById('p-qty').value);
-                const desc = document.getElementById('p-desc').value.trim();
-                const expiry = document.getElementById('p-expiry')?.value || parseAnyDateToIso(document.getElementById('p-expiry-display')?.value) || null;
-                const deliveryDate = document.getElementById('p-delivery')?.value || parseAnyDateToIso(document.getElementById('p-delivery-display')?.value) || null;
-                const barcode = document.getElementById('p-barcode').value.trim() || null;
-                if (!name) {
-                    toast('Product name is required', 'error');
-                    return;
-                }
-                if (isNaN(price) || price < 0) {
-                    toast('Enter a valid price', 'error');
-                    return;
-                }
-                if (isNaN(qty) || qty < 0) {
-                    toast('Enter a valid quantity', 'error');
-                    return;
-                }
-                const btn = document.getElementById('save-prod-btn');
-                setLoading(btn, true);
-                const catId = await resolveCategoryId();
-                const whQtyEl = document.getElementById('p-wh-qty');
-                const whQty = whQtyEl ? (parseInt(whQtyEl.value) || 0) : 0;
-                // Multi-unit packaging (Bundle/Case) — optional, blank means "not configured".
-                const packQtyVal = document.getElementById('p-pack-qty')?.value;
-                const packBarcodeVal = document.getElementById('p-pack-barcode')?.value.trim();
-                const packPriceVal = document.getElementById('p-pack-price')?.value;
-                const caseQtyVal = document.getElementById('p-case-qty')?.value;
-                const caseBarcodeVal = document.getElementById('p-case-barcode')?.value.trim();
-                const casePriceVal = document.getElementById('p-case-price')?.value;
-                const autoConvert = document.getElementById('p-auto-convert')?.checked ? 1 : 0;
-                const lowStockThresholdVal = document.getElementById('p-low-stock-threshold')?.value;
-                const brandVal = document.getElementById('p-brand')?.value.trim();
-                const supplierVal = document.getElementById('p-supplier')?.value.trim();
-                // "size|<label>" is the dropdown's own composite value for a
-                // directly-picked Diaper/Sleeper size — split back into the plain
-                // unit_type='size' + unit_size=<label> the backend actually expects.
-                const rawUnitType = document.getElementById('p-unit-type')?.value || 'pcs';
-                const unitTypeVal = rawUnitType.startsWith('size|') ? 'size' : rawUnitType;
-                // #p-unit-size always resolves (via onUnitTypeChange's id-swap) to whichever
-                // element currently holds the real value — the number input, or the
-                // editable size/text field, which may have been customized past its
-                // preset label (e.g. "XXL – 15kg & up" edited to "XXL – 16kg"). Reading
-                // that field directly, rather than re-deriving it from the dropdown's own
-                // option value, is what makes that edit actually get saved.
-                const unitSizeVal = document.getElementById('p-unit-size')?.value;
-                const promoEnabledVal = document.getElementById('p-promo-enabled')?.checked;
-                const promoPriceRaw = document.getElementById('p-promo-price')?.value;
-                let promoPriceVal = null;
-                if (promoEnabledVal && promoPriceRaw !== '' && promoPriceRaw !== undefined) {
-                    const pp = parseFloat(promoPriceRaw);
-                    if (isNaN(pp) || pp <= 0 || pp >= price) {
-                        setLoading(btn, false);
-                        toast('Promo price must be a positive number lower than the Selling Price', 'error');
-                        return;
-                    }
-                    promoPriceVal = pp;
-                }
-                const promoPackEnabledVal = document.getElementById('p-promo-pack-enabled')?.checked;
-                const promoPackPriceRaw = document.getElementById('p-promo-pack-price')?.value;
-                let promoPackPriceVal = null;
-                if (promoPackEnabledVal && promoPackPriceRaw !== '' && promoPackPriceRaw !== undefined) {
-                    const pp = parseFloat(promoPackPriceRaw);
-                    const packP = parseFloat(packPriceVal);
-                    if (isNaN(pp) || pp <= 0 || isNaN(packP) || pp >= packP) {
-                        setLoading(btn, false);
-                        toast('Bundle promo price must be a positive number lower than the Bundle Selling Price', 'error');
-                        return;
-                    }
-                    promoPackPriceVal = pp;
-                }
-                const promoCaseEnabledVal = document.getElementById('p-promo-case-enabled')?.checked;
-                const promoCasePriceRaw = document.getElementById('p-promo-case-price')?.value;
-                let promoCasePriceVal = null;
-                if (promoCaseEnabledVal && promoCasePriceRaw !== '' && promoCasePriceRaw !== undefined) {
-                    const pp = parseFloat(promoCasePriceRaw);
-                    const caseP = parseFloat(casePriceVal);
-                    if (isNaN(pp) || pp <= 0 || isNaN(caseP) || pp >= caseP) {
-                        setLoading(btn, false);
-                        toast('Case promo price must be a positive number lower than the Case Selling Price', 'error');
-                        return;
-                    }
-                    promoCasePriceVal = pp;
-                }
-                const payload = {
-                    name,
-                    price,
-                    cost_price: (cost !== null && !isNaN(cost) && cost >= 0) ? cost : null,
-                    quantity: qty,
-                    store_quantity: qty,
-                    warehouse_quantity: whQty,
-                    category_id: catId || null,
-                    description: desc,
-                    image: imgB64 || null,
-                    expiry_date: expiry,
-                    delivery_date: deliveryDate,
-                    barcode: barcode,
-                    pack_qty: packQtyVal || null,
-                    pack_barcode: packBarcodeVal || null,
-                    pack_price: packPriceVal || null,
-                    case_qty: caseQtyVal || null,
-                    case_barcode: caseBarcodeVal || null,
-                    case_price: casePriceVal || null,
-                    auto_convert: autoConvert,
-                    low_stock_threshold: lowStockThresholdVal || null,
-                    brand: brandVal || null,
-                    supplier: supplierVal || null,
-                    unit_type: unitTypeVal,
-                    unit_size: unitSizeVal || null,
-                    promo_price: promoPriceVal,
-                    promo_pack_price: promoPackPriceVal,
-                    promo_case_price: promoCasePriceVal
-                };
-                let req;
-                if (id) {
-                    payload.id = parseInt(id);
-                    req = apiPost('update_product', payload);
-                } else {
-                    req = apiPost('add_product', payload);
-                }
-                let r = await req;
-                // SELF-HEALING BARCODE RETRY: if the code currently in the field came
-                // from the Auto-Generate button and it happened to collide with an
-                // existing one, silently mint a fresh code and retry — the user never
-                // typed or scanned this value on purpose, so there's nothing for them
-                // to "fix" manually. A real typed/scanned duplicate still surfaces the
-                // error below, since that's a genuine conflict they need to resolve.
-                let barcodeRetries = 0;
-                while (!r?.success && _barcodeAutoGenerated && /barcode already exists/i.test(r?.error || '') && barcodeRetries < 5) {
-                    barcodeRetries++;
-                    const freshBarcode = 'BC-' + generateBarcodeSuffix();
-                    payload.barcode = freshBarcode;
-                    document.getElementById('p-barcode').value = freshBarcode;
-                    r = id ? await apiPost('update_product', payload) : await apiPost('add_product', payload);
-                }
-                setLoading(btn, false);
-                if (!r?.success) {
-                    toast(r?.error || 'Error saving product', 'error');
-                    return;
-                }
-                // If new product, show the generated barcode
-                if (!id && r.data?.barcode) {
-                    document.getElementById('p-barcode').value = r.data.barcode;
-                    const showQrBtn = document.getElementById('show-qr-btn');
-                    if (showQrBtn) showQrBtn.style.display = '';
-                }
-                toast(id ? 'Product updated!' : 'Product added!', 'success');
-                closeModal('prod-modal');
-                invalidateProdCache();
-                loadInvProds(true);
-                if (typeof loadWhProds === 'function') loadWhProds();
-            }
-
-            function deleteProduct() {
-                const id = document.getElementById('edit-id').value;
-                if (!id) return;
-                if (!confirm('Delete this product? This cannot be undone.')) return;
-                apiPost('delete_product', {
-                    id: parseInt(id)
-                }).then(r => {
-                    if (!r?.success) {
-                        toast('Error deleting', 'error');
-                        return;
-                    }
-                    toast('Product deleted', 'success');
-                    closeModal('prod-modal');
-                    invalidateProdCache();
-                    loadInvProds(true);
-                });
-            }
-
-            function openCatModal() {
-                renderCatList();
-                openModal('cat-modal');
-            }
-
-            function renderCatList() {
-                const el = document.getElementById('cat-list');
-                if (!el) return;
-                el.innerHTML = invCats.map(c =>
-                    '<div class="cat-manage-row"><span>' + c.name + '</span><button type="button" class="btn btn-danger btn-sm" onclick="deleteCat(' + c.id + ')">Delete</button></div>'
-                ).join('');
-            }
-
-            function addCat() {
-                const name = document.getElementById('new-cat-input').value.trim();
-                if (!name) {
-                    toast('Enter a category name', 'error');
-                    return;
-                }
-                apiPost('add_category', {
-                    name
-                }).then(r => {
-                    if (!r?.success) {
-                        toast(r?.error || 'Error adding category', 'error');
-                        return;
-                    }
-                    toast('Category added', 'success');
-                    document.getElementById('new-cat-input').value = '';
-                    loadInvCats().then(renderCatList); // wait for the fresh list before redrawing
-                });
-            }
-
-            function deleteCat(id) {
-                if (!confirm('Delete this category? Products will become uncategorized.')) return;
-                apiPost('delete_category', {
-                    id
-                }).then(r => {
-                    if (!r?.success) {
-                        toast('Error deleting category', 'error');
-                        return;
-                    }
-                    toast('Category deleted', 'success');
-                    loadInvCats().then(renderCatList); // wait for the fresh list before redrawing —
-                    // redrawing immediately (before this resolves) is what made deleted categories
-                    // appear to "stick" in the modal even though they were already gone server-side.
-                });
-            }
-
-            // ════════════════════════════════
-            // SALES PAGE
-            // ════════════════════════════════
-            let txData = [];
-
-            function clearDateFilter() {
-                const df = document.getElementById('date-from-filter');
-                const dt = document.getElementById('date-to-filter');
-                if (df) df.value = '';
-                if (dt) dt.value = '';
-                closeDateRangePopover();
-                loadTx();
-            }
-
-            function applyDateRange() {
-                closeDateRangePopover();
-                loadTx();
-            }
-
-            // Toggle the date-range popover open/closed. stopPropagation so the same
-            // click that opens it doesn't immediately trigger the document-level
-            // click-outside handler below and close it again.
-            function toggleDateRangePopover(evt) {
-                evt?.stopPropagation();
-                const pop = document.getElementById('date-range-popover');
-                if (!pop) return;
-                pop.style.display = pop.style.display === 'block' ? 'none' : 'block';
-            }
-
-            function closeDateRangePopover() {
-                const pop = document.getElementById('date-range-popover');
-                if (pop) pop.style.display = 'none';
-            }
-            document.addEventListener('click', e => {
-                const wrap = document.getElementById('date-range-wrap');
-                if (wrap && !wrap.contains(e.target)) closeDateRangePopover();
-            });
-
-            function salesInit() {
-                if (cur_page !== 'sales') return;
-                // Fetch settings in parallel without blocking chart & transaction loading
-                apiGet('get_settings').then(s => {
-                    if (s?.data?.currency) CUR = s.data.currency;
-                });
-                loadTx();
-                loadSalesCharts();
-            }
-
-            function loadSalesCharts() {
-                loadSalesTopProducts(currentSalesChartPeriod);
-                loadCategoryChart(currentSalesChartPeriod);
-                loadDailyChart(currentSalesChartPeriod);
-            }
-
-            // Tracks which period the 7-Day/Weekly/Monthly sales chart is currently
-            // showing, so re-renders (e.g. after a sale) keep whatever the cashier/owner
-            // last selected instead of silently resetting back to Daily.
-            let currentSalesChartPeriod = 'daily';
-
-            function loadDailyChart(period) {
-                period = period || 'daily';
-                const params = {
-                    period
-                };
-                if (period === 'daily') params.days = 7;
-                apiGet('get_daily_sales', params).then(daily => {
-                    if (!daily?.success) return;
-                    const rows = daily.data;
-                    const max = Math.max(...rows.map(r => r.revenue), 1);
-                    const el = document.getElementById('daily-chart');
-                    if (el) el.innerHTML = rows.map(r =>
-                        '<div class="bar-row">' +
-                        '<div class="bar-label">' + r.short + '</div>' +
-                        '<div class="bar-track"><div class="bar-fill" style="width:' + (r.revenue / max * 100).toFixed(1) + '%"></div></div>' +
-                        '<div class="bar-val">' + CUR + parseFloat(r.revenue).toFixed(0) + '</div>' +
-                        '</div>'
-                    ).join('');
-                });
-            }
-
-            function loadCategoryChart(period) {
-                const params = period ? {
-                    period
-                } : {};
-                apiGet('get_category_stats', params).then(catStats => {
-                    if (!catStats?.success) return;
-                    const rows = catStats.data;
-                    const max = Math.max(...rows.map(r => r.total_revenue), 1);
-                    const el = document.getElementById('cat-chart');
-                    if (el) el.innerHTML = rows.length ? rows.map(r =>
-                        '<div class="bar-row">' +
-                        '<div class="bar-label" style="font-size:.7rem;">' + r.category + '</div>' +
-                        '<div class="bar-track"><div class="bar-fill" style="width:' + (r.total_revenue / max * 100).toFixed(1) + '%"></div></div>' +
-                        '<div class="bar-val">' + CUR + parseFloat(r.total_revenue).toFixed(0) + '</div>' +
-                        '</div>'
-                    ).join('') : '<div style="text-align:center;padding:20px;color:var(--text3);font-size:.83rem;">No data yet</div>';
-                });
-            }
-
-            // Shared Daily/Weekly/Monthly toggle (positioned just below Sales History) —
-            // re-scopes Top Products, Sales by Category, AND the trend chart all at once:
-            // Daily = today only, Weekly = last 7 days, Monthly = last 30 days. Replaces
-            // the old per-card toggle that only affected the 7-Day Sales chart.
-            function periodLabel(period) {
-                return period === 'weekly' ? 'This Week' : period === 'monthly' ? 'This Month' : 'Today';
-            }
-
-            function setSharedSalesPeriod(period, btnEl) {
-                currentSalesChartPeriod = period;
-                const wrap = btnEl.closest('.period-toggle');
-                if (wrap) wrap.querySelectorAll('.period-btn').forEach(b => b.classList.toggle('active', b === btnEl));
-
-                const topTitleEl = document.getElementById('top-list-title');
-                if (topTitleEl) topTitleEl.textContent = 'Top Products — ' + periodLabel(period);
-                const catTitleEl = document.getElementById('cat-chart-title');
-                if (catTitleEl) catTitleEl.textContent = 'Sales by Category — ' + periodLabel(period);
-                const dailyTitleEl = document.getElementById('daily-chart-title');
-                if (dailyTitleEl) dailyTitleEl.textContent = period === 'weekly' ? 'Weekly Sales' : period === 'monthly' ? 'Monthly Sales' : '7-Day Sales';
-
-                const topEl = document.getElementById('top-list');
-                if (topEl) topEl.innerHTML = '<div style="text-align:center;padding:16px;color:var(--text3);font-size:.83rem;">Loading…</div>';
-                const catEl = document.getElementById('cat-chart');
-                if (catEl) catEl.innerHTML = '<div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>';
-                const chartEl = document.getElementById('daily-chart');
-                if (chartEl) chartEl.innerHTML = '<div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>';
-
-                loadSalesTopProducts(period);
-                loadCategoryChart(period);
-                loadDailyChart(period);
-            }
-
-            // Generic accordion toggle for the Sales-page summary cards (Top Products,
-            // Sales by Category, 7-Day Sales). Closed by default on page load; first
-            // click opens, second click closes — clicking the title toggles, nothing
-            // auto-loads or re-fetches on toggle since the data is already loaded
-            // underneath regardless of visibility.
-            function toggleCollapseCard(bodyId, headerEl) {
-                const body = document.getElementById(bodyId);
-                if (!body) return;
-                const isHidden = body.style.display === 'none' || (body.style.display === '' && window.getComputedStyle(body).display === 'none');
-                body.style.display = isHidden ? 'block' : 'none';
-                if (headerEl) headerEl.classList.toggle('is-open', isHidden);
-            }
-
-            function loadSalesTopProducts(period) {
-                const params = period ? {
-                    limit: 10,
-                    period
-                } : {
-                    limit: 10
-                };
-                apiGet('get_top_products', params).then(top => {
-                    const el = document.getElementById('top-list');
-                    if (!el) return;
-                    if (!top?.success) {
-                        el.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="empty-text">' + escapeHtml(top?.error || 'No sales yet') + '</div></div>';
-                        return;
-                    }
-                    const tops = top.data || [];
-                    el.innerHTML = tops.length ? tops.map((p, i) => {
-                        const rc = i === 0 ? 'gold' : i === 1 ? 'silver' : i === 2 ? 'bronze' : '';
-                        const imgEl = p.has_image ? '<img src="' + prodImgUrl(p.id, p.updated_at) + '" loading="lazy" style="width:100%;height:100%;object-fit:cover;" onerror="imgFallback(this)"/>' : '<img src="' + DEFAULT_PRODUCT_IMG + '" class="default-prod-img" alt="">';
-                        return '<div class="top-row">' +
-                            '<div class="top-rank ' + rc + '">' + (i + 1) + '</div>' +
-                            '<div class="top-img">' + imgEl + '</div>' +
-                            '<div class="top-info"><div class="top-name">' + p.name + '</div><div class="top-sales">' + (p.category_name || '') + ' · ' + p.total_sold + ' sold</div></div>' +
-                            '<div class="top-rev">' + CUR + parseFloat(p.total_revenue).toFixed(2) + '</div>' +
-                            '</div>';
-                    }).join('') : '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div><div class="empty-text">No sales yet</div></div>';
-                }).catch(() => {
-                    const el = document.getElementById('top-list');
-                    if (el) el.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-text">Could not load top products</div></div>';
-                });
-            }
-
-            function loadTx() {
-                const dateFrom = document.getElementById('date-from-filter')?.value || '';
-                const dateTo = document.getElementById('date-to-filter')?.value || '';
-                // If neither bound is set, fetch ALL transactions (no filter params)
-                const params = {};
-                if (dateFrom) params.date_from = dateFrom;
-                if (dateTo) params.date_to = dateTo;
-                apiGet('get_transactions', params).then(r => {
-                    const labelEl = document.getElementById('tx-label');
-                    const body = document.getElementById('tx-body');
-                    const emptyEl = document.getElementById('tx-empty');
-                    if (!r?.success) {
-                        if (labelEl) labelEl.textContent = 'Failed to load transactions';
-                        if (body) body.innerHTML = '';
-                        if (emptyEl) {
-                            emptyEl.style.display = 'block';
-                            const emptyTxt = emptyEl.querySelector('.empty-text');
-                            if (emptyTxt) emptyTxt.textContent = r?.error || 'Failed to load transactions';
-                        }
-                        return;
-                    }
-                    txData = r.data || [];
-                    let rangeLabel = ' (all time)';
-                    if (dateFrom && dateTo) rangeLabel = dateFrom === dateTo ? ' on ' + dateFrom : ' from ' + dateFrom + ' to ' + dateTo;
-                    else if (dateFrom) rangeLabel = ' from ' + dateFrom;
-                    else if (dateTo) rangeLabel = ' up to ' + dateTo;
-                    if (labelEl) labelEl.textContent = txData.length + ' transaction(s)' + rangeLabel;
-                    // Reflect the active range on the dropdown button itself
-                    const rangeBtnLabel = document.getElementById('date-range-label');
-                    if (rangeBtnLabel) rangeBtnLabel.textContent = (dateFrom || dateTo) ? rangeLabel.trim() : 'Filter by Date';
-                    if (!txData.length) {
-                        if (body) body.innerHTML = '';
-                        if (emptyEl) {
-                            emptyEl.style.display = 'block';
-                            const emptyTxt = emptyEl.querySelector('.empty-text');
-                            if (emptyTxt) emptyTxt.textContent = 'No transactions yet';
-                        }
-                        return;
-                    }
-                    if (emptyEl) emptyEl.style.display = 'none';
-                    if (body) {
-                        body.innerHTML = txData.map((tx, i) => {
-                            const voided = parseFloat(tx.voided_total || 0);
-                            const netTotal = tx.net_total != null ? parseFloat(tx.net_total) : parseFloat(tx.total);
-                            // Whole-order void (Sales History "Void Order" button) takes
-                            // priority over the partial-line-void display below — the spec
-                            // wants the ENTIRE cell replaced with "₱0.00 VOIDED" and the
-                            // original price struck through, not a running net total.
-                            const totalCell = tx.status === 'VOIDED' ?
-                                '<span style="text-decoration:line-through;color:var(--text3);font-size:.78rem;">' + CUR + parseFloat(tx.total).toFixed(2) + '</span><br>' +
-                                '<span style="color:var(--danger);font-weight:800;">' + CUR + '0.00 VOIDED</span>' :
-                                voided > 0 ?
-                                '<span style="text-decoration:line-through;color:var(--text3);font-size:.75rem;">' + CUR + parseFloat(tx.total).toFixed(2) + '</span><br>' +
-                                '<span style="color:var(--accent);font-weight:700;">' + CUR + netTotal.toFixed(2) + '</span> ' +
-                                '<span style="color:var(--danger);font-size:.68rem;font-weight:700;">VOIDED ' + CUR + voided.toFixed(2) + '</span>' :
-                                '<span style="color:var(--accent);font-weight:700;">' + CUR + parseFloat(tx.total).toFixed(2) + '</span>';
-                            return '<tr>' +
-                                '<td>' + (txData.length - i) + '</td>' +
-                                '<td style="font-weight:700;">' + tx.order_ref + '</td>' +
-                                '<td>' + (tx.items || []).length + ' item(s)</td>' +
-                                '<td>' + totalCell + '</td>' +
-                                '<td>' + CUR + parseFloat(tx.cash).toFixed(2) + '</td>' +
-                                '<td style="color:var(--green);font-weight:600;">' + CUR + parseFloat(tx.change).toFixed(2) + '</td>' +
-                                '<td>' + (tx.cashier || '—') + '</td>' +
-                                '<td style="color:var(--text3);font-size:.78rem;">' + fmtDate(tx.created_at) + '</td>' +
-                                '<td style="display:flex;gap:5px;">' + '<button type="button" class="btn btn-secondary btn-sm" onclick="viewTx(' + tx.id + ')">View</button>' + '<button type="button" class="btn btn-danger btn-sm" onclick="deleteTx(' + tx.id + ',' + jsAttr(tx.order_ref) + ')">Delete</button>' + '</td>' +
-                                '</tr>';
-                        }).join('');
-                    }
-                });
-            }
-
-            function viewTx(id) {
-                const tx = txData.find(t => t.id === id);
-                if (!tx) return;
-                const items = tx.items || [];
-                const netTotal = tx.net_total != null ? parseFloat(tx.net_total) : parseFloat(tx.total);
-                const voided = parseFloat(tx.voided_total || 0);
-                const hasVoidableItems = items.some(it => (it.quantity - (it.voided_qty || 0)) > 0);
-                document.getElementById('tx-modal-title').textContent = 'Order #' + tx.order_ref;
-                document.getElementById('tx-modal-body').innerHTML =
-                    '<div style="font-size:.8rem;color:var(--text3);margin-bottom:14px;">' + fmtDate(tx.created_at) + ' · Cashier: ' + (tx.cashier || '—') + '</div>' +
-                    '<table style="width:100%;border-collapse:collapse;font-size:.85rem;margin-bottom:14px;">' +
-                    '<thead><tr style="border-bottom:2px solid var(--border);"><th style="padding:6px;text-align:left;">Item</th><th style="padding:6px;text-align:center;">Qty</th><th style="padding:6px;text-align:right;">Subtotal</th></tr></thead>' +
-                    '<tbody>' + items.map(it => {
-                        const voidedQty = it.voided_qty || 0;
-                        // Full product detail set (Category, Brand, Supplier, Barcode,
-                        // Unit Size, Description) isn't stored per-sale in transaction_items,
-                        // so it's looked up here from the current product record by
-                        // product_id — reflects the product's details as they stand now,
-                        // not necessarily exactly as they were at sale time. Falls back to
-                        // just the item name (as already recorded on the sale) if the
-                        // product was since deleted.
-                        const prod = allProds.find(p => p.id === it.product_id);
-                        const detailParts = [];
-                        // "Sold at" comes straight from the transaction line itself (it.price)
-                        // — that IS the actual historical price charged on this sale, unlike
-                        // everything else here which is looked up from the current product
-                        // record. Cost Price and current Selling Price aren't stored per-sale
-                        // at all, so those two carry the same "as of today" caveat as the
-                        // rest of this block.
-                        detailParts.push('Sold at: ' + CUR + parseFloat(it.price).toFixed(2));
-                        if (prod) {
-                            const curPrice = parseFloat(prod.price || 0);
-                            if (!isNaN(curPrice) && Math.abs(curPrice - parseFloat(it.price)) > 0.004) {
-                                detailParts.push('Current Price: ' + CUR + curPrice.toFixed(2));
-                            }
-                            if (prod.cost_price !== null && prod.cost_price !== undefined && prod.cost_price !== '') {
-                                detailParts.push('Cost Price: ' + CUR + parseFloat(prod.cost_price).toFixed(2));
-                            }
-                            if (prod.category_name) detailParts.push('Category: ' + escapeHtml(prod.category_name));
-                            if (prod.brand) detailParts.push('Brand: ' + escapeHtml(prod.brand));
-                            if (prod.supplier) detailParts.push('Supplier: ' + escapeHtml(prod.supplier));
-                            if (prod.unit_type) detailParts.push(escapeHtml(formatUnitSizeLabel(prod.unit_type, prod.unit_size)));
-                            if (prod.barcode) detailParts.push('SKU: ' + escapeHtml(prod.barcode));
-                            if (prod.description) detailParts.push(escapeHtml(prod.description.length > 42 ? prod.description.slice(0, 42) + '…' : prod.description));
-                        }
-                        const detailLine = detailParts.length ?
-                            '<div style="font-size:.72rem;color:var(--text3);margin-top:2px;">' + detailParts.join(' · ') + '</div>' :
-                            (!prod ? '<div style="font-size:.72rem;color:var(--text3);margin-top:2px;font-style:italic;">Product details unavailable (deleted since this sale)</div>' : '');
-                        const nameCell = it.product_name + (voidedQty > 0 ? ' <span style="color:var(--danger);font-size:.7rem;font-weight:700;">(' + voidedQty + ' voided)</span>' : '') + detailLine;
-                        const line = voidedQty > 0 ?
-                            '<td style="padding:6px;">' + nameCell + '</td>' +
-                            '<td style="padding:6px;text-align:center;">' + (it.quantity - voidedQty) + ' / ' + it.quantity + '</td>' +
-                            '<td style="padding:6px;text-align:right;text-decoration:' + (it.quantity - voidedQty === 0 ? 'line-through' : 'none') + ';">' + CUR + parseFloat(it.subtotal).toFixed(2) + '</td>' :
-                            '<td style="padding:6px;">' + nameCell + '</td>' +
-                            '<td style="padding:6px;text-align:center;">' + it.quantity + '</td>' +
-                            '<td style="padding:6px;text-align:right;">' + CUR + parseFloat(it.subtotal).toFixed(2) + '</td>';
-                        return '<tr style="border-bottom:1px solid var(--border);">' + line + '</tr>';
-                    }).join('') + '</tbody>' +
-                    '</table>' +
-                    (voided > 0 ?
-                        '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.8rem;text-decoration:line-through;color:var(--text3);"><span>Original Total</span><span>' + CUR + parseFloat(tx.total).toFixed(2) + '</span></div>' +
-                        '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.8rem;color:var(--danger);font-weight:700;"><span>Voided</span><span>-' + CUR + voided.toFixed(2) + '</span></div>' :
-                        '') +
-                    '<div style="display:flex;justify-content:space-between;padding:6px 0;font-weight:700;border-top:2px solid var(--border);"><span>' + (voided > 0 ? 'Net Total' : 'Total') + '</span><span>' + CUR + netTotal.toFixed(2) + '</span></div>' +
-                    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.86rem;"><span>Cash</span><span>' + CUR + parseFloat(tx.cash).toFixed(2) + '</span></div>' +
-                    '<div style="display:flex;justify-content:space-between;padding:4px 0;font-size:.86rem;color:var(--green);font-weight:600;"><span>Change</span><span>' + CUR + parseFloat(tx.change).toFixed(2) + '</span></div>' +
-                    (tx.voids && tx.voids.length ?
-                        '<div style="margin-top:12px;padding-top:10px;border-top:1px dashed var(--border);">' +
-                        '<div style="font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--text3);margin-bottom:6px;">Void Audit Trail</div>' +
-                        tx.voids.map(v =>
-                            '<div style="font-size:.76rem;color:var(--text2);padding:2px 0;">Void #' + v.id + ' — ' + v.qty_voided + '× ' + escapeHtml(v.product_name) +
-                            ' (' + CUR + parseFloat(v.amount_voided).toFixed(2) + ') · ' + escapeHtml(v.reason || '') + ' · ' + escapeHtml(v.voided_by_name || '—') + ' · ' + fmtDate(v.created_at) + '</div>'
-                        ).join('') + '</div>' :
-                        '') +
-                    (hasVoidableItems ?
-                        '<button type="button" class="btn btn-secondary btn-full" style="margin-top:14px;" onclick="openVoidOrderModal(\'' + tx.order_ref + '\')">Modify / Void Item</button>' :
-                        '');
-                openModal('tx-modal');
-            }
-
-            // PART 1 STEP 6 — print an updated receipt showing the remaining items,
-            // recalculated total, and the voided line + amount returned.
-            async function printVoidReceipt(tx, voidData) {
-                const esc = receiptEsc;
-                const items = (tx.items || []);
-                const isFullVoid = tx.status === 'VOIDED';
-                const reason = (voidData && voidData.reason) ? voidData.reason : 'Customer request';
-                const voidAmt = parseFloat(voidData?.voided_amount) || 0;
-                const netTot = parseFloat(tx.net_total) || 0;
-
-                // 1. Try Native Direct ESC/POS Print first (thermal printer on port 9100)
-                try {
-                    const nativePayload = {
-                        type: 'void_receipt',
-                        shop_name: (typeof SHOP_NAME !== 'undefined' && SHOP_NAME) ? SHOP_NAME : 'RE M STORE',
-                        shop_address: (typeof SHOP_ADDRESS !== 'undefined' && SHOP_ADDRESS) ? SHOP_ADDRESS : '',
-                        shop_tin: (typeof SHOP_TIN !== 'undefined' && SHOP_TIN) ? SHOP_TIN : '',
-                        order_ref: tx.order_ref,
-                        cashier: (typeof CASHIER_NAME !== 'undefined' && CASHIER_NAME) ? CASHIER_NAME : 'Cashier',
-                        date_time: fmtDate(new Date().toISOString()),
-                        reason: reason,
-                        is_full_void: isFullVoid,
-                        items: items.map(it => ({
-                            product_name: it.product_name,
-                            price: parseFloat(it.price) || 0,
-                            quantity: parseInt(it.quantity) || 0,
-                            voided_qty: parseInt(it.voided_qty) || 0
-                        })),
-                        voided_amount: voidAmt,
-                        net_total: netTot,
-                        currency: ''
-                    };
-                    const nativeOk = await tryNativePrintAgent(nativePayload);
-                    if (nativeOk) {
-                        toast('Void receipt printed directly to thermal printer', 'success');
-                        return;
-                    }
-                } catch (e) {}
-
-                // 2. Fallback to clean browser popup if native agent is offline
-                const win = window.open('', '_blank', 'width=380,height=650');
-                if (!win) {
-                    toast('Pop-up blocked — allow pop-ups to print the void receipt', 'warning');
-                    return;
-                }
-                const dt = new Date();
-                const dateStr = String(dt.getMonth() + 1).padStart(2, '0') + '/' + String(dt.getDate()).padStart(2, '0') + '/' + dt.getFullYear();
-                let hh = dt.getHours();
-                const ampm = hh >= 12 ? 'PM' : 'AM';
-                hh = hh % 12;
-                if (hh === 0) hh = 12;
-                const timeStr = String(hh).padStart(2, '0') + ':' + String(dt.getMinutes()).padStart(2, '0') + ' ' + ampm;
-
-                const itemRows = items.map(it => {
-                    const voidedQty = it.voided_qty || 0;
-                    const remaining = it.quantity - voidedQty;
-                    let html = '';
-                    if (remaining > 0) {
-                        html += '<tr><td>' + remaining + ' x</td><td>' + esc(it.product_name) + '</td>' +
-                            '<td class="right">' + parseFloat(it.price).toFixed(2) + '</td>' +
-                            '<td class="right">' + (remaining * it.price).toFixed(2) + '</td></tr>';
-                    }
-                    if (voidedQty > 0) {
-                        html += '<tr class="voided-row" style="text-decoration:line-through;text-decoration-color:#e5484d;text-decoration-thickness:2px;color:#e5484d;font-weight:600;"><td>' + voidedQty + ' x</td><td>' + esc(it.product_name) + ' <span class="void-tag" style="text-decoration:none;display:inline-block;background:#fee2e2;color:#ef4444;padding:1px 4px;border-radius:3px;font-size:9.5px;">VOIDED</span></td>' +
-                            '<td class="right">' + parseFloat(it.price).toFixed(2) + '</td>' +
-                            '<td class="right">-' + (voidedQty * it.price).toFixed(2) + '</td></tr>';
-                    }
-                    return html;
-                }).join('');
-
-                win.document.write(
-                    '<!DOCTYPE html><html><head><style>' +
-                    receiptBaseCSS() +
-                    '</style></head><body>' +
-                    '<div class="receipt-container">' +
-                    receiptHeaderHTML(isFullVoid ? 'VOID RECEIPT — ORDER VOIDED' : 'VOID RECEIPT — ITEM(S) VOIDED') +
-                    '<div class="receipt-row"><span>OR#: ' + esc(tx.order_ref) + '</span></div>' +
-                    '<div class="divider"></div>' +
-                    '<div class="receipt-row"><span>CASHIER: ' + esc(CASHIER_NAME) + '</span></div>' +
-                    '<div class="receipt-row"><span>TERM: ' + esc(TERMINAL_ID) + '</span><span>' + dateStr + ' ' + timeStr + '</span></div>' +
-                    (reason ? '<div class="receipt-row" style="font-size:10.5px;color:#555;"><span>REASON: ' + esc(reason) + '</span></div>' : '') +
-                    '<div class="divider"></div>' +
-                    '<table class="items">' +
-                    '<colgroup><col class="qty"><col class="desc"><col class="price"><col class="total"></colgroup>' +
-                    '<thead><tr><th>QTY</th><th>ITEM DESCRIPTION</th><th class="right">PRICE</th><th class="right">TOTAL</th></tr></thead>' +
-                    '<tbody>' + itemRows + '</tbody>' +
-                    '</table>' +
-                    '<div class="divider"></div>' +
-                    '<div class="void-band"><span>VOIDED — REFUNDED (THIS ACTION)</span><span>-' + parseFloat(voidAmt).toFixed(2) + '</span></div>' +
-                    '<div class="total-band"><span>' + (isFullVoid ? 'NEW TOTAL' : 'UPDATED TOTAL') + '</span><span>' + parseFloat(netTot).toFixed(2) + '</span></div>' +
-                    '<div class="divider"></div>' +
-                    '<div style="margin:12px 0 6px;font-size:10.5px;text-align:center;">' +
-                    'Customer Signature: _______________________<br><br>' +
-                    'Manager / Owner Auth: _______________________' +
-                    '</div>' +
-                    receiptFooterHTML(['TRANSACTION VOID AUDIT SLIP', 'Please keep receipt for refund audit.']) +
-                    '</div>' +
-                    receiptPrintScript() +
-                    '</body></html>'
-                );
-                win.document.close();
-            }
-
-            // ── VOID ORDER WORKFLOW ("Void Order" toolbar button + Sales History "view" modal) ──
-            // This is now the SINGLE void flow in the app — looks an order up directly
-            // by its code, shows a Payment Receipt-styled summary to confirm it's the
-            // right one, then lets the cashier pick specific line items (and how many
-            // units of each) to void, gated behind an ADMIN password
-            // (verifyAdminPassword() server-side — a cashier's own password is always
-            // rejected, even if correct). The Sales History "view" modal's
-            // Modify / Void Item button opens this same modal pre-filled with that
-            // order's code (see openVoidOrderModal's prefillRef param below) instead of
-            // running its own separate, older single-item flow.
-            let voOrderData = null; // holds the looked-up order between Step 2 and Step 4
-            let voSelections = {}; // { itemId: qty } — currently checked items and their void qty
-
-            // prefillRef is optional — when the Modify / Void button is clicked
-            // from a specific order's view (Sales History → View), the order code is
-            // passed in here so this modal opens already looked-up, instead of making
-            // the person retype a code they were already looking at.
-            function openVoidOrderModal(prefillRef) {
-                voOrderData = null;
-                voSelections = {};
-                const codeInput = document.getElementById('vo-order-code');
-                const pwInput = document.getElementById('vo-password');
-                const errEl = document.getElementById('vo-lookup-error');
-                const summaryWrap = document.getElementById('vo-summary-wrap');
-                const confirmBtn = document.getElementById('vo-confirm-btn');
-                const itemsList = document.getElementById('vo-items-list');
-                const authLabel = document.getElementById('vo-auth-label');
-                const refundEl = document.getElementById('vo-refund-total');
-                const reasonSelect = document.getElementById('vo-reason');
-
-                if (codeInput) codeInput.value = prefillRef || '';
-                if (pwInput) pwInput.value = '';
-                if (errEl) {
-                    errEl.style.display = 'none';
-                    errEl.textContent = '';
-                }
-                if (summaryWrap) summaryWrap.style.display = 'none';
-                if (confirmBtn) {
-                    confirmBtn.disabled = true;
-                    confirmBtn.innerHTML = 'Authorize Void &amp; Release Cash Refund';
-                }
-                if (itemsList) itemsList.innerHTML = '';
-                if (refundEl) refundEl.textContent = fmt(0);
-                if (reasonSelect) reasonSelect.selectedIndex = 0;
-
-                // Dynamic authorization label based on logged in role
-                if (authLabel) {
-                    if (typeof USER_ROLE !== 'undefined' && USER_ROLE === 'owner') {
-                        authLabel.innerHTML = 'Owner Authorization <span style="color:var(--text3);font-weight:400;">(Enter your password to authorize refund &amp; pop drawer)</span>';
-                    } else {
-                        authLabel.innerHTML = 'Manager / Owner Authorization <span style="color:var(--text3);font-weight:400;">(Owner must enter password to authorize refund)</span>';
-                    }
-                }
-
-                // Void Order must always be the only thing on screen — if the Cart (or
-                // any other modal) happens to already be open when this is triggered
-                // (e.g. scanning a receipt barcode to void an order), close it first so
-                // it doesn't stack underneath and show through. A "scan to void" flow
-                // should only ever surface the Void Order modal (plus its own toast) —
-                // never the Cart too.
-                document.querySelectorAll('.modal-overlay.open').forEach(m => {
-                    if (m.id !== 'void-order-modal') m.classList.remove('open');
-                });
-                openModal('void-order-modal');
-                if (prefillRef) {
-                    verifyVoidOrderCode();
-                } else {
-                    setTimeout(() => codeInput?.focus(), 100);
-                }
-            }
-
-            function closeVoidOrderModal() {
-                voOrderData = null;
-                voSelections = {};
-                closeModal('void-order-modal');
-            }
-
-            // STEP 1 → STEP 2: look the order up by its code, reveal the summary, and
-            // render the line-item selector for every item still available to void.
-            function verifyVoidOrderCode() {
-                const codeInput = document.getElementById('vo-order-code');
-                const errEl = document.getElementById('vo-lookup-error');
-                const summaryWrap = document.getElementById('vo-summary-wrap');
-                const confirmBtn = document.getElementById('vo-confirm-btn');
-                const verifyBtn = document.getElementById('vo-verify-btn');
-                const code = (codeInput?.value || '').trim().toUpperCase();
-
-                if (errEl) {
-                    errEl.style.display = 'none';
-                    errEl.textContent = '';
-                }
-                if (summaryWrap) summaryWrap.style.display = 'none';
-                if (confirmBtn) confirmBtn.disabled = true;
-                voOrderData = null;
-                voSelections = {};
-
-                if (!code) {
-                    if (errEl) {
-                        errEl.textContent = 'Enter an order code first';
-                        errEl.style.display = 'block';
-                    }
-                    return;
-                }
-
-                setLoading(verifyBtn, true);
-                apiGet('find_order_by_ref', {
-                    order_ref: code
-                }).then(r => {
-                    setLoading(verifyBtn, false);
-                    if (!r?.success) {
-                        if (errEl) {
-                            errEl.textContent = r?.error || 'Order not found';
-                            errEl.style.display = 'block';
-                        }
-                        return;
-                    }
-                    voOrderData = r.data;
-                    document.getElementById('vo-sum-ref').textContent = voOrderData.order_ref;
-                    document.getElementById('vo-sum-cashier').textContent = voOrderData.cashier || '—';
-                    document.getElementById('vo-sum-items').textContent = voOrderData.item_count + ' item(s)';
-                    document.getElementById('vo-sum-total').textContent = fmt(voOrderData.total);
-                    voRenderItemsList();
-                    if (summaryWrap) summaryWrap.style.display = 'block';
-                    updateVoidOrderConfirmState();
-                    setTimeout(() => document.getElementById('vo-password')?.focus(), 100);
-                });
-            }
-
-            // Renders one row per line item still available to void (remaining qty >
-            // already-voided qty), each with a checkbox + a qty input capped at what's
-            // actually left on that line. Fully-voided lines are skipped entirely —
-            // there's nothing left on them to select.
-            function voRenderItemsList() {
-                const list = document.getElementById('vo-items-list');
-                if (!list || !voOrderData) return;
-                const items = (voOrderData.items || []).filter(it => (it.quantity - (it.voided_qty || 0)) > 0);
-                if (!items.length) {
-                    list.innerHTML = '<div style="padding:12px;text-align:center;color:var(--text3);font-size:.8rem;">No voidable items remain on this order.</div>';
-                    return;
-                }
-                list.innerHTML = items.map(it => {
-                    const remaining = it.quantity - (it.voided_qty || 0);
-                    return '<div style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--border);">' +
-                        '<input type="checkbox" id="vo-chk-' + it.id + '" onchange="voToggleItem(' + it.id + ',' + remaining + ',this.checked)" style="width:18px;height:18px;flex:none;"/>' +
-                        '<div style="flex:1;min-width:0;">' +
-                        '<div style="font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + escapeHtml(it.product_name) + '</div>' +
-                        '<div style="font-size:.72rem;color:var(--text3);">' + fmt(it.price) + ' × ' + remaining + ' remaining</div>' +
-                        '</div>' +
-                        '<input type="number" id="vo-qty-' + it.id + '" min="1" max="' + remaining + '" value="' + remaining + '" disabled ' +
-                        'onchange="voUpdateQty(' + it.id + ',' + remaining + ',this.value)" style="width:56px;padding:5px;border:1px solid var(--border);border-radius:6px;text-align:center;"/>' +
-                        '</div>';
-                }).join('');
-            }
-
-            // Checkbox toggled: add/remove that item from voSelections and enable/
-            // disable its qty input. Defaults the qty to the full remaining amount —
-            // the cashier can reduce it afterward if only voiding some units.
-            function voToggleItem(itemId, remaining, checked) {
-                const qtyInput = document.getElementById('vo-qty-' + itemId);
-                if (checked) {
-                    if (qtyInput) {
-                        qtyInput.disabled = false;
-                        qtyInput.value = remaining;
-                    }
-                    voSelections[itemId] = remaining;
-                } else {
-                    if (qtyInput) qtyInput.disabled = true;
-                    delete voSelections[itemId];
-                }
-                updateVoidOrderConfirmState();
-            }
-
-            // Qty input changed on an already-checked row — clamp to [1, remaining] so
-            // a cashier can't type something nonsensical, then keep voSelections in sync.
-            function voUpdateQty(itemId, remaining, value) {
-                let qty = parseInt(value, 10) || 1;
-                qty = Math.max(1, Math.min(remaining, qty));
-                const qtyInput = document.getElementById('vo-qty-' + itemId);
-                if (qtyInput) qtyInput.value = qty;
-                if (voSelections[itemId] !== undefined) voSelections[itemId] = qty;
-                updateVoidOrderConfirmState();
-            }
-
-            // "Select All" — checks every voidable row at its full remaining quantity,
-            // equivalent to a whole-order void in one click.
-            function voSelectAll() {
-                if (!voOrderData) return;
-                const items = (voOrderData.items || []).filter(it => (it.quantity - (it.voided_qty || 0)) > 0);
-                items.forEach(it => {
-                    const remaining = it.quantity - (it.voided_qty || 0);
-                    const chk = document.getElementById('vo-chk-' + it.id);
-                    const qtyInput = document.getElementById('vo-qty-' + it.id);
-                    if (chk) chk.checked = true;
-                    if (qtyInput) {
-                        qtyInput.disabled = false;
-                        qtyInput.value = remaining;
-                    }
-                    voSelections[it.id] = remaining;
-                });
-                updateVoidOrderConfirmState();
-            }
-
-            // STEP 3 gate: Confirm Void stays disabled until at least one item is
-            // selected AND a password has been typed. Also computes live refund total.
-            function updateVoidOrderConfirmState() {
-                const confirmBtn = document.getElementById('vo-confirm-btn');
-                const pw = document.getElementById('vo-password')?.value || '';
-                const hasSelection = Object.keys(voSelections).length > 0;
-
-                // Compute total refund amount dynamically
-                let refundTotal = 0;
-                if (voOrderData && voOrderData.items) {
-                    const itemMap = {};
-                    voOrderData.items.forEach(it => { itemMap[it.id] = it; });
-                    Object.entries(voSelections).forEach(([itemId, qty]) => {
-                        const it = itemMap[itemId];
-                        if (it) refundTotal += (parseFloat(it.price) || 0) * qty;
-                    });
-                }
-                const refundEl = document.getElementById('vo-refund-total');
-                if (refundEl) refundEl.textContent = fmt(refundTotal);
-
-                if (confirmBtn) {
-                    confirmBtn.disabled = !(voOrderData && hasSelection && pw.trim().length > 0);
-                    if (hasSelection && refundTotal > 0) {
-                        confirmBtn.innerHTML = 'Authorize Refund (' + fmt(refundTotal) + ') &amp; Pop Drawer';
-                    } else {
-                        confirmBtn.innerHTML = 'Authorize Void &amp; Release Cash Refund';
-                    }
-                }
-            }
-
-            // STEP 4: admin-password-gated write. Voids exactly the selected
-            // items/quantities, refunds their inventory, and updates the Sales History
-            // row — "₱0.00 VOIDED" if that was every remaining item, otherwise a
-            // struck-through original total next to the new net total. Then
-            // automatically pops the drawer and prints a thermal void receipt.
-            function confirmVoidOrder() {
-                if (!voOrderData) return;
-                const pw = document.getElementById('vo-password')?.value || '';
-                const reason = document.getElementById('vo-reason')?.value || 'Customer request';
-                const items = Object.entries(voSelections).map(([itemId, qty]) => ({
-                    item_id: parseInt(itemId, 10),
-                    qty
-                }));
-                if (!pw.trim() || !items.length) return;
-
-                const confirmBtn = document.getElementById('vo-confirm-btn');
-                setLoading(confirmBtn, true);
-                apiPost('void_order_items', {
-                    transaction_id: voOrderData.id,
-                    password: pw,
-                    reason: reason,
-                    items
-                }).then(async r => {
-                    setLoading(confirmBtn, false);
-                    if (!r?.success) {
-                        toast(r?.error || 'Void failed', 'error');
-                        return;
-                    }
-                    const cashBack = r.data.cash_due_to_customer;
-                    toast('Order ' + r.data.order_ref + ' updated — ' + fmt(cashBack) + ' refunded (Drawer opened)', 'success');
-                    closeVoidOrderModal();
-                    loadTx();
-
-                    // 7-Eleven flow: Cash drawer kicks open automatically so cashier/owner can refund customer!
-                    triggerShiftDrawerKick();
-
-                    // Automatic print trigger: re-issue the void receipt to thermal printer
-                    const txForPrint = {
-                        order_ref: r.data.order_ref,
-                        status: r.data.status,
-                        items: r.data.items,
-                        net_total: r.data.net_total,
-                    };
-                    await printVoidReceipt(txForPrint, {
-                        voided_amount: r.data.voided_amount,
-                        reason: reason
-                    });
-                });
-            }
-
-
-            function deleteTx(id, orderRef) {
-                if (!confirm('Delete order #' + orderRef + '?\nThis cannot be undone.')) return;
-                apiPost('delete_transaction', {
-                    id
-                }).then(r => {
-                    if (!r?.success) {
-                        toast(r?.error || 'Error deleting transaction', 'error');
-                        return;
-                    }
-                    toast('Order #' + orderRef + ' deleted', 'success');
-                    loadTx();
-                });
-            }
-
-            function deleteAllTx() {
-                // Only owner can do this — show confirm modal
-                openModal('del-all-modal');
-            }
-
-            function confirmDeleteAll() {
-                const btn = document.getElementById('confirm-del-all-btn');
-                setLoading(btn, true);
-                apiPost('delete_all_transactions', {}).then(r => {
-                    setLoading(btn, false);
-                    if (!r?.success) {
-                        toast(r?.error || 'Error deleting transactions', 'error');
-                        return;
-                    }
-                    toast('All transaction history cleared', 'success');
-                    closeModal('del-all-modal');
-                    loadTx();
-                });
-            }
-
-            function exportCSV() {
-                if (!txData.length) {
-                    // Try fetching all transactions for export if current view is empty
-                    toast('Fetching all data for export…', 'default');
-                    apiGet('get_transactions', {}).then(r => {
-                        if (!r?.success || !r.data.length) {
-                            toast('No transactions found in database', 'error');
-                            return;
-                        }
-                        doExportCSV(r.data);
-                    });
-                    return;
-                }
-                doExportCSV(txData);
-            }
-
-            function doExportCSV(data) {
-                const rows = [
-                    ['Order Ref', 'Date', 'Product', 'Category', 'Qty', 'Voided Qty', 'Price', 'Subtotal', 'Order Total', 'Voided Amount', 'Net Total', 'Cash', 'Change', 'Day', 'Hour']
-                ];
-                data.forEach(tx => {
-                    (tx.items || []).forEach(it => {
-                        const d = new Date(tx.created_at);
-                        rows.push([tx.order_ref, tx.created_at, it.product_name, it.category_name, it.quantity, it.voided_qty || 0, it.price, it.subtotal, tx.total, tx.voided_total || 0, tx.net_total != null ? tx.net_total : tx.total, tx.cash, tx.change, d.toLocaleDateString('en', {
-                            weekday: 'long'
-                        }), d.getHours()]);
-                    });
-                });
-                const csv = rows.map(r => r.map(v => '"' + v + '"').join(',')).join('\n');
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([csv], {
-                    type: 'text/csv'
-                }));
-                a.download = 'canteen_data_' + new Date().toISOString().slice(0, 10) + '.csv';
-                a.click();
-                toast('CSV exported! ' + data.length + ' transactions', 'success');
-            }
-
-            function exportJSON() {
-                if (!txData.length) {
-                    toast('Fetching all data for export…', 'default');
-                    apiGet('get_transactions', {}).then(r => {
-                        if (!r?.success || !r.data.length) {
-                            toast('No transactions found in database', 'error');
-                            return;
-                        }
-                        doExportJSON(r.data);
-                    });
-                    return;
-                }
-                doExportJSON(txData);
-            }
-
-            function doExportJSON(data) {
-                const a = document.createElement('a');
-                a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], {
-                    type: 'application/json'
-                }));
-                a.download = 'canteen_data_' + new Date().toISOString().slice(0, 10) + '.json';
-                a.click();
-                toast('JSON exported! ' + data.length + ' transactions', 'success');
-            }
-
-            // ════════════════════════════════
-            // ANALYTICS PAGE
-            // ════════════════════════════════
-            // ════════════════════════════════════════════════════════
-            // FORECAST PAGE
-            // ════════════════════════════════════════════════════════
-            let _fcPeriod = 'daily';
-            let _fcStoresLoaded = false;
-
-            // Fetches the real list of trained store models from the ML API (via the
-            // get_ml_stores PHP action) and fills the dropdown with it, instead of the
-            // old hardcoded BAR-01..BAR-04 pills that didn't reflect what was actually
-            // trained.
-            async function loadStoreDropdown(forceRefresh) {
-                const sel = document.getElementById('fc-store-select');
-                const btn = document.getElementById('fc-store-refresh-btn');
-                if (!sel) return;
-                if (btn && forceRefresh) {
-                    btn.disabled = true;
-                    btn.textContent = '...';
-                }
-
-                const params = forceRefresh ? {
-                    refresh: 1
-                } : {};
-                const r = await apiGet('get_ml_stores', params);
-                const stores = (r?.success && Array.isArray(r.data?.stores)) ? r.data.stores : [];
-
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = 'Refresh';
-                }
-
-                if (!stores.length) {
-                    sel.innerHTML = '<option value="BAR-01">BAR-01 (default)</option>';
-                } else {
-                    sel.innerHTML = stores.map(s => {
-                        const mape = (s.mape !== null && s.mape !== undefined) ? ' — MAPE ' + s.mape + '%' : '';
-                        return '<option value="' + s.store_id + '">' + s.store_id + mape + '</option>';
-                    }).join('');
-                }
-
-                const countEl = document.getElementById('fc-store-count');
-                if (countEl) countEl.textContent = stores.length ? '(' + stores.length + ' stores available)' : '';
-
-                // Keep whatever was previously selected (e.g. across period tab switches),
-                // otherwise default to the first store in the list.
-                const prev = document.getElementById('fc-store-id')?.value;
-                const toSelect = (prev && stores.some(s => s.store_id === prev)) ? prev : sel.options[0]?.value;
-                if (toSelect) {
-                    sel.value = toSelect;
-                    onFcStoreChange(toSelect, /*skipReload=*/ true);
-                }
-
-                if (r?.data?.source === 'local' && r.data.message) {
-                    toast(''+ r.data.message, 'warning');
-                } else if (forceRefresh && stores.length > 1) {
-                    toast('Loaded '+ stores.length + ' stores', 'success');
-                }
-
-                _fcStoresLoaded = true;
-                if (forceRefresh) runAllForecasts();
-            }
-
-            function onFcStoreChange(id, skipReload) {
-                if (!id) return;
-                document.getElementById('fc-store-id').value = id;
-                const disp = document.getElementById('fc-store-display');
-                if (disp) disp.textContent = id;
-                if (!skipReload && _fcStoresLoaded) runAllForecasts();
-            }
-
-            let _fcResults = [];
-            let _fcFiltered = [];
-
-
-            function forecastInit() {
-                if (cur_page !== 'forecast') return;
-                // Load the real store list first, THEN run forecasts for whichever store
-                // ends up selected (loadStoreDropdown sets fc-store-id but doesn't
-                // auto-run, to avoid a double fetch on page load).
-                loadStoreDropdown().then(runAllForecasts);
-            }
-
-            function setFcPeriod(period) {
-                _fcPeriod = period;
-                ['daily', 'weekly', 'monthly'].forEach(p => {
-                    const btn = document.getElementById('fc-tab-' + p);
-                    if (btn) btn.className = p === period ? 'btn btn-primary' : 'btn btn-secondary';
-                });
-                const lbl = document.getElementById('fc-table-period-label');
-                if (lbl) lbl.textContent = '(' + period.charAt(0).toUpperCase() + period.slice(1) + ')';
-                const periodLbl = document.getElementById('fc-period-label');
-                if (periodLbl) periodLbl.textContent = period.charAt(0).toUpperCase() + period.slice(1);
-                // Re-render existing results with new period if already loaded
-                if (_fcResults.length) renderFcTable(_fcResults);
-                else runAllForecasts();
-            }
-
-            async function runAllForecasts() {
-                const btn = document.getElementById('fc-run-btn');
-                const wrap = document.getElementById('fc-table-wrap');
-                const storeId = document.getElementById('fc-store-id')?.value.trim() || 'BAR-01';
-                if (btn) {
-                    btn.disabled = true;
-                    btn.textContent = 'Forecasting…';
-                }
-                if (wrap) wrap.innerHTML = '<div class="fc-loading">Loading forecast… (cached results load instantly; a cold API falls back to your sales history in a few seconds)</div>';
-
-                const r = await apiGet('get_all_forecasts', {
-                    period: _fcPeriod,
-                    store_id: storeId
-                });
-
-                if (btn) {
-                    btn.disabled = false;
-                    btn.textContent = 'Run Forecast';
-                }
-
-                if (!r?.success) {
-                    if (wrap) wrap.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div><div class="empty-text">' + (r?.error || 'Could not reach forecast API. Check your internet connection.') + '</div></div>';
-                    return;
-                }
-
-                _fcResults = r.data.forecasts || [];
-                _fcFiltered = [..._fcResults];
-
-                // Show a friendly banner if we're running on the local offline fallback
-                const existingBanner = document.getElementById('fc-offline-banner');
-                if (existingBanner) existingBanner.remove();
-                if (r.data.source === 'local' && wrap) {
-                    const banner = document.createElement('div');
-                    banner.id = 'fc-offline-banner';
-                    banner.style.cssText = 'background:rgba(244,160,36,.12);border:1.5px solid rgba(244,160,36,.4);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:.83rem;color:#7a5500;';
-                    banner.innerHTML = '<strong>Offline mode:</strong> ' + (r.data.message || 'ML API unreachable — showing estimates from your own sales history.');
-                    wrap.parentElement?.insertBefore(banner, wrap);
-                }
-
-                // Update summary cards
-                const totalPred = _fcResults.reduce((s, f) => s + (f.predicted_qty || 0), 0);
-                const totalRestock = _fcResults.reduce((s, f) => s + (f.restock_suggest || 0), 0);
-                const totalSales = r.data.total_predicted_sales || 0;
-                document.getElementById('fc-count').textContent = _fcResults.length;
-                document.getElementById('fc-total-pred').textContent = totalPred + ' units';
-                document.getElementById('fc-total-restock').textContent = totalRestock + ' units';
-                const lbl = document.getElementById('fc-period-label');
-                if (lbl) lbl.textContent = _fcPeriod.charAt(0).toUpperCase() + _fcPeriod.slice(1);
-                const summary = document.getElementById('fc-summary');
-                if (summary) summary.style.display = 'grid';
-
-                // Show ML sales forecast mini-chart if data available
-                const mlRaw = r.data.ml_forecast_raw || [];
-                if (mlRaw.length) renderFcSalesChart(mlRaw, r.data.store_id || 'BAR-01', totalSales, !!r.data.no_period_transactions);
-
-                renderFcTable(_fcResults);
-                renderRestockPanel(_fcResults);
-            }
-
-            function renderFcSalesChart(forecast, storeId, totalSales, noPeriodTx) {
-                let chartEl = document.getElementById('fc-ml-chart');
-                if (!chartEl) {
-                    const card = document.createElement('div');
-                    card.className = 'card';
-                    card.style.cssText = 'margin-bottom:20px;';
-                    card.innerHTML = '<div class="card-title">ML Sales Forecast — Store: <span id="fc-chart-store"></span></div>' +
-                        '<div style="font-size:.82rem;color:var(--text2);margin-bottom:10px;">Predicted revenue from <strong>pos-ml-api-johv.onrender.com</strong></div>' +
-                        '<div id="fc-ml-zero-note" style="display:none;font-size:.8rem;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 12px;margin-bottom:10px;"></div>' +
-                        '<div id="fc-ml-chart" style="overflow-x:auto;"></div>' +
-                        '<div style="margin-top:8px;font-size:.82rem;color:var(--text3);">Total predicted: <strong id="fc-total-sales-val" style="color:var(--green);"></strong></div>';
-                    const tbl = document.getElementById('fc-table-wrap')?.closest('.card');
-                    if (tbl) tbl.parentNode.insertBefore(card, tbl);
-                    chartEl = document.getElementById('fc-ml-chart');
-                }
-                document.getElementById('fc-chart-store').textContent = storeId;
-                document.getElementById('fc-total-sales-val').textContent = '₱' + parseFloat(totalSales).toLocaleString('en-PH', {
-                    minimumFractionDigits: 2
-                });
-
-                // No sales logged yet for the period currently being viewed (Daily/Weekly/
-                // Monthly) — the chart shows a flat zero line instead of the ML model's
-                // number, since that model has no idea whether THIS store made any sales
-                // in that window. Per-product restock suggestions below are unaffected.
-                const noteEl = document.getElementById('fc-ml-zero-note');
-                if (noteEl) {
-                    if (noPeriodTx) {
-                        noteEl.style.display = 'block';
-                        noteEl.textContent = 'No transactions logged yet for this period — showing ₱0 instead of a forecast until there\'s real sales data to predict from.';
-                    } else {
-                        noteEl.style.display = 'none';
-                    }
-                }
-
-                chartEl.innerHTML = buildLineChartSVG(
-                    forecast.map(d => ({
-                        x: (d.date || '').slice(5),
-                        y: parseFloat(d.predicted_sales) || 0,
-                        full: d.date || ''
-                    }))
-                );
-            }
-
-            // Builds a responsive SVG line chart: smooth-ish polyline, gradient fill
-            // under the curve, dots at each point, and a native <title> tooltip on
-            // hover (no extra JS libraries needed). Replaces the old flex/div bar chart.
-            function buildLineChartSVG(points, opts = {}) {
-                if (!points.length) return '<div class="empty-state" style="padding:20px;"><div class="empty-text">No forecast data yet.</div></div>';
-
-                const W = Math.max(320, points.length * 56); // width grows with point count, scrolls on small screens
-                const H = opts.height || 160;
-                const padL = 44,
-                    padR = 14,
-                    padT = 16,
-                    padB = 26;
-                const plotW = W - padL - padR;
-                const plotH = H - padT - padB;
-
-                const vals = points.map(p => p.y);
-                const maxVal = Math.max(...vals, 0);
-                const minVal = Math.min(...vals, 0);
-                const range = (maxVal - minVal) || 1;
-
-                const xAt = i => padL + (points.length === 1 ? plotW / 2 : (i / (points.length - 1)) * plotW);
-                const yAt = v => padT + plotH - ((v - minVal) / range) * plotH;
-
-                const coords = points.map((p, i) => [xAt(i), yAt(p.y)]);
-                const linePath = coords.map((c, i) => (i === 0 ? 'M' : 'L') + c[0].toFixed(1) + ',' + c[1].toFixed(1)).join(' ');
-                const areaPath = linePath +
-                    ' L' + coords[coords.length - 1][0].toFixed(1) + ',' + (padT + plotH) +
-                    ' L' + coords[0][0].toFixed(1) + ',' + (padT + plotH) + ' Z';
-
-                // Light horizontal gridlines (0%, 50%, 100% of range)
-                const gridLines = [0, 0.5, 1].map(t => {
-                    const y = padT + plotH * t;
-                    const label = (maxVal - range * t);
-                    const labelStr = label >= 1000 ? (label / 1000).toFixed(1) + 'k' : label.toFixed(0);
-                    return '<line x1="' + padL + '" y1="' + y.toFixed(1) + '" x2="' + (W - padR) + '" y2="' + y.toFixed(1) + '" stroke="var(--border)" stroke-width="1" stroke-dasharray="3,3"/>' +
-                        '<text x="' + (padL - 8) + '" y="' + (y + 3).toFixed(1) + '" font-size="9" fill="var(--text3)" text-anchor="end">₱' + labelStr + '</text>';
-                }).join('');
-
-                const dotsAndLabels = points.map((p, i) => {
-                    const [x, y] = coords[i];
-                    const val = p.y >= 1000 ? (p.y / 1000).toFixed(1) + 'k' : p.y.toFixed(0);
-                    return '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="3.5" fill="var(--accent)" stroke="#fff" stroke-width="1.5">' +
-                        '<title>' + (p.full || p.x) + ': ₱' + p.y.toFixed(2) + '</title>' +
-                        '</circle>' +
-                        '<text x="' + x.toFixed(1) + '" y="' + (y - 9).toFixed(1) + '" font-size="9" font-weight="700" fill="var(--text2)" text-anchor="middle">₱' + val + '</text>' +
-                        '<text x="' + x.toFixed(1) + '" y="' + (H - 8) + '" font-size="9" fill="var(--text3)" text-anchor="middle">' + p.x + '</text>';
-                }).join('');
-
-                return '<svg viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" style="min-width:' + W + 'px;display:block;">' +
-                    '<defs><linearGradient id="fcLineFill" x1="0" y1="0" x2="0" y2="1">' +
-                    '<stop offset="0%" stop-color="var(--accent)" stop-opacity="0.28"/>' +
-                    '<stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>' +
-                    '</linearGradient></defs>' +
-                    gridLines +
-                    '<path d="' + areaPath + '" fill="url(#fcLineFill)" stroke="none"/>' +
-                    '<path d="' + linePath + '" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>' +
-                    dotsAndLabels +
-                    '</svg>';
-            }
-
-
-            function renderFcTable(rows) {
-                const wrap = document.getElementById('fc-table-wrap');
-                if (!wrap) return;
-                if (!rows.length) {
-                    wrap.innerHTML = '<div class="empty-state"><div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg></div><div class="empty-text">No products with sales history found. Add products and make some sales first.</div></div>';
-                    return;
-                }
-
-                const periodLabel = _fcPeriod.charAt(0).toUpperCase() + _fcPeriod.slice(1);
-                const tbl = document.createElement('table');
-                tbl.innerHTML =
-                    '<thead><tr>' +
-                    '<th>Product</th>' +
-                    '<th>Category</th>' +
-                    '<th>Price</th>' +
-                    '<th>Store Stock</th>' +
-                    '<th>Predicted (' + periodLabel + ')</th>' +
-                    '<th>Restock Suggest</th>' +
-                    '<th>Status</th>' +
-                    '</tr></thead>';
-
-                const tbody = document.createElement('tbody');
-                rows.forEach(f => {
-                    const storeQ = f.store_quantity || 0;
+            oreQ = f.store_quantity || 0;
                     const pred = f.predicted_qty || 0;
                     const restock = f.restock_suggest || 0;
 
@@ -22629,7 +19318,31 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     '</div>' +
                     '<button type="button" class="btn btn-primary btn-sm" onclick="openTransferModalFor(' + f.id + ')">Transfer to Store</button>' +
                     '</div>'
-                ).join('');
+                ).j                  ProCast
+--------------------------------
+** VOID RECEIPT - ORDER VOIDED **
+--------------------------------
+OR#:                  ORD-EDD1A1
+CASHIER:               Alexandra
+DATE:    Nov 24, 2026, 11:10 AM
+REASON:  Customer Return / Exchange
+--------------------------------
+QTY  ITEM         PRICE    TOTAL
+--------------------------------
+>>> VOIDED (CROSSED OUT) <<<
+1 x AA'S       VOID  20.00  20.00  <-- Normal / bigger font with solid strikethrough line
+VOIDED / REFUNDED:        -20.00
+NEW TOTAL:                  0.00
+--------------------------------
+Customer Signature:
+
+________________________________
+
+Manager / Owner Authorization:
+
+________________________________
+  TRANSACTION VOID AUDIT SLIP
+ Please keep receipt for audit.oin('');
             }
 
             // ── AUTOCOMPLETE: Quick Single Forecast (Product Name / Category) &
