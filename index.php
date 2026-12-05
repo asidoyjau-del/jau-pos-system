@@ -203,9 +203,9 @@ function schemaConstraintHealth(PDO $db, string $driver = ''): array
         'message' => empty($missing)
             ? null
             : 'Missing sync uniqueness constraint(s): ' . implode(', ', $missing)
-             . '. Sync replay protection is NOT active. This usually means a legacy '
-             . 'database contains duplicate cloud_uid values that block the index — '
-             . 'de-duplicate them, then reload this page.',
+            . '. Sync replay protection is NOT active. This usually means a legacy '
+            . 'database contains duplicate cloud_uid values that block the index — '
+            . 'de-duplicate them, then reload this page.',
     ];
 }
 
@@ -217,9 +217,9 @@ function schemaConstraintHealth(PDO $db, string $driver = ''): array
 function syncTokenConfigMessage(): string
 {
     return 'Sync is disabled: SYNC_TOKEN is not securely configured on this server. '
-         . 'Set SYNC_TOKEN in the environment (Render Dashboard -> Environment) to a random '
-         . 'string of at least ' . MIN_SYNC_TOKEN_LENGTH . ' characters, then redeploy. '
-         . 'Generate one with: php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"';
+        . 'Set SYNC_TOKEN in the environment (Render Dashboard -> Environment) to a random '
+        . 'string of at least ' . MIN_SYNC_TOKEN_LENGTH . ' characters, then redeploy. '
+        . 'Generate one with: php -r "echo bin2hex(random_bytes(32)), PHP_EOL;"';
 }
 define('DB_HOST', getenv('DB_HOST') ?: '');
 define('DB_PORT', getenv('DB_PORT') ?: '5432');
@@ -266,7 +266,7 @@ define('BREVO_SENDER_NAME', trim((string)(getenv('BREVO_SENDER_NAME') ?: 'ProCas
 $reqPath = strtok($_SERVER['REQUEST_URI'] ?? '', '?');
 $reqPathLower = strtolower($reqPath);
 
-$servePwaIcon = function($type) {
+$servePwaIcon = function ($type) {
     while (ob_get_level() > 0) {
         @ob_end_clean();
     }
@@ -460,28 +460,32 @@ function csrfValid(?string $submitted): bool
 }
 
 // ── FINANCIAL PRECISION HELPERS (BCMath with high-precision arithmetic) ──
-function finAdd(string|float|int $a, string|float|int $b, int $scale = 2): float {
+function finAdd(string|float|int $a, string|float|int $b, int $scale = 2): float
+{
     if (function_exists('bcadd')) {
         return (float)bcadd(number_format((float)$a, 4, '.', ''), number_format((float)$b, 4, '.', ''), $scale);
     }
     return round((float)$a + (float)$b, $scale);
 }
 
-function finSub(string|float|int $a, string|float|int $b, int $scale = 2): float {
+function finSub(string|float|int $a, string|float|int $b, int $scale = 2): float
+{
     if (function_exists('bcsub')) {
         return (float)bcsub(number_format((float)$a, 4, '.', ''), number_format((float)$b, 4, '.', ''), $scale);
     }
     return round((float)$a - (float)$b, $scale);
 }
 
-function finMul(string|float|int $a, string|float|int $b, int $scale = 2): float {
+function finMul(string|float|int $a, string|float|int $b, int $scale = 2): float
+{
     if (function_exists('bcmul')) {
         return (float)bcmul(number_format((float)$a, 4, '.', ''), number_format((float)$b, 4, '.', ''), $scale);
     }
     return round((float)$a * (float)$b, $scale);
 }
 
-function finDiv(string|float|int $a, string|float|int $b, int $scale = 2): float {
+function finDiv(string|float|int $a, string|float|int $b, int $scale = 2): float
+{
     $bf = (float)$b;
     if ($bf == 0.0) return 0.0;
     if (function_exists('bcdiv')) {
@@ -490,7 +494,8 @@ function finDiv(string|float|int $a, string|float|int $b, int $scale = 2): float
     return round((float)$a / $bf, $scale);
 }
 
-function finRound(string|float|int $val, int $scale = 2): float {
+function finRound(string|float|int $val, int $scale = 2): float
+{
     return round((float)$val, $scale);
 }
 
@@ -674,7 +679,9 @@ function supabaseStorageUpload(array $validated, string $path): ?string
     // bucket and retry once, so there's no manual dashboard step required.
     if (!$resp || $resp['code'] === 404) {
         supabaseStorageRequest('POST', $cfg['base'] . '/storage/v1/bucket', json_encode(['name' => $cfg['bucket'], 'public' => true]), [
-            'Authorization: Bearer ' . $cfg['key'], 'apikey: ' . $cfg['key'], 'Content-Type: application/json',
+            'Authorization: Bearer ' . $cfg['key'],
+            'apikey: ' . $cfg['key'],
+            'Content-Type: application/json',
         ]);
         $resp = supabaseStorageRequest('POST', $url, $validated['bytes'], $headers);
     }
@@ -690,7 +697,8 @@ function supabaseStorageDestroy(string $url): void
     if (!$cfg) return;
     if (!preg_match('#/storage/v1/object/public/([^/]+)/(.+)$#', $url, $m)) return;
     supabaseStorageRequest('DELETE', $cfg['base'] . '/storage/v1/object/' . rawurlencode($m[1]) . '/' . $m[2], null, [
-        'Authorization: Bearer ' . $cfg['key'], 'apikey: ' . $cfg['key'],
+        'Authorization: Bearer ' . $cfg['key'],
+        'apikey: ' . $cfg['key'],
     ]);
 }
 
@@ -733,10 +741,10 @@ function defaultShopLogoUrl(): string
     }
     return $url = 'data:image/svg+xml;base64,' . base64_encode(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-        . '<rect width="64" height="64" rx="14" fill="#2f7ff5"/>'
-        . '<path d="M18 26h28l-3 18a4 4 0 0 1-4 3.4H25a4 4 0 0 1-4-3.4L18 26z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>'
-        . '<path d="M25 26v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
-        . '</svg>'
+            . '<rect width="64" height="64" rx="14" fill="#2f7ff5"/>'
+            . '<path d="M18 26h28l-3 18a4 4 0 0 1-4 3.4H25a4 4 0 0 1-4-3.4L18 26z" fill="none" stroke="#fff" stroke-width="3.5" stroke-linejoin="round"/>'
+            . '<path d="M25 26v-4a7 7 0 0 1 14 0v4" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>'
+            . '</svg>'
     );
 }
 
@@ -786,11 +794,11 @@ function defaultProductImageUrl(): string
     }
     return $url = 'data:image/svg+xml;base64,' . base64_encode(
         '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">'
-        . '<circle cx="32" cy="32" r="29" fill="#fff" stroke="#d5d5d5" stroke-width="3"/>'
-        . '<path d="M17 20h5l4.5 17h16l3.5-12H25" fill="none" stroke="#5b5b5b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>'
-        . '<circle cx="28" cy="45" r="3.2" fill="#5b5b5b"/>'
-        . '<circle cx="40" cy="45" r="3.2" fill="#5b5b5b"/>'
-        . '</svg>'
+            . '<circle cx="32" cy="32" r="29" fill="#fff" stroke="#d5d5d5" stroke-width="3"/>'
+            . '<path d="M17 20h5l4.5 17h16l3.5-12H25" fill="none" stroke="#5b5b5b" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>'
+            . '<circle cx="28" cy="45" r="3.2" fill="#5b5b5b"/>'
+            . '<circle cx="40" cy="45" r="3.2" fill="#5b5b5b"/>'
+            . '</svg>'
     );
 }
 
@@ -902,7 +910,8 @@ function db(bool $forceReconnect = false): PDO
             $pdo = new PDO($dsn, $user, $pass, $opts);
             try {
                 $pdo->exec($tzSql);
-            } catch (\Throwable $ignored) {}
+            } catch (\Throwable $ignored) {
+            }
         }
     }
     return $pdo;
@@ -931,8 +940,12 @@ function isUniqueViolation(\PDOException $e): bool
     $sqlState = (string)($info[0] ?? $e->getCode());
     $driverCode = (int)($info[1] ?? 0);
 
-    if ($sqlState === '23000' || $sqlState === '23505') { return true; }
-    if ($driverCode === 1062 || $driverCode === 1586) { return true; }
+    if ($sqlState === '23000' || $sqlState === '23505') {
+        return true;
+    }
+    if ($driverCode === 1062 || $driverCode === 1586) {
+        return true;
+    }
 
     return (bool)preg_match('/duplicate entry|unique constraint|violates unique/i', $e->getMessage());
 }
@@ -1444,13 +1457,15 @@ function installDB(): void
         created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
         FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
     )");
-    foreach ([
-        "ALTER TABLE transactions ADD COLUMN subtotal DECIMAL(10,2) NOT NULL DEFAULT 0",
-        "ALTER TABLE transactions ADD COLUMN vat_rate DECIMAL(7,4) NOT NULL DEFAULT 0",
-        "ALTER TABLE transactions ADD COLUMN vat_amount DECIMAL(10,2) NOT NULL DEFAULT 0",
-        "ALTER TABLE transactions ADD COLUMN tax_rate DECIMAL(7,4) NOT NULL DEFAULT 0",
-        "ALTER TABLE transactions ADD COLUMN tax_amount DECIMAL(10,2) NOT NULL DEFAULT 0"
-    ] as $migration) {
+    foreach (
+        [
+            "ALTER TABLE transactions ADD COLUMN subtotal DECIMAL(10,2) NOT NULL DEFAULT 0",
+            "ALTER TABLE transactions ADD COLUMN vat_rate DECIMAL(7,4) NOT NULL DEFAULT 0",
+            "ALTER TABLE transactions ADD COLUMN vat_amount DECIMAL(10,2) NOT NULL DEFAULT 0",
+            "ALTER TABLE transactions ADD COLUMN tax_rate DECIMAL(7,4) NOT NULL DEFAULT 0",
+            "ALTER TABLE transactions ADD COLUMN tax_amount DECIMAL(10,2) NOT NULL DEFAULT 0"
+        ] as $migration
+    ) {
         try {
             $db->exec($migration);
         } catch (Exception $e) {
@@ -1471,7 +1486,8 @@ function installDB(): void
     // again on a retry instead of inserting a duplicate.
     try {
         $db->exec("ALTER TABLE products ADD COLUMN cloud_uid VARCHAR(64) NULL");
-    } catch (\Throwable $e) {}
+    } catch (\Throwable $e) {
+    }
     $db->exec("CREATE TABLE IF NOT EXISTS settings (
         key VARCHAR(100) PRIMARY KEY, value TEXT NOT NULL
     )");
@@ -2101,11 +2117,13 @@ function installDB(): void
     } catch (Exception $e) {
     }
     $uidDdlErrorsCloud = [];
-    foreach ([
-        'deliveries' => 'uniq_deliveries_cloud_uid',
-        'batches'   => 'uniq_batches_batch_uid_product',
-        'warehouse' => 'uniq_warehouse_cloud_uid',
-    ] as $uidTableCloud => $uidConstraintCloud) {
+    foreach (
+        [
+            'deliveries' => 'uniq_deliveries_cloud_uid',
+            'batches'   => 'uniq_batches_batch_uid_product',
+            'warehouse' => 'uniq_warehouse_cloud_uid',
+        ] as $uidTableCloud => $uidConstraintCloud
+    ) {
         $uidColsCloud = $uidTableCloud === 'batches' ? 'batch_uid, product_id' : 'cloud_uid';
         try {
             if ($uidDriverCloud === 'mysql') {
@@ -2113,7 +2131,8 @@ function installDB(): void
             } else {
                 $db->exec("ALTER TABLE {$uidTableCloud} DROP CONSTRAINT IF EXISTS {$uidConstraintCloud}");
             }
-        } catch (Exception $e) { /* wasn't there — fine */ }
+        } catch (Exception $e) { /* wasn't there — fine */
+        }
         try {
             if ($uidDriverCloud === 'mysql') {
                 $db->exec("ALTER TABLE {$uidTableCloud} ADD UNIQUE KEY {$uidConstraintCloud} ({$uidColsCloud})");
@@ -2198,19 +2217,41 @@ function installDB(): void
     $productColumnGaps = [];
     try {
         $haveCols = [];
-        foreach ($db->query(
-            "SELECT column_name FROM information_schema.columns "
-            . "WHERE table_schema = current_schema() AND table_name = 'products'"
-        )->fetchAll(PDO::FETCH_COLUMN) as $c) {
+        foreach (
+            $db->query(
+                "SELECT column_name FROM information_schema.columns "
+                    . "WHERE table_schema = current_schema() AND table_name = 'products'"
+            )->fetchAll(PDO::FETCH_COLUMN) as $c
+        ) {
             $haveCols[strtolower((string)$c)] = true;
         }
-        foreach ([
-            'name', 'store_id', 'cloud_uid', 'barcode', 'price', 'cost_price',
-            'quantity', 'store_quantity', 'category_id', 'image_path', 'image_data',
-            'unit_type', 'unit_size', 'low_stock_threshold', 'brand', 'supplier',
-            'promo_price', 'pack_qty', 'pack_barcode', 'pack_price',
-            'case_qty', 'case_barcode', 'case_price',
-        ] as $needed) {
+        foreach (
+            [
+                'name',
+                'store_id',
+                'cloud_uid',
+                'barcode',
+                'price',
+                'cost_price',
+                'quantity',
+                'store_quantity',
+                'category_id',
+                'image_path',
+                'image_data',
+                'unit_type',
+                'unit_size',
+                'low_stock_threshold',
+                'brand',
+                'supplier',
+                'promo_price',
+                'pack_qty',
+                'pack_barcode',
+                'pack_price',
+                'case_qty',
+                'case_barcode',
+                'case_price',
+            ] as $needed
+        ) {
             if (!isset($haveCols[$needed])) $productColumnGaps[] = 'products.' . $needed;
         }
     } catch (\Throwable $e) {
@@ -2315,13 +2356,15 @@ function enforceStoreStanding(int $storeId): void
                 if (!empty($uRow['trial_ends_at']) && strtotime((string)$uRow['trial_ends_at']) <= time()) {
                     db()->prepare("UPDATE users SET account_status = 'LOCKED' WHERE id = ?")->execute([(int)$_SESSION['uid']]);
                     db()->prepare("UPDATE stores SET status = 'suspended', rejection_reason = ? WHERE id = ?")
-                       ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $storeId]);
+                        ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $storeId]);
                     $uStatus = 'LOCKED';
                 }
             }
             if ($uStatus === 'LOCKED' || $uStatus === 'REJECTED' || $uStatus === 'PENDING') {
-                renderAccessRevoked($uStatus === 'LOCKED' ? 'suspended' : 'rejected',
-                    $uStatus === 'LOCKED' ? 'Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.' : 'Your account access has been restricted.');
+                renderAccessRevoked(
+                    $uStatus === 'LOCKED' ? 'suspended' : 'rejected',
+                    $uStatus === 'LOCKED' ? 'Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.' : 'Your account access has been restricted.'
+                );
             }
         }
     } catch (\Throwable $e) {
@@ -2449,7 +2492,8 @@ function clearAuthToken(): void
     if (is_string($token) && preg_match('/^[a-f0-9]{64}$/', $token)) {
         try {
             db()->prepare("DELETE FROM auth_tokens WHERE token_hash=?")->execute([hash('sha256', $token)]);
-        } catch (Exception $e) { /* ignore — logout must always succeed */ }
+        } catch (Exception $e) { /* ignore — logout must always succeed */
+        }
     }
     $isHttps = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
     setcookie(AUTH_COOKIE, '', [
@@ -2688,7 +2732,7 @@ function claimSalesCleanupSlot(int $sid, int $windowSeconds = 86400): bool
         // Only claim while the stored value is still older than the cutoff.
         // An empty/NULL value means "never cleaned" and is eligible.
         $sql = "UPDATE settings SET value = ? WHERE store_id = ? AND {$keyCol} = 'last_sales_cleanup'"
-             . " AND (value IS NULL OR value = '' OR value < ?)";
+            . " AND (value IS NULL OR value = '' OR value < ?)";
         $upd = $db->prepare($sql);
         $upd->execute([$now, $sid, $cutoff]);
         if ($upd->rowCount() > 0) return true;
@@ -3050,13 +3094,36 @@ function lookupProductByBarcodeExternal(PDO $db, string $barcode): ?array
                     $unitSize = (float) str_replace(',', '.', $m[1]);
                     $rawU = strtolower(preg_replace('/\s+/', '', $m[2]));
                     $map = [
-                        'ml' => 'ml', 'l' => 'L', 'cl' => 'ml',
-                        'g' => 'g', 'kg' => 'kg', 'mg' => 'mg', 'lb' => 'lb', 'oz' => 'oz',
-                        'floz' => 'fl_oz', 'gal' => 'gal', 'qt' => 'qt', 'pt' => 'pt',
-                        'pc' => 'pcs', 'pcs' => 'pcs', 'pr' => 'pair', 'pair' => 'pair',
-                        'dz' => 'dozen', 'dozen' => 'dozen', 'pk' => 'pack', 'pack' => 'pack',
-                        'box' => 'box', 'case' => 'case', 'roll' => 'roll', 'pallet' => 'pallet', 'bundle' => 'bundle',
-                        'btl' => 'bottle', 'bottle' => 'bottle', 'tube' => 'tube', 'sachet' => 'sachet', 'blister' => 'blister'
+                        'ml' => 'ml',
+                        'l' => 'L',
+                        'cl' => 'ml',
+                        'g' => 'g',
+                        'kg' => 'kg',
+                        'mg' => 'mg',
+                        'lb' => 'lb',
+                        'oz' => 'oz',
+                        'floz' => 'fl_oz',
+                        'gal' => 'gal',
+                        'qt' => 'qt',
+                        'pt' => 'pt',
+                        'pc' => 'pcs',
+                        'pcs' => 'pcs',
+                        'pr' => 'pair',
+                        'pair' => 'pair',
+                        'dz' => 'dozen',
+                        'dozen' => 'dozen',
+                        'pk' => 'pack',
+                        'pack' => 'pack',
+                        'box' => 'box',
+                        'case' => 'case',
+                        'roll' => 'roll',
+                        'pallet' => 'pallet',
+                        'bundle' => 'bundle',
+                        'btl' => 'bottle',
+                        'bottle' => 'bottle',
+                        'tube' => 'tube',
+                        'sachet' => 'sachet',
+                        'blister' => 'blister'
                     ];
                     if ($rawU === 'cl') {
                         $unitSize = $unitSize * 10;
@@ -3277,7 +3344,7 @@ function depleteBatchesFEFOBulk(PDO $db, array $requests): void
                 $params[] = $take;
             }
             $db->prepare("UPDATE batches AS b SET qty_store = b.qty_store - v.take FROM (VALUES " . implode(',', $vals) . ") AS v(id, take) WHERE b.id = v.id")
-               ->execute($params);
+                ->execute($params);
         }
         if ($whDeduct) {
             $vals = [];
@@ -3288,7 +3355,7 @@ function depleteBatchesFEFOBulk(PDO $db, array $requests): void
                 $params[] = $take;
             }
             $db->prepare("UPDATE batches AS b SET qty_warehouse = b.qty_warehouse - v.take FROM (VALUES " . implode(',', $vals) . ") AS v(id, take) WHERE b.id = v.id")
-               ->execute($params);
+                ->execute($params);
         }
     } else {
         if ($storeDeduct) {
@@ -3476,10 +3543,12 @@ if (isset($_GET['api'])) {
                 try {
                     $sn = $db->query("SELECT name FROM stores ORDER BY id ASC LIMIT 1")->fetchColumn();
                     if ($sn) $storeName = (string)$sn;
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
                 try {
                     $prodCount = (int)$db->query("SELECT COUNT(*) FROM products")->fetchColumn();
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 json(true, [
                     'ok' => true,
@@ -3544,9 +3613,9 @@ if (isset($_GET['api'])) {
                         json(false, null, 'Too many requests. Wait a few minutes before trying again.');
                     }
                     $db->prepare('INSERT INTO platform_pairing_attempts (ip_hash, tried_at) VALUES (?, ?)')
-                       ->execute([$ipHash, $nowUtc]);
+                        ->execute([$ipHash, $nowUtc]);
                     $db->prepare('DELETE FROM platform_pairing_attempts WHERE tried_at < ?')
-                       ->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
+                        ->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
                 } catch (\Throwable $e) {
                     // As in redemption, a broken limiter must never be why a new
                     // hire cannot activate. It only makes this cheaper to abuse.
@@ -3572,7 +3641,8 @@ if (isset($_GET['api'])) {
                     if ((int)$reqStmt->fetchColumn() >= 5) {
                         $generic();
                     }
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 $uStmt = $db->prepare(
                     'SELECT id, username, full_name, email, role, store_id FROM users WHERE LOWER(username) = ? LIMIT 1'
@@ -3592,7 +3662,8 @@ if (isset($_GET['api'])) {
                     $store = $sStmt->fetch(PDO::FETCH_ASSOC);
                     if (!$store || $store['status'] !== 'active') {
                         logPairingEvent($db, 'PAIRING_CODE_REQUESTED', $sid, $clientIp, $userAgent, [
-                            'user_id' => (int)$u['id'], 'outcome' => 'store_not_active',
+                            'user_id' => (int)$u['id'],
+                            'outcome' => 'store_not_active',
                         ]);
                         $generic();
                     }
@@ -3613,7 +3684,8 @@ if (isset($_GET['api'])) {
                 }
                 if ($target === '') {
                     logPairingEvent($db, 'PAIRING_CODE_REQUESTED', $sid, $clientIp, $userAgent, [
-                        'user_id' => (int)$u['id'], 'outcome' => 'no_email_on_file',
+                        'user_id' => (int)$u['id'],
+                        'outcome' => 'no_email_on_file',
                     ]);
                     $generic();
                 }
@@ -3623,7 +3695,9 @@ if (isset($_GET['api'])) {
                 $role = (string)($u['role'] ?? '');
                 if (!in_array($role, ['owner', 'admin', 'cashier', 'staff'], true)) {
                     logPairingEvent($db, 'PAIRING_CODE_REQUESTED', $sid, $clientIp, $userAgent, [
-                        'user_id' => (int)$u['id'], 'outcome' => 'role_not_permitted', 'role' => $role,
+                        'user_id' => (int)$u['id'],
+                        'outcome' => 'role_not_permitted',
+                        'role' => $role,
                     ]);
                     $generic();
                 }
@@ -3684,7 +3758,10 @@ if (isset($_GET['api'])) {
                     $db->commit();
                     $issued = true;
                 } catch (\Throwable $e) {
-                    try { if ($db->inTransaction()) $db->rollBack(); } catch (\Throwable $ignored) {}
+                    try {
+                        if ($db->inTransaction()) $db->rollBack();
+                    } catch (\Throwable $ignored) {
+                    }
                     error_log('cloud_pair_request issue failed: ' . $e->getMessage());
                 }
 
@@ -3704,18 +3781,20 @@ if (isset($_GET['api'])) {
                     (string)($u['full_name'] ?? ''),
                     'Your ProCast activation code',
                     "<html><body style='font-family:sans-serif;'>"
-                    . "<h2>Your ProCast activation code</h2>"
-                    . "<p>Hi " . htmlspecialchars((string)($u['full_name'] ?: $u['username'])) . ",</p>"
-                    . "<p>Your activation code for <strong>" . htmlspecialchars((string)$u['username']) . "</strong> is:</p>"
-                    . "<p style='font-size:28px;font-weight:800;letter-spacing:.3em;margin:20px 0;'>" . htmlspecialchars((string)$code) . "</p>"
-                    . "<p>Open ProCast on the computer you use at the till, enter this code when asked, "
-                    . "then sign in with your username and password.</p>"
-                    . "<p>It works <strong>once</strong>, and expires on <strong>" . gmdate('Y-m-d H:i', time() + $ttl) . " UTC</strong>.</p>"
-                    . "<p>If you did not try to activate ProCast, you can ignore this email.</p>"
-                    . "</body></html>"
+                        . "<h2>Your ProCast activation code</h2>"
+                        . "<p>Hi " . htmlspecialchars((string)($u['full_name'] ?: $u['username'])) . ",</p>"
+                        . "<p>Your activation code for <strong>" . htmlspecialchars((string)$u['username']) . "</strong> is:</p>"
+                        . "<p style='font-size:28px;font-weight:800;letter-spacing:.3em;margin:20px 0;'>" . htmlspecialchars((string)$code) . "</p>"
+                        . "<p>Open ProCast on the computer you use at the till, enter this code when asked, "
+                        . "then sign in with your username and password.</p>"
+                        . "<p>It works <strong>once</strong>, and expires on <strong>" . gmdate('Y-m-d H:i', time() + $ttl) . " UTC</strong>.</p>"
+                        . "<p>If you did not try to activate ProCast, you can ignore this email.</p>"
+                        . "</body></html>"
                 );
                 logPairingEvent($db, $mailOk ? 'NOTIFICATION_EMAIL_SENT' : 'NOTIFICATION_EMAIL_FAILED', $sid, $clientIp, $userAgent, [
-                    'subject' => 'activation code', 'user_id' => (int)$u['id'], 'result' => $mailOk ? 'sent' : $mailErr,
+                    'subject' => 'activation code',
+                    'user_id' => (int)$u['id'],
+                    'result' => $mailOk ? 'sent' : $mailErr,
                 ]);
 
                 // IDENTICAL to every other branch, including mail-failed. Saying
@@ -3750,13 +3829,14 @@ if (isset($_GET['api'])) {
                     json(false, null, 'Activation code must be exactly 6 digits.');
                 }
 
-                    // Records which machine consumed a code, so a super admin can
+                // Records which machine consumed a code, so a super admin can
                 // tell "one till" from "this code walked the whole building".
                 // Best-effort: an install from before this column simply has no
                 // device trail, which must never block a legitimate redemption.
                 try {
                     $db->exec('ALTER TABLE platform_user_pairings ADD COLUMN IF NOT EXISTS used_device VARCHAR(64) NULL');
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Brute-force guard. Six digits is only 1,000,000 combinations and
                 // this endpoint is public, so an unthrottled caller could grind
@@ -3784,11 +3864,11 @@ if (isset($_GET['api'])) {
                         json(false, null, 'Too many attempts. Wait 15 minutes before trying again.');
                     }
                     $db->prepare('INSERT INTO platform_pairing_attempts (ip_hash, tried_at) VALUES (?, ?)')
-                       ->execute([$ipHash, $nowUtc]);
+                        ->execute([$ipHash, $nowUtc]);
 
                     // Opportunistic prune so the table cannot grow without bound.
                     $db->prepare('DELETE FROM platform_pairing_attempts WHERE tried_at < ?')
-                       ->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
+                        ->execute([gmdate('Y-m-d H:i:s', time() - 86400)]);
                 } catch (\Throwable $e) {
                     // Rate limiting must never be the reason a legitimate user is
                     // locked out of their till. Codes are single-use, so the
@@ -3843,8 +3923,9 @@ if (isset($_GET['api'])) {
                     if ($deviceKey !== '') {
                         try {
                             $db->prepare('UPDATE platform_user_pairings SET used_device = ? WHERE user_id = ? AND used_at = ?')
-                               ->execute([$deviceKey, $userId, $nowUtc]);
-                        } catch (\Throwable $e) {}
+                                ->execute([$deviceKey, $userId, $nowUtc]);
+                        } catch (\Throwable $e) {
+                        }
                     }
 
                     $st = $db->prepare('SELECT id, username, full_name, role, store_id FROM users WHERE id = ?');
@@ -3888,7 +3969,7 @@ if (isset($_GET['api'])) {
                         'role'        => (string)$u['role'],
                         'store_id'    => $sid,
                         'store_name'  => $storeName,
-                        'activated_at'=> $nowUtc,
+                        'activated_at' => $nowUtc,
                     ]);
                 }
 
@@ -4012,7 +4093,7 @@ if (isset($_GET['api'])) {
                         if ($trialEndsAt !== null && $trialEndsAt <= time()) {
                             $db->prepare("UPDATE users SET account_status = 'LOCKED' WHERE id = ?")->execute([(int)$u['id']]);
                             $db->prepare("UPDATE stores SET status = 'suspended', rejection_reason = ? WHERE id = ?")
-                               ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $sid]);
+                                ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $sid]);
                             $accStatus = 'LOCKED';
                         }
                     }
@@ -4032,7 +4113,7 @@ if (isset($_GET['api'])) {
                                     (string)($u['full_name'] ?: $u['username']),
                                     'ProCast Staff Account Review',
                                     '<p>Hello ' . htmlspecialchars((string)($u['full_name'] ?: $u['username'])) . ',</p>'
-                                    . '<p>Your staff account is currently undergoing Super Admin review. Approval typically takes up to 24 hours.</p>'
+                                        . '<p>Your staff account is currently undergoing Super Admin review. Approval typically takes up to 24 hours.</p>'
                                 );
                                 $db->prepare("UPDATE users SET last_pending_email_at = CURRENT_TIMESTAMP WHERE id = ?")->execute([(int)$u['id']]);
                             }
@@ -4063,7 +4144,8 @@ if (isset($_GET['api'])) {
                             $storeStatus = (string)($st['status'] ?? 'active');
                             $storeReason = (string)($st['rejection_reason'] ?? '');
                         }
-                    } catch (\Throwable $e) {}
+                    } catch (\Throwable $e) {
+                    }
 
                     // A local terminal that signs in against the cloud must be
                     // refused here, not handed a valid session it will only be
@@ -4115,7 +4197,8 @@ if (isset($_GET['api'])) {
                         $catStmt = $db->query("SELECT id, name, sort_order, store_id FROM categories ORDER BY sort_order ASC, name ASC");
                     }
                     if ($catStmt) $categories = $catStmt->fetchAll();
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Products
                 $products = [];
@@ -4166,9 +4249,9 @@ if (isset($_GET['api'])) {
 
                     if ($prodStmt) {
                         $isHttps = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on') ||
-                                   (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
-                                   (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
-                                   (str_contains($_SERVER['HTTP_HOST'] ?? '', 'onrender.com'));
+                            (!empty($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https') ||
+                            (!empty($_SERVER['SERVER_PORT']) && $_SERVER['SERVER_PORT'] == 443) ||
+                            (str_contains($_SERVER['HTTP_HOST'] ?? '', 'onrender.com'));
                         $hostUrl = ($isHttps ? 'https' : 'http') . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost');
                         $scriptDir = dirname($_SERVER['SCRIPT_NAME'] ?? '');
                         if ($scriptDir === '/' || $scriptDir === '\\') $scriptDir = '';
@@ -4204,7 +4287,8 @@ if (isset($_GET['api'])) {
                         if ($simpleStmt) {
                             $products = $simpleStmt->fetchAll();
                         }
-                    } catch (\Throwable $e2) {}
+                    } catch (\Throwable $e2) {
+                    }
                 }
 
                 // Batches
@@ -4225,7 +4309,8 @@ if (isset($_GET['api'])) {
                         $bStmt = $db->query("SELECT * FROM batches ORDER BY id ASC");
                     }
                     if ($bStmt) $batches = $bStmt->fetchAll();
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Stock movements (append-only ledger). Sent so the till's Recent Stock
                 // Movements reflects what happened on the cloud too -- e.g. a
@@ -4261,7 +4346,8 @@ if (isset($_GET['api'])) {
                         ");
                     }
                     if ($mvStmt) $movements = $mvStmt->fetchAll(PDO::FETCH_ASSOC);
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Users (allows offline login for this store)
                 $users = [];
@@ -4273,7 +4359,8 @@ if (isset($_GET['api'])) {
                         $uStmt = $db->query("SELECT id, username, password, full_name, role, email, store_id FROM users ORDER BY id ASC");
                     }
                     if ($uStmt) $users = $uStmt->fetchAll();
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Recent sales transactions (allows local POS to mirror online Sales History)
                 $recentTransactions = [];
@@ -4317,7 +4404,8 @@ if (isset($_GET['api'])) {
                             }
                         }
                     }
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 // Store identity + LIFECYCLE STATUS for the terminal.
                 //
@@ -4359,7 +4447,8 @@ if (isset($_GET['api'])) {
                                 'rejection_reason' => '',
                             ];
                         }
-                    } catch (\Throwable $e2) {}
+                    } catch (\Throwable $e2) {
+                    }
                 }
 
                 json(true, [
@@ -4444,7 +4533,9 @@ if (isset($_GET['api'])) {
                             continue;
                         }
                         if (trim((string)($prod['name'] ?? '')) === '') continue;   // nothing usable yet
-                        $num = function ($v) { return (isset($v) && $v !== '' && $v !== null) ? (float)$v : null; };
+                        $num = function ($v) {
+                            return (isset($v) && $v !== '' && $v !== null) ? (float)$v : null;
+                        };
                         $cols = [
                             'name' => trim((string)$prod['name']),
                             'description' => $prod['description'] ?? null,
@@ -4505,37 +4596,46 @@ if (isset($_GET['api'])) {
                         // Only assign when something was actually resolved. Leaving
                         // the column out of $cols keeps the category the online row
                         // already has, instead of nulling a correct one out.
-                        if ($catId !== null) { $cols['category_id'] = $catId; }
+                        if ($catId !== null) {
+                            $cols['category_id'] = $catId;
+                        }
 
                         if ($targetId > 0) {
                             // Adopt the till's uid if this legacy online row never
                             // got one, so later pushes can match on it directly.
-                            if ($pushUid !== '') { $cols['cloud_uid'] = $pushUid; }
+                            if ($pushUid !== '') {
+                                $cols['cloud_uid'] = $pushUid;
+                            }
                             $set = implode(',', array_map(fn($k) => "$k=?", array_keys($cols)));
                             $vals = array_values($cols);
                             $vals[] = $targetId;
                             $vals[] = $chgSid;
                             $db->prepare("UPDATE products SET $set, updated_at=CURRENT_TIMESTAMP WHERE id=? AND store_id=?")
-                               ->execute($vals);
+                                ->execute($vals);
                         } else {
                             $cols['store_id'] = $chgSid;
                             // Always carry a uid. A retry of this same push then
                             // finds the row it just created instead of inserting
                             // a second copy, which is what produced duplicate
                             // products whenever a push response was lost.
-                            if ($pushUid !== '') { $cols['cloud_uid'] = $pushUid; }
+                            if ($pushUid !== '') {
+                                $cols['cloud_uid'] = $pushUid;
+                            }
                             $colList = implode(',', array_keys($cols));
                             $phList  = implode(',', array_fill(0, count($cols), '?'));
                             $db->prepare("INSERT INTO products ($colList, created_at, updated_at) VALUES ($phList, NOW(), NOW())")
-                               ->execute(array_values($cols));
+                                ->execute(array_values($cols));
                             $targetId = lastInsertedId($db);
                         }
 
                         // Warehouse stock travels with the product so the two
                         // warehouse tables cannot drift apart.
                         if ($targetId > 0 && isset($prod['warehouse_quantity']) && $prod['warehouse_quantity'] !== '') {
-                            try { setWarehouseStock($db, $targetId, (int)$prod['warehouse_quantity']); }
-                            catch (\Throwable $wsErr) { error_log('push warehouse_stock: ' . $wsErr->getMessage()); }
+                            try {
+                                setWarehouseStock($db, $targetId, (int)$prod['warehouse_quantity']);
+                            } catch (\Throwable $wsErr) {
+                                error_log('push warehouse_stock: ' . $wsErr->getMessage());
+                            }
                         }
 
                         $appliedIds[] = (int)($chg['outbox_id'] ?? 0);
@@ -4561,30 +4661,31 @@ if (isset($_GET['api'])) {
                 }
 
                 // NO early return here.
-//
-// This block used to short-circuit as soon as the request carried no
-// `transactions`, which is the case for EVERY delivery-only and movement-only
-// push. Those bodies were then answered immediately and the delivery and
-// stock-movement sections further down -- the code that actually writes them --
-// never ran at all. On the till, pushLocalStockLedgerToCloud() sends deliveries
-// in one request and movements in another, neither carrying `transactions`, so
-// the response always came back with no applied_delivery_ids /
-// applied_movement_ids. The till therefore never marked anything synced and
-// re-sent the same rows forever: deliveries and stock movements never reached
-// the online system on ANY installation, silently, while the sync summary
-// reported zero pushed and no error anywhere.
-//
-// The single response at the end of this handler already carries every field
-// these callers read (applied_ids, id_map, applied_delivery_ids,
-// applied_movement_ids), so falling through is both correct and cheaper.
-$txList = $body['transactions'] ?? [];
+                //
+                // This block used to short-circuit as soon as the request carried no
+                // `transactions`, which is the case for EVERY delivery-only and movement-only
+                // push. Those bodies were then answered immediately and the delivery and
+                // stock-movement sections further down -- the code that actually writes them --
+                // never ran at all. On the till, pushLocalStockLedgerToCloud() sends deliveries
+                // in one request and movements in another, neither carrying `transactions`, so
+                // the response always came back with no applied_delivery_ids /
+                // applied_movement_ids. The till therefore never marked anything synced and
+                // re-sent the same rows forever: deliveries and stock movements never reached
+                // the online system on ANY installation, silently, while the sync summary
+                // reported zero pushed and no error anywhere.
+                //
+                // The single response at the end of this handler already carries every field
+                // these callers read (applied_ids, id_map, applied_delivery_ids,
+                // applied_movement_ids), so falling through is both correct and cheaper.
+                $txList = $body['transactions'] ?? [];
 
                 $syncedLocalIds = [];
                 $hasCostCol = false;
                 try {
                     $chk = $db->query("SELECT column_name FROM information_schema.columns WHERE table_name='transaction_items' AND column_name='cost_price'");
                     $hasCostCol = (bool)$chk->fetchColumn();
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 foreach ($txList as $tx) {
                     $localId = $tx['local_id'] ?? null;
@@ -4636,7 +4737,8 @@ $txList = $body['transactions'] ?? [];
                             if ($found !== false && $found !== null) {
                                 $cloudUserId = (int)$found;
                             }
-                        } catch (\Throwable $e) {}
+                        } catch (\Throwable $e) {
+                        }
                     }
                     if ($cloudUserId === null && !empty($tx['local_user_id'])) {
                         try {
@@ -4646,7 +4748,8 @@ $txList = $body['transactions'] ?? [];
                             if ($found !== false && $found !== null) {
                                 $cloudUserId = (int)$found;
                             }
-                        } catch (\Throwable $e) {}
+                        } catch (\Throwable $e) {
+                        }
                     }
 
                     $db->beginTransaction();
@@ -4719,7 +4822,8 @@ $txList = $body['transactions'] ?? [];
                                 if ($validPId) {
                                     try {
                                         $updStock->execute([$pQty, $pQty, $pQty, $pSub, $validPId]);
-                                    } catch (\Throwable $e) {}
+                                    } catch (\Throwable $e) {
+                                    }
                                     // Consume the FEFO lots for this sale.
                                     //
                                     // This was MISSING, and it is why the two systems
@@ -4830,12 +4934,13 @@ $txList = $body['transactions'] ?? [];
                     try {
                         $db->prepare("INSERT INTO deliveries (store_id, cloud_uid, supplier_ref, event_date, note, created_by)
                                       VALUES (?, ?, ?, ?, ?, NULL)")
-                           ->execute([
-                               $dSid, $dUid,
-                               $dlv['supplier_ref'] ?? null,
-                               $dlv['event_date']   ?? null,
-                               $dlv['note']         ?? null,
-                           ]);
+                            ->execute([
+                                $dSid,
+                                $dUid,
+                                $dlv['supplier_ref'] ?? null,
+                                $dlv['event_date']   ?? null,
+                                $dlv['note']         ?? null,
+                            ]);
                         $cloudDeliveryId = lastInsertedId($db);
 
                         // A lot that cannot be attributed makes the WHOLE delivery
@@ -4847,12 +4952,18 @@ $txList = $body['transactions'] ?? [];
                         $unresolvedLots = 0;
                         foreach ((array)($dlv['lots'] ?? []) as $lot) {
                             $bUid = trim((string)($lot['batch_uid'] ?? ''));
-                            if ($bUid === '') { $unresolvedLots++; continue; }
+                            if ($bUid === '') {
+                                $unresolvedLots++;
+                                continue;
+                            }
                             $cloudPid = $resolveCloudProduct((array)($lot['product'] ?? []), $dSid);
                             // A lot with no identifiable product must not be
                             // attached to an arbitrary one -- that would invent
                             // stock for the wrong item.
-                            if ($cloudPid <= 0) { $unresolvedLots++; continue; }
+                            if ($cloudPid <= 0) {
+                                $unresolvedLots++;
+                                continue;
+                            }
 
                             // Skip a lot already known here (same identity, e.g. a
                             // retry that raced) rather than inserting a twin.
@@ -4862,16 +4973,17 @@ $txList = $body['transactions'] ?? [];
 
                             $db->prepare("INSERT INTO batches (delivery_id, product_id, qty_received, qty_warehouse, qty_store, cost_price, expiry_date, batch_uid, fefo_seq)
                                           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
-                               ->execute([
-                                   $cloudDeliveryId, $cloudPid,
-                                   (int)($lot['qty_received']  ?? 0),
-                                   (int)($lot['qty_warehouse'] ?? 0),
-                                   (int)($lot['qty_store']     ?? 0),
-                                   isset($lot['cost_price']) && $lot['cost_price'] !== '' ? (float)$lot['cost_price'] : null,
-                                   $lot['expiry_date'] ?? null,
-                                   $bUid,
-                                   isset($lot['fefo_seq']) && $lot['fefo_seq'] !== '' ? (int)$lot['fefo_seq'] : null,
-                               ]);
+                                ->execute([
+                                    $cloudDeliveryId,
+                                    $cloudPid,
+                                    (int)($lot['qty_received']  ?? 0),
+                                    (int)($lot['qty_warehouse'] ?? 0),
+                                    (int)($lot['qty_store']     ?? 0),
+                                    isset($lot['cost_price']) && $lot['cost_price'] !== '' ? (float)$lot['cost_price'] : null,
+                                    $lot['expiry_date'] ?? null,
+                                    $bUid,
+                                    isset($lot['fefo_seq']) && $lot['fefo_seq'] !== '' ? (int)$lot['fefo_seq'] : null,
+                                ]);
                         }
 
                         // All-or-nothing. Reject rather than acknowledge a
@@ -4934,7 +5046,9 @@ $txList = $body['transactions'] ?? [];
                         $lb = $db->prepare("SELECT id FROM batches WHERE batch_uid=? AND product_id=? LIMIT 1");
                         $lb->execute([$lotUid, $cloudPid]);
                         $found = $lb->fetchColumn();
-                        if ($found !== false && $found !== null) { $lotId = (int)$found; }
+                        if ($found !== false && $found !== null) {
+                            $lotId = (int)$found;
+                        }
                     }
 
                     try {
@@ -4943,16 +5057,16 @@ $txList = $body['transactions'] ?? [];
                         // till recognises it as its own and does not re-insert.
                         $db->prepare("INSERT INTO warehouse (product_id, qty_in, qty_out, note, created_by, event_date, batch_id, supplier_ref, cloud_uid)
                                       VALUES (?, ?, ?, ?, NULL, ?, ?, ?, ?)")
-                           ->execute([
-                               $cloudPid,
-                               (int)($mv['qty_in']  ?? 0),
-                               (int)($mv['qty_out'] ?? 0),
-                               $mv['note']         ?? null,
-                               $mv['event_date']   ?? null,
-                               $lotId,
-                               $mv['supplier_ref'] ?? null,
-                               $mUid,
-                           ]);
+                            ->execute([
+                                $cloudPid,
+                                (int)($mv['qty_in']  ?? 0),
+                                (int)($mv['qty_out'] ?? 0),
+                                $mv['note']         ?? null,
+                                $mv['event_date']   ?? null,
+                                $lotId,
+                                $mv['supplier_ref'] ?? null,
+                                $mUid,
+                            ]);
                         $appliedMovementIds[] = $localMId;
                     } catch (\Throwable $e) {
                         // Unique violation = a concurrent push applied this same
@@ -6059,7 +6173,7 @@ $txList = $body['transactions'] ?? [];
 
                 // DEADLOCK PREVENTION: Sort cart items by product_id ASC and aggregate
                 // requested quantities per product + stock source for single-roundtrip locking.
-                usort($items, function($a, $b) {
+                usort($items, function ($a, $b) {
                     return ((int)($a['product_id'] ?? 0)) <=> ((int)($b['product_id'] ?? 0));
                 });
 
@@ -6174,7 +6288,7 @@ $txList = $body['transactions'] ?? [];
                             array_push($itemParams, $txId, $im['pid'] ?: null, $im['name'], $im['category_name'], $im['price'], $im['qty'], $im['sub'], $h, $dow, $lineCost);
                         }
                         $db->prepare("INSERT INTO transaction_items (transaction_id,product_id,product_name,category_name,price,quantity,subtotal,hour_of_day,day_of_week,cost_price) VALUES " . implode(',', $rowPlaceholders))
-                           ->execute($itemParams);
+                            ->execute($itemParams);
 
                         // 4. BULK ATOMIC STOCK DECREMENT WITH BOUND CHECK
                         if ($storeQtyByPid) {
@@ -6252,7 +6366,8 @@ $txList = $body['transactions'] ?? [];
                     if ($fefoReqs) {
                         depleteBatchesFEFOBulk($db, $fefoReqs);
                     }
-                } catch (\Throwable $e) {}
+                } catch (\Throwable $e) {
+                }
 
                 json(true, ['id' => $txId, 'order_ref' => $ref]);
                 break;
@@ -7009,7 +7124,7 @@ $txList = $body['transactions'] ?? [];
                     // Co-owners join with 'ACTIVE'.
                     $initialStatus = ($r2 === 'staff') ? 'PENDING' : 'ACTIVE';
                     $db->prepare("INSERT INTO users (username,password,full_name,role,email,store_id,account_status) VALUES (?,?,?,?,?,?,?)")
-                       ->execute([$u, password_hash($p, PASSWORD_DEFAULT), $n, $r2, $em, currentStoreId(), $initialStatus]);
+                        ->execute([$u, password_hash($p, PASSWORD_DEFAULT), $n, $r2, $em, currentStoreId(), $initialStatus]);
                     json(true, ['id' => lastInsertedId($db)]);
                 } catch (PDOException $e) {
                     json(false, null, 'Username taken');
@@ -8292,7 +8407,7 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                                 if ($trialEndsAt !== null && $trialEndsAt <= time()) {
                                     $db->prepare("UPDATE users SET account_status = 'LOCKED' WHERE id = ?")->execute([(int)$user['id']]);
                                     $db->prepare("UPDATE stores SET status = 'suspended', rejection_reason = ? WHERE id = ?")
-                                       ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $sid]);
+                                        ->execute(['Your 7-day trial has ended. Please enter the 6-digit access code provided by the Super Admin to activate your account.', $sid]);
                                     $accStatus = 'LOCKED';
                                 }
                             }
@@ -8317,7 +8432,7 @@ if ($page === 'login' && $_SERVER['REQUEST_METHOD'] === 'POST') {
                                             (string)($user['full_name'] ?: $user['username']),
                                             'ProCast Staff Account Review',
                                             '<p>Hello ' . htmlspecialchars((string)($user['full_name'] ?: $user['username'])) . ',</p>'
-                                            . '<p>Your staff account is currently undergoing Super Admin review. Approval typically takes up to 24 hours.</p>'
+                                                . '<p>Your staff account is currently undergoing Super Admin review. Approval typically takes up to 24 hours.</p>'
                                         );
                                         $db->prepare("UPDATE users SET last_pending_email_at = CURRENT_TIMESTAMP WHERE id = ?")->execute([(int)$user['id']]);
                                     }
@@ -8563,13 +8678,18 @@ if ($page === 'signup' && $_SERVER['REQUEST_METHOD'] === 'POST') {
 // LOGOUT
 if ($page === 'logout') {
     clearAuthToken(); // kill the remember token + cookie — Logout is the ONE
-                      // thing that should end a session for real
+    // thing that should end a session for real
     $_SESSION = [];
     if (ini_get("session.use_cookies")) {
         $params = session_get_cookie_params();
-        setcookie(session_name(), '', time() - 42000,
-            $params["path"] ?? '/', $params["domain"] ?? '',
-            $params["secure"] ?? false, $params["httponly"] ?? true
+        setcookie(
+            session_name(),
+            '',
+            time() - 42000,
+            $params["path"] ?? '/',
+            $params["domain"] ?? '',
+            $params["secure"] ?? false,
+            $params["httponly"] ?? true
         );
     }
     session_destroy();
@@ -8598,7 +8718,8 @@ if (loggedIn()) {
             $uSt->execute([(int)$_SESSION['uid']]);
             $uData = $uSt->fetch() ?: null;
             $_SESSION['user_status_cache'] = ['uid' => (int)$_SESSION['uid'], 'ts' => time(), 'data' => $uData];
-        } catch (\Throwable) {}
+        } catch (\Throwable) {
+        }
     }
     if ($uData) {
         $currentUser['account_status'] = (string)($uData['account_status'] ?? 'ACTIVE');
@@ -8755,7 +8876,9 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
 
             function hexToRgb(hex) {
                 hex = String(hex || '').replace('#', '');
-                if (hex.length === 3) hex = hex.split('').map(function(c) { return c + c; }).join('');
+                if (hex.length === 3) hex = hex.split('').map(function(c) {
+                    return c + c;
+                }).join('');
                 var n = parseInt(hex, 16) || 0;
                 return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
             }
@@ -8767,7 +8890,8 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             }
 
             function hexMix(hexA, hexB, t) {
-                var a = hexToRgb(hexA), b = hexToRgb(hexB);
+                var a = hexToRgb(hexA),
+                    b = hexToRgb(hexB);
                 return rgbToHex(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t);
             }
 
@@ -8849,11 +8973,13 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 var storedCfg = null;
                 try {
                     storedCfg = JSON.parse(localStorage.getItem('pos_theme_config') || 'null');
-                } catch(e) {}
+                } catch (e) {}
                 if (!storedCfg) {
                     var legacyTheme = localStorage.getItem('pos_theme');
                     var legacyCustom = null;
-                    try { legacyCustom = JSON.parse(localStorage.getItem('pos_custom_theme') || 'null'); } catch(e) {}
+                    try {
+                        legacyCustom = JSON.parse(localStorage.getItem('pos_custom_theme') || 'null');
+                    } catch (e) {}
                     storedCfg = {
                         mode: legacyTheme === 'dark' ? 'dark' : (legacyTheme === 'system' ? 'system' : 'light'),
                         custom: legacyCustom
@@ -8884,25 +9010,43 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
-    <noscript><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" /></noscript>
-    <style>:root{color-scheme:dark;--bg:#0a1628;--surface:#101f38;--text:#e8eef7;}html,body{margin:0;background:var(--bg);color:var(--text);font-family:'Inter',-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;}</style>
+    <noscript>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Poppins:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+    </noscript>
+    <style>
+        :root {
+            color-scheme: dark;
+            --bg: #0a1628;
+            --surface: #101f38;
+            --text: #e8eef7;
+        }
+
+        html,
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+    </style>
     <link rel="stylesheet" href="assets/app.css?v=<?= @filemtime(__DIR__ . '/assets/app.css') ?: '1' ?>" />
-    <?php if ($page === 'landing'): ?><link rel="stylesheet" href="assets/landing.css?v=<?= @filemtime(__DIR__ . '/assets/landing.css') ?: '1' ?>" /><?php endif; ?>
-<script>
-    // ── SHOW/HIDE PASSWORD (👁️ eye button) — one global helper for every
-    // password field in the app (login, signup, reset, settings, void-order).
-    // The button either sits inside the same .input-wrap/.pw-eye-wrap as its
-    // input, or names its input via data-pw="input-id".
-    function togglePass(btn) {
-        const scope = btn.closest('.input-wrap, .pw-eye-wrap');
-        const inp = (scope ? scope.querySelector('input') : null) || (btn.dataset.pw ? document.getElementById(btn.dataset.pw) : null);
-        if (!inp) return;
-        const show = inp.type === 'password';
-        inp.type = show ? 'text' : 'password';
-        btn.textContent = show ? '🙈' : '👁️';
-        btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
-    }
-</script>
+    <?php if ($page === 'landing'): ?>
+        <link rel="stylesheet" href="assets/landing.css?v=<?= @filemtime(__DIR__ . '/assets/landing.css') ?: '1' ?>" /><?php endif; ?>
+    <script>
+        // ── SHOW/HIDE PASSWORD (👁️ eye button) — one global helper for every
+        // password field in the app (login, signup, reset, settings, void-order).
+        // The button either sits inside the same .input-wrap/.pw-eye-wrap as its
+        // input, or names its input via data-pw="input-id".
+        function togglePass(btn) {
+            const scope = btn.closest('.input-wrap, .pw-eye-wrap');
+            const inp = (scope ? scope.querySelector('input') : null) || (btn.dataset.pw ? document.getElementById(btn.dataset.pw) : null);
+            if (!inp) return;
+            const show = inp.type === 'password';
+            inp.type = show ? 'text' : 'password';
+            btn.textContent = show ? '🙈' : '👁️';
+            btn.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+        }
+    </script>
 </head>
 <body<?= $showShiftLockOnLoad ? ' class="shift-locked"' : '' ?>>
     <?php if (!$isAuthPage): ?>
@@ -8912,18 +9056,41 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 <?= renderShopNameHtml($storeSettings['shop_name'], 'b') ?>
             </a>
             <div class="nav-links">
-                <a href="?page=dashboard" class="nav-link <?= $page === 'dashboard' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>Dashboard</a>
+                <a href="?page=dashboard" class="nav-link <?= $page === 'dashboard' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                        <rect x="3" y="3" width="7" height="7" />
+                        <rect x="14" y="3" width="7" height="7" />
+                        <rect x="3" y="14" width="7" height="7" />
+                        <rect x="14" y="14" width="7" height="7" />
+                    </svg>Dashboard</a>
                 <?php if (!$isCashierRole): ?>
-                    <a href="?page=products" class="nav-link <?= $page === 'products' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>Products</a>
-                    <a href="?page=warehouse" class="nav-link <?= $page === 'warehouse' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Warehouse</a>
+                    <a href="?page=products" class="nav-link <?= $page === 'products' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        </svg>Products</a>
+                    <a href="?page=warehouse" class="nav-link <?= $page === 'warehouse' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                            <polyline points="9 22 9 12 15 12 15 22" />
+                        </svg>Warehouse</a>
                 <?php endif; ?>
                 <?php if (!$isCashierRole): ?>
-                    <a href="?page=sales" class="nav-link <?= $page === 'sales' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>Sales</a>
+                    <a href="?page=sales" class="nav-link <?= $page === 'sales' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                        </svg>Sales</a>
                 <?php endif; ?>
                 <?php if (!$isCashierRole): ?>
-                    <a href="?page=analytics" class="nav-link <?= $page === 'analytics' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Analytics</a>
-                    <a href="?page=forecast" class="nav-link <?= $page === 'forecast' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg>Forecast</a>
-                    <a href="?page=settings" class="nav-link <?= $page === 'settings' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>Settings</a>
+                    <a href="?page=analytics" class="nav-link <?= $page === 'analytics' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <line x1="18" y1="20" x2="18" y2="10" />
+                            <line x1="12" y1="20" x2="12" y2="4" />
+                            <line x1="6" y1="20" x2="6" y2="14" />
+                        </svg>Analytics</a>
+                    <a href="?page=forecast" class="nav-link <?= $page === 'forecast' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <path d="M23 6l-9.5 9.5-5-5L1 18" />
+                            <polyline points="17 6 23 6 23 12" />
+                        </svg>Forecast</a>
+                    <a href="?page=settings" class="nav-link <?= $page === 'settings' ? 'active' : '' ?>"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="margin-right:3px;">
+                            <circle cx="12" cy="12" r="3" />
+                            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>Settings</a>
                 <?php endif; ?>
             </div>
             <!-- Light/Dark app-theme toggle — see toggleTheme() in the main
@@ -9027,7 +9194,7 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
     <!-- ── PWA FLOATING INSTALL PROMPT (shown on mobile when installable) ── -->
     <div id="pwa-install-banner" style="display:none;position:fixed;bottom:70px;left:14px;right:14px;max-width:420px;margin:0 auto;background:var(--surface2,#1e293b);border:1.5px solid var(--accent,#2563eb);border-radius:12px;padding:12px 14px;box-shadow:0 10px 25px rgba(0,0,0,0.5);z-index:99999;align-items:center;justify-content:space-between;gap:10px;">
         <div style="display:flex;align-items:center;gap:10px;">
-            <img src="<?= logoCacheBuster('assets/icon-192.png') ?>" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" alt="ProCast" onerror="this.src='assets/default-logo.png'"/>
+            <img src="<?= logoCacheBuster('assets/icon-192.png') ?>" style="width:34px;height:34px;border-radius:50%;object-fit:cover;" alt="ProCast" onerror="this.src='assets/default-logo.png'" />
             <div>
                 <div style="font-weight:700;font-size:.85rem;color:var(--text,#f8fafc);">Install ProCast</div>
                 <div style="font-size:.72rem;color:var(--text3,#94a3b8);">Add to home screen for fullscreen checkout</div>
@@ -9055,7 +9222,7 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
 
                 <div id="shift-drawer-banner" style="display:flex;align-items:center;justify-content:space-between;background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.25);border-radius:8px;padding:10px 14px;margin-bottom:14px;">
                     <div style="display:flex;align-items:center;gap:8px;">
-                        
+
                         <div>
                             <div style="font-size:.82rem;font-weight:700;color:var(--text1);" id="shift-drawer-status">Cash drawer released for cash count</div>
                             <div style="font-size:.72rem;color:var(--text3);">Hardware pulse sent to cash drawer</div>
@@ -9121,7 +9288,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 <div class="lp-steps">
                     <button type="button" class="lp-step" onclick="openStepGuide(0)" aria-haspopup="dialog">
                         <div class="lp-step-num">1</div>
-                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg></div>
+                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7" />
+                                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z" />
+                            </svg></div>
                         <h3>Create Your Account</h3>
                         <p>Sign up with your name, email, and a password. This becomes your own admin account — separate from every other store.</p>
                         <div class="lp-step-learn">Learn more →</div>
@@ -9129,7 +9299,9 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     </button>
                     <button type="button" class="lp-step" onclick="openStepGuide(1)" aria-haspopup="dialog">
                         <div class="lp-step-num">2</div>
-                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                            </svg></div>
                         <h3>Add Your Products</h3>
                         <p>Enter your items with prices, barcodes, and categories — or import stock straight into your Warehouse.</p>
                         <div class="lp-step-learn">Learn more →</div>
@@ -9137,7 +9309,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     </button>
                     <button type="button" class="lp-step" onclick="openStepGuide(2)" aria-haspopup="dialog">
                         <div class="lp-step-num">3</div>
-                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg></div>
                         <h3>Stock Your Warehouse</h3>
                         <p>Log deliveries, track batches and expiry dates, and move stock between your warehouse and the store shelf.</p>
                         <div class="lp-step-learn">Learn more →</div>
@@ -9145,7 +9320,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     </button>
                     <button type="button" class="lp-step" onclick="openStepGuide(3)" aria-haspopup="dialog">
                         <div class="lp-step-num">4</div>
-                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                        <div class="lp-step-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg></div>
                         <h3>Start Selling</h3>
                         <p>Ring up sales from the Dashboard, scan barcodes, take payments, and watch your reports update in real time.</p>
                         <div class="lp-step-learn">Learn more →</div>
@@ -9178,37 +9356,57 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                 </div>
                 <div class="lp-features">
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(0)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="3" width="7" height="7" />
+                                <rect x="14" y="3" width="7" height="7" />
+                                <rect x="3" y="14" width="7" height="7" />
+                                <rect x="14" y="14" width="7" height="7" />
+                            </svg></div>
                         <h4>Dashboard</h4>
                         <p>A daily snapshot of sales, low stock, and top sellers the moment you log in.</p>
                         <div class="lp-feature-learn">See how it works →</div>
                     </button>
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(1)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                            </svg></div>
                         <h4>Products</h4>
                         <p>Full catalog management — pricing, categories, barcodes, and photos.</p>
                         <div class="lp-feature-learn">See how it works →</div>
                     </button>
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(2)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                                <polyline points="9 22 9 12 15 12 15 22" />
+                            </svg></div>
                         <h4>Warehouse</h4>
                         <p>Batch-level stock tracking with expiry dates and restock/pull-out logs.</p>
                         <div class="lp-feature-learn">See how it works →</div>
                     </button>
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(3)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                <polyline points="14 2 14 8 20 8" />
+                            </svg></div>
                         <h4>Sales</h4>
                         <p>Fast checkout, order history, and per-item voids when something goes wrong.</p>
                         <div class="lp-feature-learn">See how it works →</div>
                     </button>
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(4)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <line x1="18" y1="20" x2="18" y2="10" />
+                                <line x1="12" y1="20" x2="12" y2="4" />
+                                <line x1="6" y1="20" x2="6" y2="14" />
+                            </svg></div>
                         <h4>Analytics</h4>
                         <p>See which products sell together and where your revenue is really coming from.</p>
                         <div class="lp-feature-learn">See how it works →</div>
                     </button>
                     <button type="button" class="lp-feature" onclick="openFeatureGuide(5)" aria-haspopup="dialog">
-                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                        <div class="lp-feature-icon"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 6l-9.5 9.5-5-5L1 18" />
+                                <polyline points="17 6 23 6 23 12" />
+                            </svg></div>
                         <h4>Forecast</h4>
                         <p>AI-powered demand predictions so you know what to restock before you run out.</p>
                         <div class="lp-feature-learn">See how it works →</div>
@@ -9245,8 +9443,13 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
 
         <script>
             if (typeof openModal !== 'function') {
-                function openModal(id) { document.getElementById(id)?.classList.add('open'); }
-                function closeModal(id) { document.getElementById(id)?.classList.remove('open'); }
+                function openModal(id) {
+                    document.getElementById(id)?.classList.add('open');
+                }
+
+                function closeModal(id) {
+                    document.getElementById(id)?.classList.remove('open');
+                }
             }
             // Detailed walkthroughs behind each of the 4 "Get up and running"
             // steps on the Landing page. Kept as a plain array of {icon,
@@ -9478,7 +9681,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     <?php if ($lockScreen || $requirePasscode || isset($_GET['enter_code'])): ?>
                         <div style="background:rgba(225,29,72,.07);border:1px solid rgba(225,29,72,.22);border-radius:10px;padding:16px;margin-bottom:18px;">
                             <div style="display:flex;align-items:center;gap:8px;color:var(--rose,#e11d48);font-weight:700;margin-bottom:6px;font-size:1.05rem;">
-                                <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                                <svg style="width:20px;height:20px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                                    <path d="M7 11V7a5 5 0 0110 0v4" />
+                                </svg>
                                 <?= $lockScreen ? 'Account Locked' : 'Passcode Verification' ?>
                             </div>
                             <p style="font-size:0.875rem;line-height:1.5;color:var(--text, #333);margin:0 0 14px;">
@@ -9495,13 +9701,13 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                                 <div class="form-group">
                                     <label class="form-label" style="font-weight:600;">Username</label>
                                     <input type="text" name="username" class="form-input" placeholder="Enter username"
-                                           value="<?= htmlspecialchars($lockedUsername ?: ($passcodeUsername ?: ($_POST['username'] ?? ''))) ?>" required />
+                                        value="<?= htmlspecialchars($lockedUsername ?: ($passcodeUsername ?: ($_POST['username'] ?? ''))) ?>" required />
                                 </div>
                                 <div class="form-group" style="margin-top:10px;">
                                     <label class="form-label" style="font-weight:600;">6-Digit Access Code</label>
                                     <input type="text" name="access_code" maxlength="6" pattern="[0-9]{6}" class="form-input font-mono"
-                                           placeholder="••••••" autofocus required autocomplete="one-time-code"
-                                           style="font-size:1.5rem;letter-spacing:0.35em;text-align:center;font-weight:700;padding:10px;" />
+                                        placeholder="••••••" autofocus required autocomplete="one-time-code"
+                                        style="font-size:1.5rem;letter-spacing:0.35em;text-align:center;font-weight:700;padding:10px;" />
                                 </div>
                                 <button type="submit" class="btn btn-primary btn-full btn-lg" style="margin-top:12px;box-shadow:0 6px 18px rgba(47,127,245,.45);">
                                     Activate Account →
@@ -9662,7 +9868,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             <div style="position:absolute;top:-10%;left:-15%;width:60%;height:120%;background:radial-gradient(circle, rgba(47,127,245,.25) 0%, transparent 70%);pointer-events:none;"></div>
             <div class="login-wrap">
                 <div class="login-logo">
-                    <span class="icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><circle cx="7.5" cy="15.5" r="5.5"/><path d="M12 11l8-8m-3 3l2 2m-4 0l2 2"/></svg></span>
+                    <span class="icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="7.5" cy="15.5" r="5.5" />
+                            <path d="M12 11l8-8m-3 3l2 2m-4 0l2 2" />
+                        </svg></span>
                     <h1><?= renderShopNameHtml($storeSettings['shop_name']) ?></h1>
                     <p>Reset your password</p>
                 </div>
@@ -9714,7 +9923,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             <div style="position:absolute;top:-10%;left:-15%;width:60%;height:120%;background:radial-gradient(circle, rgba(47,127,245,.25) 0%, transparent 70%);pointer-events:none;"></div>
             <div class="login-wrap">
                 <div class="login-logo">
-                    <span class="icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg></span>
+                    <span class="icon"><svg viewBox="0 0 24 24" width="32" height="32" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="11" width="18" height="11" rx="2" />
+                            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                        </svg></span>
                     <h1><?= renderShopNameHtml($storeSettings['shop_name']) ?></h1>
                     <p>Choose a new password</p>
                 </div>
@@ -9764,7 +9976,7 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
     <?php endif; ?>
 
     <?php if (!$isAuthPage): ?>
-    <!-- TRANSFER TO STORE MODAL — moves stock from Warehouse to the Store shelf.
+        <!-- TRANSFER TO STORE MODAL — moves stock from Warehouse to the Store shelf.
      Used from the Warehouse page's transfer row button and the Forecast page's
      "recommended restock" list. Made page-agnostic (not nested inside any
      single ?page= block) for the same reason as Void Order above — it used
@@ -9772,644 +9984,667 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
      ('transfer-modal') returned null anywhere else, and clicking transfer on
      Warehouse silently did nothing (openModal() no-ops on a missing element,
      no error shown). -->
-    <div class="modal-overlay" id="transfer-modal">
-        <div class="modal" style="max-width:380px;">
-            <div class="modal-header"><span class="modal-title">Transfer to Store</span><button class="modal-close" onclick="closeModal('transfer-modal')">✕</button></div>
-            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Move stock from Warehouse into the Store shelf.</p>
-            <div class="form-group">
-                <label class="form-label">Product</label>
-                <select class="form-select" id="transfer-product"></select>
-            </div>
-            <!-- Warehouse breakdown — same Cases/Bundle/Pcs split shown in the
+        <div class="modal-overlay" id="transfer-modal">
+            <div class="modal" style="max-width:380px;">
+                <div class="modal-header"><span class="modal-title">Transfer to Store</span><button class="modal-close" onclick="closeModal('transfer-modal')">✕</button></div>
+                <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Move stock from Warehouse into the Store shelf.</p>
+                <div class="form-group">
+                    <label class="form-label">Product</label>
+                    <select class="form-select" id="transfer-product"></select>
+                </div>
+                <!-- Warehouse breakdown — same Cases/Bundle/Pcs split shown in the
          Warehouse table's own columns (splitQtyIntoUnits), so the admin
          can see it here too instead of just one combined number, before
          deciding how much to actually move. -->
-            <div class="form-group">
-                <label class="form-label">Warehouse Stock Available</label>
-                <div style="display:flex;gap:6px;text-align:center;">
-                    <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
-                        <div style="font-size:.68rem;color:var(--text3);">Cases</div>
-                        <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-cases">—</div>
-                    </div>
-                    <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
-                        <div style="font-size:.68rem;color:var(--text3);">Bundle</div>
-                        <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-bundles">—</div>
-                    </div>
-                    <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
-                        <div style="font-size:.68rem;color:var(--text3);">Pcs</div>
-                        <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-pcs">—</div>
-                    </div>
-                    <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;border:1px solid var(--border);">
-                        <div style="font-size:.68rem;color:var(--text3);">Total</div>
-                        <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-avail">—</div>
+                <div class="form-group">
+                    <label class="form-label">Warehouse Stock Available</label>
+                    <div style="display:flex;gap:6px;text-align:center;">
+                        <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:.68rem;color:var(--text3);">Cases</div>
+                            <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-cases">—</div>
+                        </div>
+                        <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:.68rem;color:var(--text3);">Bundle</div>
+                            <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-bundles">—</div>
+                        </div>
+                        <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;">
+                            <div style="font-size:.68rem;color:var(--text3);">Pcs</div>
+                            <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-pcs">—</div>
+                        </div>
+                        <div style="flex:1;background:var(--surface2);border-radius:8px;padding:8px 4px;border:1px solid var(--border);">
+                            <div style="font-size:.68rem;color:var(--text3);">Total</div>
+                            <div style="font-weight:700;font-size:.92rem;" id="transfer-wh-avail">—</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-            <div class="form-group">
-                <label class="form-label">Restock Qty (pcs)</label>
-                <input type="number" class="form-input" id="transfer-qty" min="1" placeholder="0" />
-            </div>
-            <div class="form-group"><label class="form-label">Note</label><input type="text" class="form-input" id="transfer-note" placeholder="e.g. Morning restock" /></div>
-            <div style="display:flex;gap:8px;margin-top:6px;">
-                <button type="button" class="btn btn-primary btn-full" onclick="doTransfer()" id="transfer-save-btn">Transfer</button>
-                <button type="button" class="btn btn-secondary" onclick="closeModal('transfer-modal')">Cancel</button>
+                <div class="form-group">
+                    <label class="form-label">Restock Qty (pcs)</label>
+                    <input type="number" class="form-input" id="transfer-qty" min="1" placeholder="0" />
+                </div>
+                <div class="form-group"><label class="form-label">Note</label><input type="text" class="form-input" id="transfer-note" placeholder="e.g. Morning restock" /></div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="doTransfer()" id="transfer-save-btn">Transfer</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('transfer-modal')">Cancel</button>
+                </div>
             </div>
         </div>
-    </div>
 
-    <!-- VOID ORDER MODAL — whole-order (or partial line-item) void via order code
+        <!-- VOID ORDER MODAL — whole-order (or partial line-item) void via order code
      lookup. Made page-agnostic (not nested inside any single ?page= block)
      so it's reachable both from the admin's Sales page toolbar AND from the
      cashier's Dashboard-only view. -->
-    <div class="modal-overlay" id="void-order-modal">
-        <div class="modal" style="max-width:460px;">
-            <div class="modal-header"><span class="modal-title">Void Order</span><button class="modal-close" onclick="closeVoidOrderModal()">✕</button></div>
+        <div class="modal-overlay" id="void-order-modal">
+            <div class="modal" style="max-width:460px;">
+                <div class="modal-header"><span class="modal-title">Void Order</span><button class="modal-close" onclick="closeVoidOrderModal()">✕</button></div>
 
-            <!-- STEP 1: order code entry, so the cashier doesn't have to scroll history -->
-            <div class="form-group">
-                <label class="form-label">Enter Order Code</label>
-                <div style="display:flex;gap:8px;">
-                    <input type="text" class="form-input" id="vo-order-code" placeholder="e.g. ORD-195406" style="flex:1;text-transform:uppercase;"
-                        onkeydown="if(event.key==='Enter'){event.preventDefault();verifyVoidOrderCode();}" />
-                    <button type="button" class="btn btn-secondary" id="vo-verify-btn" onclick="verifyVoidOrderCode()">Verify</button>
-                </div>
-                <div id="vo-lookup-error" style="color:var(--danger);font-size:.8rem;margin-top:6px;display:none;"></div>
-            </div>
-
-            <!-- STEP 2: order summary in the Payment Receipt style, revealed once verified -->
-            <div id="vo-summary-wrap" style="display:none;margin-top:6px;">
-                <div style="border-top:1px dashed var(--border);margin:12px 0;"></div>
-                <div style="font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;background:#fafafa;color:#1a1a1a;color-scheme:light;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.82rem;">
-                    <div style="font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:.04em;">ORDER SUMMARY</div>
-                    <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Order #</span><strong id="vo-sum-ref">—</strong></div>
-                    <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Cashier</span><strong id="vo-sum-cashier">—</strong></div>
-                    <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Items</span><strong id="vo-sum-items">—</strong></div>
-                    <div style="border-top:1px dashed var(--border);margin:8px 0 4px;"></div>
-                    <div style="display:flex;justify-content:space-between;font-weight:800;font-size:.95rem;"><span>Original Total</span><strong id="vo-sum-total">—</strong></div>
+                <!-- STEP 1: order code entry, so the cashier doesn't have to scroll history -->
+                <div class="form-group">
+                    <label class="form-label">Enter Order Code</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="text" class="form-input" id="vo-order-code" placeholder="e.g. ORD-195406" style="flex:1;text-transform:uppercase;"
+                            onkeydown="if(event.key==='Enter'){event.preventDefault();verifyVoidOrderCode();}" />
+                        <button type="button" class="btn btn-secondary" id="vo-verify-btn" onclick="verifyVoidOrderCode()">Verify</button>
+                    </div>
+                    <div id="vo-lookup-error" style="color:var(--danger);font-size:.8rem;margin-top:6px;display:none;"></div>
                 </div>
 
-                <!-- LINE-ITEM SELECTOR: pick specific products (and how many units of
+                <!-- STEP 2: order summary in the Payment Receipt style, revealed once verified -->
+                <div id="vo-summary-wrap" style="display:none;margin-top:6px;">
+                    <div style="border-top:1px dashed var(--border);margin:12px 0;"></div>
+                    <div style="font-family:'SF Mono','Menlo','Consolas','Courier New',monospace;background:#fafafa;color:#1a1a1a;color-scheme:light;border:1px solid var(--border);border-radius:10px;padding:12px;font-size:.82rem;">
+                        <div style="font-weight:800;text-align:center;margin-bottom:8px;letter-spacing:.04em;">ORDER SUMMARY</div>
+                        <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Order #</span><strong id="vo-sum-ref">—</strong></div>
+                        <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Cashier</span><strong id="vo-sum-cashier">—</strong></div>
+                        <div style="display:flex;justify-content:space-between;margin:3px 0;"><span>Items</span><strong id="vo-sum-items">—</strong></div>
+                        <div style="border-top:1px dashed var(--border);margin:8px 0 4px;"></div>
+                        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:.95rem;"><span>Original Total</span><strong id="vo-sum-total">—</strong></div>
+                    </div>
+
+                    <!-- LINE-ITEM SELECTOR: pick specific products (and how many units of
            each) to void instead of only being able to cancel the whole
            order. Checking every row and leaving qty at max is equivalent to
            a whole-order void — the backend detects that and marks the order
            status VOIDED automatically. -->
-                <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;">
-                    <label class="form-label" style="margin:0;">Select Items To Void</label>
-                    <button type="button" class="btn btn-secondary btn-sm" onclick="voSelectAll()">Select All</button>
-                </div>
-                <div id="vo-items-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;"></div>
-
-                <!-- LIVE REFUND BANNER: Shows exact cash amount to return to customer -->
-                <div id="vo-refund-banner" style="background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.25);border-radius:8px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
-                    <div style="font-size:.84rem;font-weight:700;color:var(--danger,#C0392B);">Cash Due to Customer:</div>
-                    <strong id="vo-refund-total" style="font-size:1.15rem;color:var(--danger,#C0392B);">₱0.00</strong>
-                </div>
-
-                <!-- REASON FOR VOID / RETURN -->
-                <div class="form-group" style="margin-top:12px;">
-                    <label class="form-label">Reason for Void / Return</label>
-                    <select class="form-select" id="vo-reason">
-                        <option value="Customer Return / Exchange">Customer Return / Exchange</option>
-                        <option value="Wrong Item Scanned">Wrong Item Scanned</option>
-                        <option value="Damaged / Defective Item">Damaged / Defective Item</option>
-                        <option value="Customer Changed Mind">Customer Changed Mind</option>
-                        <option value="Cashier / System Error">Cashier / System Error</option>
-                        <option value="Other">Other (Audit Log)</option>
-                    </select>
-                </div>
-
-                <!-- STEP 3: password gate, only shown after a valid order is loaded -->
-                <div class="form-group" style="margin-top:12px;">
-                    <label class="form-label" id="vo-auth-label">Admin / Owner Password <span style="color:var(--text3);font-weight:400;">(cashier passwords are not accepted)</span></label>
-                    <div class="pw-eye-wrap">
-                        <input type="password" class="form-input" id="vo-password" placeholder="Enter admin password to authorize" oninput="updateVoidOrderConfirmState()"
-                            onkeydown="if(event.key==='Enter'){event.preventDefault();confirmVoidOrder();}" />
-                        <button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button>
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin:14px 0 6px;">
+                        <label class="form-label" style="margin:0;">Select Items To Void</label>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="voSelectAll()">Select All</button>
                     </div>
-                </div>
+                    <div id="vo-items-list" style="max-height:220px;overflow-y:auto;border:1px solid var(--border);border-radius:10px;"></div>
 
-                <!-- STEP 4: locked until at least one item is selected AND a password is typed -->
-                <button type="button" class="btn btn-danger btn-full" id="vo-confirm-btn" onclick="confirmVoidOrder()" disabled>Authorize Void &amp; Release Cash Refund</button>
+                    <!-- LIVE REFUND BANNER: Shows exact cash amount to return to customer -->
+                    <div id="vo-refund-banner" style="background:rgba(192,57,43,0.08);border:1px solid rgba(192,57,43,0.25);border-radius:8px;padding:10px 14px;margin-top:12px;display:flex;justify-content:space-between;align-items:center;">
+                        <div style="font-size:.84rem;font-weight:700;color:var(--danger,#C0392B);">Cash Due to Customer:</div>
+                        <strong id="vo-refund-total" style="font-size:1.15rem;color:var(--danger,#C0392B);">₱0.00</strong>
+                    </div>
+
+                    <!-- REASON FOR VOID / RETURN -->
+                    <div class="form-group" style="margin-top:12px;">
+                        <label class="form-label">Reason for Void / Return</label>
+                        <select class="form-select" id="vo-reason">
+                            <option value="Customer Return / Exchange">Customer Return / Exchange</option>
+                            <option value="Wrong Item Scanned">Wrong Item Scanned</option>
+                            <option value="Damaged / Defective Item">Damaged / Defective Item</option>
+                            <option value="Customer Changed Mind">Customer Changed Mind</option>
+                            <option value="Cashier / System Error">Cashier / System Error</option>
+                            <option value="Other">Other (Audit Log)</option>
+                        </select>
+                    </div>
+
+                    <!-- STEP 3: password gate, only shown after a valid order is loaded -->
+                    <div class="form-group" style="margin-top:12px;">
+                        <label class="form-label" id="vo-auth-label">Admin / Owner Password <span style="color:var(--text3);font-weight:400;">(cashier passwords are not accepted)</span></label>
+                        <div class="pw-eye-wrap">
+                            <input type="password" class="form-input" id="vo-password" placeholder="Enter admin password to authorize" oninput="updateVoidOrderConfirmState()"
+                                onkeydown="if(event.key==='Enter'){event.preventDefault();confirmVoidOrder();}" />
+                            <button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button>
+                        </div>
+                    </div>
+
+                    <!-- STEP 4: locked until at least one item is selected AND a password is typed -->
+                    <button type="button" class="btn btn-danger btn-full" id="vo-confirm-btn" onclick="confirmVoidOrder()" disabled>Authorize Void &amp; Release Cash Refund</button>
+                </div>
             </div>
         </div>
-    </div>
-    <!-- ==========================================
+        <!-- ==========================================
          SHARED PRODUCT & WAREHOUSE MODALS (Permanent)
     ========================================== -->
-    <!-- ADD/EDIT PRODUCT MODAL -->
-            <div class="modal-overlay" id="prod-modal">
-                <div class="modal">
-                    <div class="modal-header">
-                        <span class="modal-title" id="prod-modal-title">Add Product</span>
-                        <button class="modal-close" onclick="closeModal('prod-modal')">✕</button>
-                    </div>
-                    <input type="hidden" id="edit-id" />
+        <!-- ADD/EDIT PRODUCT MODAL -->
+        <div class="modal-overlay" id="prod-modal">
+            <div class="modal">
+                <div class="modal-header">
+                    <span class="modal-title" id="prod-modal-title">Add Product</span>
+                    <button class="modal-close" onclick="closeModal('prod-modal')">✕</button>
+                </div>
+                <input type="hidden" id="edit-id" />
 
-                    <!-- IMAGE: two separate inputs — camera + gallery, no conflicting wrapper onclick -->
-                    <div class="form-group">
-                        <label class="form-label">Product Image</label>
-                        <input type="file" id="img-input-gallery" accept="image/*" style="display:none" onchange="previewImg(event)" />
-                        <input type="file" id="img-input-camera" accept="image/*" capture="environment" style="display:none" onchange="previewImg(event)" />
-                        <div style="border:2px dashed var(--border);border-radius:var(--r-sm);padding:16px;background:var(--bg);text-align:center;">
-                            <img id="img-preview" style="max-height:140px;object-fit:contain;border-radius:8px;display:none;margin:0 auto 10px;width:100%;" />
-                            <div id="img-placeholder" style="margin-bottom:10px;">
-                                <div style="display:flex;justify-content:center;margin-bottom:4px;"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--text3)" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>
-                                <div style="font-size:.8rem;color:var(--text3);">No image selected</div>
-                            </div>
-                            <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('img-input-camera').click()">Camera</button>
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('img-input-gallery').click()">Gallery</button>
-                                <button type="button" class="btn btn-secondary btn-sm" id="img-remove-btn" onclick="removeImg()" style="display:none;color:var(--danger);">✕ Remove</button>
-                            </div>
+                <!-- IMAGE: two separate inputs — camera + gallery, no conflicting wrapper onclick -->
+                <div class="form-group">
+                    <label class="form-label">Product Image</label>
+                    <input type="file" id="img-input-gallery" accept="image/*" style="display:none" onchange="previewImg(event)" />
+                    <input type="file" id="img-input-camera" accept="image/*" capture="environment" style="display:none" onchange="previewImg(event)" />
+                    <div style="border:2px dashed var(--border);border-radius:var(--r-sm);padding:16px;background:var(--bg);text-align:center;">
+                        <img id="img-preview" style="max-height:140px;object-fit:contain;border-radius:8px;display:none;margin:0 auto 10px;width:100%;" />
+                        <div id="img-placeholder" style="margin-bottom:10px;">
+                            <div style="display:flex;justify-content:center;margin-bottom:4px;"><svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="var(--text3)" stroke-width="1.8">
+                                    <rect x="3" y="3" width="18" height="18" rx="2" />
+                                    <circle cx="8.5" cy="8.5" r="1.5" />
+                                    <polyline points="21 15 16 10 5 21" />
+                                </svg></div>
+                            <div style="font-size:.8rem;color:var(--text3);">No image selected</div>
+                        </div>
+                        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('img-input-camera').click()">Camera</button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('img-input-gallery').click()">Gallery</button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="img-remove-btn" onclick="removeImg()" style="display:none;color:var(--danger);">✕ Remove</button>
                         </div>
                     </div>
+                </div>
 
-                    <div class="form-group"><label class="form-label">Product Name *</label><input type="text" class="form-input" id="p-name" placeholder="e.g. Chicken Adobo" /></div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div class="form-group" style="position:relative;">
-                            <label class="form-label">Category</label>
-                            <input type="text" class="form-input" id="p-cat-input" placeholder="Type or select…" autocomplete="off" oninput="onCatInputType()" onfocus="openCatDropdown()" onkeydown="dropdownKeyNav(event,'p-cat-dropdown')" />
-                            <div id="p-cat-dropdown" class="cat-dropdown"></div>
-                            <input type="hidden" id="p-cat" />
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Expiry Date</label>
-                            <div style="display:flex;gap:6px;">
-                                <input type="text" class="form-input" id="p-expiry-display" placeholder="MM/DD/YYYY" inputmode="numeric" maxlength="10" oninput="formatExpiryInput(this)" />
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="try{document.getElementById('p-expiry-native').showPicker();}catch(e){document.getElementById('p-expiry-native').click();}" title="Pick a date"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
-                                <input type="date" id="p-expiry-native" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="syncExpiryFromNative()" />
-                            </div>
-                            <input type="hidden" id="p-expiry" />
-                        </div>
+                <div class="form-group"><label class="form-label">Product Name *</label><input type="text" class="form-input" id="p-name" placeholder="e.g. Chicken Adobo" /></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group" style="position:relative;">
+                        <label class="form-label">Category</label>
+                        <input type="text" class="form-input" id="p-cat-input" placeholder="Type or select…" autocomplete="off" oninput="onCatInputType()" onfocus="openCatDropdown()" onkeydown="dropdownKeyNav(event,'p-cat-dropdown')" />
+                        <div id="p-cat-dropdown" class="cat-dropdown"></div>
+                        <input type="hidden" id="p-cat" />
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Delivery Date <span style="font-weight:400;color:var(--text3);">(batch received)</span></label>
+                        <label class="form-label">Expiry Date</label>
                         <div style="display:flex;gap:6px;">
-                            <input type="text" class="form-input" id="p-delivery-display" placeholder="MM/DD/YYYY" inputmode="numeric" maxlength="10" oninput="formatDeliveryInput(this)" />
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="try{document.getElementById('p-delivery-native').showPicker();}catch(e){document.getElementById('p-delivery-native').click();}" title="Pick a date"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg></button>
-                            <input type="date" id="p-delivery-native" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="syncDeliveryFromNative()" />
+                            <input type="text" class="form-input" id="p-expiry-display" placeholder="MM/DD/YYYY" inputmode="numeric" maxlength="10" oninput="formatExpiryInput(this)" />
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="try{document.getElementById('p-expiry-native').showPicker();}catch(e){document.getElementById('p-expiry-native').click();}" title="Pick a date"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                    <line x1="16" y1="2" x2="16" y2="6" />
+                                    <line x1="8" y1="2" x2="8" y2="6" />
+                                    <line x1="3" y1="10" x2="21" y2="10" />
+                                </svg></button>
+                            <input type="date" id="p-expiry-native" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="syncExpiryFromNative()" />
                         </div>
-                        <input type="hidden" id="p-delivery" />
-                        <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Tag this batch so it's easy to find later in Warehouse, Product History, and Stock Movements.</div>
+                        <input type="hidden" id="p-expiry" />
                     </div>
-                    <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="p-desc" placeholder="Optional description…" style="min-height:55px;"></textarea></div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div class="form-group">
-                            <label class="form-label">Brand</label>
-                            <input type="text" class="form-input" id="p-brand" list="p-brand-datalist" placeholder="e.g. C2, Alaska…" autocomplete="off" />
-                            <datalist id="p-brand-datalist"></datalist>
-                        </div>
-                        <div class="form-group">
-                            <label class="form-label">Supplier</label>
-                            <input type="text" class="form-input" id="p-supplier" list="p-supplier-datalist" placeholder="e.g. ABC Distributors" autocomplete="off" />
-                            <datalist id="p-supplier-datalist"></datalist>
-                        </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Delivery Date <span style="font-weight:400;color:var(--text3);">(batch received)</span></label>
+                    <div style="display:flex;gap:6px;">
+                        <input type="text" class="form-input" id="p-delivery-display" placeholder="MM/DD/YYYY" inputmode="numeric" maxlength="10" oninput="formatDeliveryInput(this)" />
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="try{document.getElementById('p-delivery-native').showPicker();}catch(e){document.getElementById('p-delivery-native').click();}" title="Pick a date"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                            </svg></button>
+                        <input type="date" id="p-delivery-native" style="position:absolute;opacity:0;width:1px;height:1px;overflow:hidden;" onchange="syncDeliveryFromNative()" />
+                    </div>
+                    <input type="hidden" id="p-delivery" />
+                    <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Tag this batch so it's easy to find later in Warehouse, Product History, and Stock Movements.</div>
+                </div>
+                <div class="form-group"><label class="form-label">Description</label><textarea class="form-textarea" id="p-desc" placeholder="Optional description…" style="min-height:55px;"></textarea></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group">
+                        <label class="form-label">Brand</label>
+                        <input type="text" class="form-input" id="p-brand" list="p-brand-datalist" placeholder="e.g. C2, Alaska…" autocomplete="off" />
+                        <datalist id="p-brand-datalist"></datalist>
                     </div>
                     <div class="form-group">
-                        <label class="form-label">Unit of Measurement</label>
-                        <div style="display:flex;gap:8px;">
-                            <input type="number" class="form-input" id="p-unit-size" min="0" step="0.01" placeholder="e.g. 230" style="flex:1;" data-role="unit-size-number" />
-                            <!-- Actual-size holder — shown instead of the number input whenever a
+                        <label class="form-label">Supplier</label>
+                        <input type="text" class="form-input" id="p-supplier" list="p-supplier-datalist" placeholder="e.g. ABC Distributors" autocomplete="off" />
+                        <datalist id="p-supplier-datalist"></datalist>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Unit of Measurement</label>
+                    <div style="display:flex;gap:8px;">
+                        <input type="number" class="form-input" id="p-unit-size" min="0" step="0.01" placeholder="e.g. 230" style="flex:1;" data-role="unit-size-number" />
+                        <!-- Actual-size holder — shown instead of the number input whenever a
                                  Universal Apparel / Product Size is picked below. Starts pre-filled with the
                                  picked size (e.g. "XL", "M") but stays fully editable so any specific
                                  actual size/weight/fit (e.g. "42", "32x30", "Free Size") can be recorded. -->
-                            <input type="text" class="form-input" data-role="unit-size-size" placeholder="Size, e.g. M, 42, 32x30, Free Size" style="flex:1;display:none;" />
-                            <select class="form-select" id="p-unit-type" style="flex:1;" onchange="onUnitTypeChange()">
-                                <optgroup label="Count &amp; Quantity">
-                                    <option value="pcs">Pieces / Each (pcs)</option>
-                                    <option value="pair">Pair (pr)</option>
-                                    <option value="dozen">Dozen (dz)</option>
-                                    <option value="pack">Pack / Multi-pack (pk)</option>
-                                    <option value="booklet">Booklet (bk)</option>
-                                </optgroup>
-                                <optgroup label="Weight &amp; Mass">
-                                    <option value="kg">Kilograms (kg)</option>
-                                    <option value="g">Grams (g)</option>
-                                    <option value="mg">Milligrams (mg)</option>
-                                    <option value="lb">Pounds (lb)</option>
-                                    <option value="oz">Ounces (oz)</option>
-                                    <option value="ton">Metric Tons (t)</option>
-                                </optgroup>
-                                <optgroup label="Volume &amp; Capacity">
-                                    <option value="ml">Milliliters (ml)</option>
-                                    <option value="L">Liters (L)</option>
-                                    <option value="gal">Gallons (gal)</option>
-                                    <option value="qt">Quarts (qt)</option>
-                                    <option value="pt">Pints (pt)</option>
-                                    <option value="fl_oz">Fluid Ounces (fl oz)</option>
-                                </optgroup>
-                                <optgroup label="Dimensions &amp; Area">
-                                    <option value="mm">Millimeters (mm)</option>
-                                    <option value="cm">Centimeters (cm)</option>
-                                    <option value="m">Meters (m)</option>
-                                    <option value="yd">Yards (yd)</option>
-                                    <option value="in">Inches (in)</option>
-                                    <option value="sq_m">Square Meters (sq m)</option>
-                                    <option value="sq_ft">Square Feet (sq ft)</option>
-                                    <option value="cu_m">Cubic Meters (cu m)</option>
-                                    <option value="cu_ft">Cubic Feet (cu ft)</option>
-                                </optgroup>
-                                <optgroup label="Packaging &amp; Logistics">
-                                    <option value="case">Case (cs)</option>
-                                    <option value="box">Box (bx)</option>
-                                    <option value="roll">Roll (rl)</option>
-                                    <option value="pallet">Pallet (pl)</option>
-                                    <option value="bundle">Bundle (bdl)</option>
-                                </optgroup>
-                                <optgroup label="Dispensing Units">
-                                    <option value="bottle">Bottle (btl)</option>
-                                    <option value="tube">Tube (tb)</option>
-                                    <option value="sachet">Sachet / Pouch (sch)</option>
-                                    <option value="blister">Blister Pack (bl)</option>
-                                </optgroup>
-                                <optgroup label="Universal Apparel &amp; Product Sizes">
-                                    <option value="size|XS">XS (Extra Small)</option>
-                                    <option value="size|S">Small (S)</option>
-                                    <option value="size|M">Medium (M)</option>
-                                    <option value="size|L">Large (L)</option>
-                                    <option value="size|XL">XL (Extra Large)</option>
-                                    <option value="size|2XL">2XL / XXL</option>
-                                    <option value="size|3XL">3XL</option>
-                                    <option value="size|4XL">4XL</option>
-                                    <option value="size|5XL">5XL</option>
-                                    <option value="size|Free Size">Free Size (FS)</option>
-                                    <option value="size|Custom">Custom Size…</option>
-                                </optgroup>
-                            </select>
-                        </div>
-                        <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">e.g. 230 + ml for a 230ml bottle, 1 + kg for a 1kg bag, or 30 + cm for a 30cm item. For clothing, footwear, and sized goods, pick a size from Universal Sizes or enter any custom size (e.g. "XL", "42", "32x30", "Free Size").</div>
+                        <input type="text" class="form-input" data-role="unit-size-size" placeholder="Size, e.g. M, 42, 32x30, Free Size" style="flex:1;display:none;" />
+                        <select class="form-select" id="p-unit-type" style="flex:1;" onchange="onUnitTypeChange()">
+                            <optgroup label="Count &amp; Quantity">
+                                <option value="pcs">Pieces / Each (pcs)</option>
+                                <option value="pair">Pair (pr)</option>
+                                <option value="dozen">Dozen (dz)</option>
+                                <option value="pack">Pack / Multi-pack (pk)</option>
+                                <option value="booklet">Booklet (bk)</option>
+                            </optgroup>
+                            <optgroup label="Weight &amp; Mass">
+                                <option value="kg">Kilograms (kg)</option>
+                                <option value="g">Grams (g)</option>
+                                <option value="mg">Milligrams (mg)</option>
+                                <option value="lb">Pounds (lb)</option>
+                                <option value="oz">Ounces (oz)</option>
+                                <option value="ton">Metric Tons (t)</option>
+                            </optgroup>
+                            <optgroup label="Volume &amp; Capacity">
+                                <option value="ml">Milliliters (ml)</option>
+                                <option value="L">Liters (L)</option>
+                                <option value="gal">Gallons (gal)</option>
+                                <option value="qt">Quarts (qt)</option>
+                                <option value="pt">Pints (pt)</option>
+                                <option value="fl_oz">Fluid Ounces (fl oz)</option>
+                            </optgroup>
+                            <optgroup label="Dimensions &amp; Area">
+                                <option value="mm">Millimeters (mm)</option>
+                                <option value="cm">Centimeters (cm)</option>
+                                <option value="m">Meters (m)</option>
+                                <option value="yd">Yards (yd)</option>
+                                <option value="in">Inches (in)</option>
+                                <option value="sq_m">Square Meters (sq m)</option>
+                                <option value="sq_ft">Square Feet (sq ft)</option>
+                                <option value="cu_m">Cubic Meters (cu m)</option>
+                                <option value="cu_ft">Cubic Feet (cu ft)</option>
+                            </optgroup>
+                            <optgroup label="Packaging &amp; Logistics">
+                                <option value="case">Case (cs)</option>
+                                <option value="box">Box (bx)</option>
+                                <option value="roll">Roll (rl)</option>
+                                <option value="pallet">Pallet (pl)</option>
+                                <option value="bundle">Bundle (bdl)</option>
+                            </optgroup>
+                            <optgroup label="Dispensing Units">
+                                <option value="bottle">Bottle (btl)</option>
+                                <option value="tube">Tube (tb)</option>
+                                <option value="sachet">Sachet / Pouch (sch)</option>
+                                <option value="blister">Blister Pack (bl)</option>
+                            </optgroup>
+                            <optgroup label="Universal Apparel &amp; Product Sizes">
+                                <option value="size|XS">XS (Extra Small)</option>
+                                <option value="size|S">Small (S)</option>
+                                <option value="size|M">Medium (M)</option>
+                                <option value="size|L">Large (L)</option>
+                                <option value="size|XL">XL (Extra Large)</option>
+                                <option value="size|2XL">2XL / XXL</option>
+                                <option value="size|3XL">3XL</option>
+                                <option value="size|4XL">4XL</option>
+                                <option value="size|5XL">5XL</option>
+                                <option value="size|Free Size">Free Size (FS)</option>
+                                <option value="size|Custom">Custom Size…</option>
+                            </optgroup>
+                        </select>
                     </div>
+                    <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">e.g. 230 + ml for a 230ml bottle, 1 + kg for a 1kg bag, or 30 + cm for a 30cm item. For clothing, footwear, and sized goods, pick a size from Universal Sizes or enter any custom size (e.g. "XL", "42", "32x30", "Free Size").</div>
+                </div>
 
 
 
-                    <!-- MULTI-UNIT CONFIGURATION & INVENTORY LEDGER -->
-                    <div style="border-top:1.5px solid var(--border);margin:18px 0 14px;"></div>
-                    <div style="font-family:'Poppins',sans-serif;font-size:1rem;font-style:italic;color:var(--text);margin-bottom:10px;">Multi-Unit Configuration &amp; Inventory Ledger</div>
+                <!-- MULTI-UNIT CONFIGURATION & INVENTORY LEDGER -->
+                <div style="border-top:1.5px solid var(--border);margin:18px 0 14px;"></div>
+                <div style="font-family:'Poppins',sans-serif;font-size:1rem;font-style:italic;color:var(--text);margin-bottom:10px;">Multi-Unit Configuration &amp; Inventory Ledger</div>
 
-                    <!-- Piece (base unit — always active) -->
-                    <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
-                            <span class="badge badge-orange">PIECE</span>
-                            <span style="font-size:.78rem;color:var(--text3);">Base (1 Pc)</span>
-                        </div>
-                        <div style="display:flex;gap:5px;margin-bottom:4px;">
-                            <input type="text" class="form-input" id="p-barcode" placeholder="Auto-generated" style="flex:1;min-width:0;" oninput="_barcodeAutoGenerated=false;const b=document.getElementById('show-qr-btn');if(b)b.style.display=this.value.trim()?'':'none';onBarcodeFieldChange();" />
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-barcode')" title="Scan a real-world barcode with the camera"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-barcode')" title="Generate new barcode">↺</button>
-                        </div>
-                        <div id="p-barcode-check" style="font-size:.74rem;margin-bottom:8px;min-height:16px;"></div>
-                        <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
-                        <input type="number" class="form-input" id="p-price" placeholder="0.00" min="0" step="any" style="width:100%;" oninput="updatePromoHint()" />
+                <!-- Piece (base unit — always active) -->
+                <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
+                        <span class="badge badge-orange">PIECE</span>
+                        <span style="font-size:.78rem;color:var(--text3);">Base (1 Pc)</span>
+                    </div>
+                    <div style="display:flex;gap:5px;margin-bottom:4px;">
+                        <input type="text" class="form-input" id="p-barcode" placeholder="Auto-generated" style="flex:1;min-width:0;" oninput="_barcodeAutoGenerated=false;const b=document.getElementById('show-qr-btn');if(b)b.style.display=this.value.trim()?'':'none';onBarcodeFieldChange();" />
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-barcode')" title="Scan a real-world barcode with the camera"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg></button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-barcode')" title="Generate new barcode">↺</button>
+                    </div>
+                    <div id="p-barcode-check" style="font-size:.74rem;margin-bottom:8px;min-height:16px;"></div>
+                    <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
+                    <input type="number" class="form-input" id="p-price" placeholder="0.00" min="0" step="any" style="width:100%;" oninput="updatePromoHint()" />
 
-                        <label class="form-label" style="font-size:.72rem;margin-bottom:3px;margin-top:8px;">Cost Price (₱) <span style="font-weight:400;color:var(--text3);">— what you paid, per piece</span></label>
-                        <input type="number" class="form-input" id="p-cost" placeholder="0.00" min="0" step="any" style="width:100%;" />
-                        <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Used for Total Stock Value on the Warehouse page — leave blank if unknown.</div>
+                    <label class="form-label" style="font-size:.72rem;margin-bottom:3px;margin-top:8px;">Cost Price (₱) <span style="font-weight:400;color:var(--text3);">— what you paid, per piece</span></label>
+                    <input type="number" class="form-input" id="p-cost" placeholder="0.00" min="0" step="any" style="width:100%;" />
+                    <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Used for Total Stock Value on the Warehouse page — leave blank if unknown.</div>
 
-                        <!-- Promo / Discount Price — optional. When enabled, this price is what
+                    <!-- Promo / Discount Price — optional. When enabled, this price is what
            the Sales grid, Cart, and printed receipt actually charge; the
            regular Selling Price above is kept and shown struck-through so
            the discount is visible everywhere the product appears. -->
-                        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.82rem;font-weight:600;">
-                                <input type="checkbox" id="p-promo-enabled" onchange="onPromoToggle()" /> Enable Promo / Discount Price
-                            </label>
-                            <div id="p-promo-wrap" style="display:none;margin-top:8px;">
-                                <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Promo Price (₱)</label>
-                                <input type="number" class="form-input" id="p-promo-price" placeholder="e.g. 45.00" min="0" step="any" style="width:100%;" oninput="updatePromoHint()" />
-                                <div id="p-promo-hint" style="font-size:.74rem;color:var(--text3);margin-top:4px;"></div>
-                            </div>
+                    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.82rem;font-weight:600;">
+                            <input type="checkbox" id="p-promo-enabled" onchange="onPromoToggle()" /> Enable Promo / Discount Price
+                        </label>
+                        <div id="p-promo-wrap" style="display:none;margin-top:8px;">
+                            <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Promo Price (₱)</label>
+                            <input type="number" class="form-input" id="p-promo-price" placeholder="e.g. 45.00" min="0" step="any" style="width:100%;" oninput="updatePromoHint()" />
+                            <div id="p-promo-hint" style="font-size:.74rem;color:var(--text3);margin-top:4px;"></div>
                         </div>
-                    </div>
-
-                    <!-- Bundle -->
-                    <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
-                            <span class="badge badge-green">BUNDLE</span>
-                            <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2);white-space:nowrap;">
-                                Contains
-                                <input type="number" class="form-input" id="p-pack-qty" placeholder="12" min="1" style="width:60px;padding:7px;" oninput="updatePackHints()" />
-                                Pcs
-                            </div>
-                        </div>
-                        <div style="display:flex;gap:5px;margin-bottom:8px;">
-                            <input type="text" class="form-input" id="p-pack-barcode" placeholder="Optional" style="flex:1;min-width:0;" />
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-pack-barcode')" title="Scan the bundle's printed barcode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-pack-barcode')" title="Generate new barcode">↺</button>
-                        </div>
-                        <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
-                        <input type="number" class="form-input" id="p-pack-price" placeholder="1,000.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('pack')" />
-                        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;font-weight:600;">
-                                <input type="checkbox" id="p-promo-pack-enabled" onchange="onPromoToggle('pack')" /> Enable Bundle Promo Price
-                            </label>
-                            <div id="p-promo-pack-wrap" style="display:none;margin-top:8px;">
-                                <input type="number" class="form-input" id="p-promo-pack-price" placeholder="e.g. 900.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('pack')" />
-                                <div id="p-promo-pack-hint" style="font-size:.72rem;color:var(--text3);margin-top:4px;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Case -->
-                    <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
-                            <span class="badge badge-blue">CASE</span>
-                            <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2);white-space:nowrap;">
-                                Contains
-                                <input type="number" class="form-input" id="p-case-qty" placeholder="120" min="1" style="width:60px;padding:7px;" oninput="updatePackHints()" />
-                                Pcs
-                            </div>
-                        </div>
-                        <div style="display:flex;gap:5px;margin-bottom:8px;">
-                            <input type="text" class="form-input" id="p-case-barcode" placeholder="Optional" style="flex:1;min-width:0;" />
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-case-barcode')" title="Scan the case's printed barcode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-case-barcode')" title="Generate new barcode">↺</button>
-                        </div>
-                        <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
-                        <input type="number" class="form-input" id="p-case-price" placeholder="9,000.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('case')" />
-                        <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;font-weight:600;">
-                                <input type="checkbox" id="p-promo-case-enabled" onchange="onPromoToggle('case')" /> Enable Case Promo Price
-                            </label>
-                            <div id="p-promo-case-wrap" style="display:none;margin-top:8px;">
-                                <input type="number" class="form-input" id="p-promo-case-price" placeholder="e.g. 8,200.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('case')" />
-                                <div id="p-promo-case-hint" style="font-size:.72rem;color:var(--text3);margin-top:4px;"></div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- PHYSICAL QUANTITY TRACKING -->
-                    <div style="border-top:1.5px solid var(--border);margin:4px 0 14px;"></div>
-                    <div style="font-family:'Poppins',sans-serif;font-size:1rem;font-style:italic;color:var(--text);margin-bottom:6px;">Physical Quantity Tracking</div>
-                    <div style="font-size:.74rem;color:var(--text3);margin-bottom:10px;">Enter stock however it's counted — by Case/Bundle when the ledger above is filled in, or straight Pcs if not. Everything is combined into a total automatically.</div>
-
-                    <div class="form-group">
-                        <label class="form-label">Store Stock</label>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <div id="p-qty-cases-wrap" style="flex:1;min-width:72px;display:none;">
-                                <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Cases</label>
-                                <input type="number" class="form-input" id="p-qty-cases" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                            <div id="p-qty-bundles-wrap" style="flex:1;min-width:72px;display:none;">
-                                <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Bundles</label>
-                                <input type="number" class="form-input" id="p-qty-bundles" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                            <div style="flex:1;min-width:72px;">
-                                <label id="p-qty-loose-label" style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Pcs</label>
-                                <input type="number" class="form-input" id="p-qty-loose" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                        </div>
-                        <div id="p-qty-hint" style="font-size:.8rem;color:var(--text2);margin-top:6px;font-weight:600;"></div>
-                        <input type="hidden" id="p-qty" />
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Low Stock Alert Threshold</label>
-                        <input type="number" class="form-input" id="p-low-stock-threshold" min="0" placeholder="5" />
-                        <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">Warn when Store Stock falls to or below this number. Default is 5.</div>
-                    </div>
-
-                    <div class="form-group">
-                        <label class="form-label">Warehouse Stock</label>
-                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                            <div id="p-wh-qty-cases-wrap" style="flex:1;min-width:72px;display:none;">
-                                <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Cases</label>
-                                <input type="number" class="form-input" id="p-wh-qty-cases" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                            <div id="p-wh-qty-bundles-wrap" style="flex:1;min-width:72px;display:none;">
-                                <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Bundles</label>
-                                <input type="number" class="form-input" id="p-wh-qty-bundles" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                            <div style="flex:1;min-width:72px;">
-                                <label id="p-wh-qty-loose-label" style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Pcs</label>
-                                <input type="number" class="form-input" id="p-wh-qty-loose" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
-                            </div>
-                        </div>
-                        <div id="p-wh-qty-hint" style="font-size:.8rem;color:var(--text2);margin-top:6px;font-weight:600;"></div>
-                        <input type="hidden" id="p-wh-qty" />
-                    </div>
-                    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px;">
-                        <input type="checkbox" id="p-auto-convert" style="width:16px;height:16px;accent-color:var(--accent);" />
-                        <span style="font-size:.82rem;color:var(--text2);">Auto-convert bulk cases to pieces when retail stock runs low</span>
-                    </label>
-                    <!-- Barcode Preview -->
-                    <div id="qr-preview-wrap" style="display:none;background:var(--surface2);border-radius:var(--r-sm);padding:14px;text-align:center;margin-bottom:14px;">
-                        <div style="font-size:.72rem;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Product Barcode (CODE128)</div>
-                        <canvas id="barcode-canvas" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff;border-radius:6px;image-rendering:crisp-edges;"></canvas>
-                        <!-- Hidden SVG used only as intermediate render target — never shown -->
-                        <svg id="barcode-svg" style="position:absolute;left:-9999px;top:-9999px;visibility:hidden;" aria-hidden="true"></svg>
-                        <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="downloadBarcode()">Download</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="printBarcode()">Print</button>
-                        </div>
-                    </div>
-                    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-primary" style="flex:2;" onclick="saveProduct()" id="save-prod-btn">Save Product</button>
-                        <button type="button" class="btn btn-secondary btn-sm" id="show-qr-btn" onclick="showQRPreview()" style="display:none;">Barcode</button>
-                        <button type="button" class="btn btn-danger btn-sm" id="delete-prod-btn" onclick="deleteProduct()" style="display:none;">Delete</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('prod-modal')">Cancel</button>
                     </div>
                 </div>
-            </div>
 
-            <!-- CATEGORY MODAL -->
-            <div class="modal-overlay" id="cat-modal">
-                <div class="modal" style="max-width:380px;">
-                    <div class="modal-header"><span class="modal-title">Categories</span><button class="modal-close" onclick="closeModal('cat-modal')">✕</button></div>
-                    <div id="cat-list" style="margin-bottom:14px;"></div>
-                    <div style="display:flex;gap:7px;">
-                        <input type="text" class="form-input" id="new-cat-input" placeholder="New category name…" style="flex:1;" onkeydown="if(event.key==='Enter')addCat()" />
-                        <button type="button" class="btn btn-primary" onclick="addCat()">Add</button>
+                <!-- Bundle -->
+                <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
+                        <span class="badge badge-green">BUNDLE</span>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2);white-space:nowrap;">
+                            Contains
+                            <input type="number" class="form-input" id="p-pack-qty" placeholder="12" min="1" style="width:60px;padding:7px;" oninput="updatePackHints()" />
+                            Pcs
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:5px;margin-bottom:8px;">
+                        <input type="text" class="form-input" id="p-pack-barcode" placeholder="Optional" style="flex:1;min-width:0;" />
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-pack-barcode')" title="Scan the bundle's printed barcode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg></button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-pack-barcode')" title="Generate new barcode">↺</button>
+                    </div>
+                    <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
+                    <input type="number" class="form-input" id="p-pack-price" placeholder="1,000.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('pack')" />
+                    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;font-weight:600;">
+                            <input type="checkbox" id="p-promo-pack-enabled" onchange="onPromoToggle('pack')" /> Enable Bundle Promo Price
+                        </label>
+                        <div id="p-promo-pack-wrap" style="display:none;margin-top:8px;">
+                            <input type="number" class="form-input" id="p-promo-pack-price" placeholder="e.g. 900.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('pack')" />
+                            <div id="p-promo-pack-hint" style="font-size:.72rem;color:var(--text3);margin-top:4px;"></div>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <!-- SCAN-TO-ADD BARCODE MODAL — used from the Add/Edit Product form so the
+                <!-- Case -->
+                <div class="form-group" style="background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r-sm);padding:12px 14px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;flex-wrap:wrap;gap:6px;">
+                        <span class="badge badge-blue">CASE</span>
+                        <div style="display:flex;align-items:center;gap:6px;font-size:.82rem;color:var(--text2);white-space:nowrap;">
+                            Contains
+                            <input type="number" class="form-input" id="p-case-qty" placeholder="120" min="1" style="width:60px;padding:7px;" oninput="updatePackHints()" />
+                            Pcs
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:5px;margin-bottom:8px;">
+                        <input type="text" class="form-input" id="p-case-barcode" placeholder="Optional" style="flex:1;min-width:0;" />
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openProductBarcodeScan('p-case-barcode')" title="Scan the case's printed barcode"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg></button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="genBarcode('p-case-barcode')" title="Generate new barcode">↺</button>
+                    </div>
+                    <label class="form-label" style="font-size:.72rem;margin-bottom:3px;">Selling Price (₱)</label>
+                    <input type="number" class="form-input" id="p-case-price" placeholder="9,000.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('case')" />
+                    <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-size:.8rem;font-weight:600;">
+                            <input type="checkbox" id="p-promo-case-enabled" onchange="onPromoToggle('case')" /> Enable Case Promo Price
+                        </label>
+                        <div id="p-promo-case-wrap" style="display:none;margin-top:8px;">
+                            <input type="number" class="form-input" id="p-promo-case-price" placeholder="e.g. 8,200.00" min="0" step="0.01" style="width:100%;" oninput="updatePromoHint('case')" />
+                            <div id="p-promo-case-hint" style="font-size:.72rem;color:var(--text3);margin-top:4px;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PHYSICAL QUANTITY TRACKING -->
+                <div style="border-top:1.5px solid var(--border);margin:4px 0 14px;"></div>
+                <div style="font-family:'Poppins',sans-serif;font-size:1rem;font-style:italic;color:var(--text);margin-bottom:6px;">Physical Quantity Tracking</div>
+                <div style="font-size:.74rem;color:var(--text3);margin-bottom:10px;">Enter stock however it's counted — by Case/Bundle when the ledger above is filled in, or straight Pcs if not. Everything is combined into a total automatically.</div>
+
+                <div class="form-group">
+                    <label class="form-label">Store Stock</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <div id="p-qty-cases-wrap" style="flex:1;min-width:72px;display:none;">
+                            <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Cases</label>
+                            <input type="number" class="form-input" id="p-qty-cases" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                        <div id="p-qty-bundles-wrap" style="flex:1;min-width:72px;display:none;">
+                            <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Bundles</label>
+                            <input type="number" class="form-input" id="p-qty-bundles" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                        <div style="flex:1;min-width:72px;">
+                            <label id="p-qty-loose-label" style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Pcs</label>
+                            <input type="number" class="form-input" id="p-qty-loose" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                    </div>
+                    <div id="p-qty-hint" style="font-size:.8rem;color:var(--text2);margin-top:6px;font-weight:600;"></div>
+                    <input type="hidden" id="p-qty" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Low Stock Alert Threshold</label>
+                    <input type="number" class="form-input" id="p-low-stock-threshold" min="0" placeholder="5" />
+                    <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">Warn when Store Stock falls to or below this number. Default is 5.</div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Warehouse Stock</label>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <div id="p-wh-qty-cases-wrap" style="flex:1;min-width:72px;display:none;">
+                            <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Cases</label>
+                            <input type="number" class="form-input" id="p-wh-qty-cases" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                        <div id="p-wh-qty-bundles-wrap" style="flex:1;min-width:72px;display:none;">
+                            <label style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Bundles</label>
+                            <input type="number" class="form-input" id="p-wh-qty-bundles" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                        <div style="flex:1;min-width:72px;">
+                            <label id="p-wh-qty-loose-label" style="font-size:.68rem;color:var(--text3);display:block;margin-bottom:3px;">Pcs</label>
+                            <input type="number" class="form-input" id="p-wh-qty-loose" min="0" placeholder="0" style="padding:8px;" oninput="updatePackHints()" />
+                        </div>
+                    </div>
+                    <div id="p-wh-qty-hint" style="font-size:.8rem;color:var(--text2);margin-top:6px;font-weight:600;"></div>
+                    <input type="hidden" id="p-wh-qty" />
+                </div>
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-bottom:6px;">
+                    <input type="checkbox" id="p-auto-convert" style="width:16px;height:16px;accent-color:var(--accent);" />
+                    <span style="font-size:.82rem;color:var(--text2);">Auto-convert bulk cases to pieces when retail stock runs low</span>
+                </label>
+                <!-- Barcode Preview -->
+                <div id="qr-preview-wrap" style="display:none;background:var(--surface2);border-radius:var(--r-sm);padding:14px;text-align:center;margin-bottom:14px;">
+                    <div style="font-size:.72rem;color:var(--text3);margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Product Barcode (CODE128)</div>
+                    <canvas id="barcode-canvas" style="max-width:100%;height:auto;display:block;margin:0 auto;background:#fff;border-radius:6px;image-rendering:crisp-edges;"></canvas>
+                    <!-- Hidden SVG used only as intermediate render target — never shown -->
+                    <svg id="barcode-svg" style="position:absolute;left:-9999px;top:-9999px;visibility:hidden;" aria-hidden="true"></svg>
+                    <div style="margin-top:8px;display:flex;gap:6px;justify-content:center;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="downloadBarcode()">Download</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="printBarcode()">Print</button>
+                    </div>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" style="flex:2;" onclick="saveProduct()" id="save-prod-btn">Save Product</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="show-qr-btn" onclick="showQRPreview()" style="display:none;">Barcode</button>
+                    <button type="button" class="btn btn-danger btn-sm" id="delete-prod-btn" onclick="deleteProduct()" style="display:none;">Delete</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="closeModal('prod-modal')">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CATEGORY MODAL -->
+        <div class="modal-overlay" id="cat-modal">
+            <div class="modal" style="max-width:380px;">
+                <div class="modal-header"><span class="modal-title">Categories</span><button class="modal-close" onclick="closeModal('cat-modal')">✕</button></div>
+                <div id="cat-list" style="margin-bottom:14px;"></div>
+                <div style="display:flex;gap:7px;">
+                    <input type="text" class="form-input" id="new-cat-input" placeholder="New category name…" style="flex:1;" onkeydown="if(event.key==='Enter')addCat()" />
+                    <button type="button" class="btn btn-primary" onclick="addCat()">Add</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SCAN-TO-ADD BARCODE MODAL — used from the Add/Edit Product form so the
      product's barcode is the REAL barcode printed on the item, not a
      typed/guessed value. Checks live for duplicates so owner and staff
      can't accidentally register the same barcode on two different products. -->
-            <div class="modal-overlay" id="prod-scan-modal" style="z-index:2200;">
-                <div class="modal" style="max-width:420px;">
-                    <div class="modal-header">
-                        <span class="modal-title" id="prod-scan-title">Scan Product Barcode</span>
-                        <div style="display:flex;align-items:center;gap:6px;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="switchScannerCamera()" title="Switch Camera" style="padding:4px 8px;font-size:12px;">Switch</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="toggleScannerTorch()" title="Flashlight" style="padding:4px 8px;font-size:12px;">Light</button>
-                            <button class="modal-close" onclick="closeProductBarcodeScan()">✕</button>
-                        </div>
-                    </div>
-                    <div style="background:#000;border-radius:12px;overflow:hidden;margin-bottom:14px;position:relative;">
-                        <video id="prod-scan-video" style="width:100%;display:block;" autoplay playsinline></video>
-                        <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
-                            <div style="width:240px;height:90px;border:3px solid var(--accent);border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);"></div>
-                        </div>
-                    </div>
-                    <div id="prod-scan-status" style="text-align:center;font-size:.85rem;color:var(--text3);margin-bottom:10px;">Point the camera at the product's printed barcode — for a new product, this frame is also used as its photo</div>
-                    <div style="display:flex;gap:7px;">
-                        <input type="text" class="form-input" id="prod-scan-manual" placeholder="Or type it manually…" style="flex:1;" onkeydown="if(event.key==='Enter')confirmProductBarcode(this.value)" />
-                        <button type="button" class="btn btn-primary btn-sm" onclick="confirmProductBarcode(document.getElementById('prod-scan-manual').value)">Use</button>
+        <div class="modal-overlay" id="prod-scan-modal" style="z-index:2200;">
+            <div class="modal" style="max-width:420px;">
+                <div class="modal-header">
+                    <span class="modal-title" id="prod-scan-title">Scan Product Barcode</span>
+                    <div style="display:flex;align-items:center;gap:6px;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="switchScannerCamera()" title="Switch Camera" style="padding:4px 8px;font-size:12px;">Switch</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="toggleScannerTorch()" title="Flashlight" style="padding:4px 8px;font-size:12px;">Light</button>
+                        <button class="modal-close" onclick="closeProductBarcodeScan()">✕</button>
                     </div>
                 </div>
+                <div style="background:#000;border-radius:12px;overflow:hidden;margin-bottom:14px;position:relative;">
+                    <video id="prod-scan-video" style="width:100%;display:block;" autoplay playsinline></video>
+                    <div style="position:absolute;inset:0;pointer-events:none;display:flex;align-items:center;justify-content:center;">
+                        <div style="width:240px;height:90px;border:3px solid var(--accent);border-radius:6px;box-shadow:0 0 0 9999px rgba(0,0,0,.5);"></div>
+                    </div>
+                </div>
+                <div id="prod-scan-status" style="text-align:center;font-size:.85rem;color:var(--text3);margin-bottom:10px;">Point the camera at the product's printed barcode — for a new product, this frame is also used as its photo</div>
+                <div style="display:flex;gap:7px;">
+                    <input type="text" class="form-input" id="prod-scan-manual" placeholder="Or type it manually…" style="flex:1;" onkeydown="if(event.key==='Enter')confirmProductBarcode(this.value)" />
+                    <button type="button" class="btn btn-primary btn-sm" onclick="confirmProductBarcode(document.getElementById('prod-scan-manual').value)">Use</button>
+                </div>
             </div>
+        </div>
 
-            <!-- NEW DELIVERY MODAL (multi-product, one supplier drop-off — each line
+        <!-- NEW DELIVERY MODAL (multi-product, one supplier drop-off — each line
                  item becomes its own FEFO batch, split across warehouse/store) -->
-            <div class="modal-overlay" id="new-delivery-modal">
-                <div class="modal" style="max-width:460px;">
-                    <div class="modal-header"><span class="modal-title">New Delivery</span><button class="modal-close" onclick="closeModal('new-delivery-modal')">✕</button></div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div class="form-group"><label class="form-label">Supplier / Reference</label><input type="text" class="form-input" id="nd-supplier" list="nd-supplier-list" placeholder="e.g. ABC Distributors" autocomplete="off" /><datalist id="nd-supplier-list"></datalist></div>
-                        <div class="form-group"><label class="form-label">Delivery Date</label><input type="date" class="form-input" id="nd-date" /></div>
-                    </div>
-                    <div class="form-group"><label class="form-label">Note <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="text" class="form-input" id="nd-note" placeholder="e.g. Invoice #1234" /></div>
-                    <div style="font-size:.78rem;color:var(--text2);font-weight:600;margin:10px 0 6px;">Products in this delivery</div>
-                    <div id="nd-items" style="display:flex;flex-direction:column;gap:10px;"></div>
-                    <div style="display:flex;gap:8px;margin-top:8px;">
-                        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addDeliveryLineItem()">+ Add Product</button>
-                        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="openDeliveryBarcodeScanAuto()" title="Scan product barcode with mobile camera">Scan Product</button>
-                    </div>
-                    <div style="display:flex;gap:8px;margin-top:14px;">
-                        <button type="button" class="btn btn-primary btn-full" onclick="saveNewDelivery()" id="nd-save-btn">Save Delivery</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('new-delivery-modal')">Cancel</button>
-                    </div>
+        <div class="modal-overlay" id="new-delivery-modal">
+            <div class="modal" style="max-width:460px;">
+                <div class="modal-header"><span class="modal-title">New Delivery</span><button class="modal-close" onclick="closeModal('new-delivery-modal')">✕</button></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group"><label class="form-label">Supplier / Reference</label><input type="text" class="form-input" id="nd-supplier" list="nd-supplier-list" placeholder="e.g. ABC Distributors" autocomplete="off" /><datalist id="nd-supplier-list"></datalist></div>
+                    <div class="form-group"><label class="form-label">Delivery Date</label><input type="date" class="form-input" id="nd-date" /></div>
+                </div>
+                <div class="form-group"><label class="form-label">Note <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="text" class="form-input" id="nd-note" placeholder="e.g. Invoice #1234" /></div>
+                <div style="font-size:.78rem;color:var(--text2);font-weight:600;margin:10px 0 6px;">Products in this delivery</div>
+                <div id="nd-items" style="display:flex;flex-direction:column;gap:10px;"></div>
+                <div style="display:flex;gap:8px;margin-top:8px;">
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="addDeliveryLineItem()">+ Add Product</button>
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="openDeliveryBarcodeScanAuto()" title="Scan product barcode with mobile camera">Scan Product</button>
+                </div>
+                <div style="display:flex;gap:8px;margin-top:14px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="saveNewDelivery()" id="nd-save-btn">Save Delivery</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('new-delivery-modal')">Cancel</button>
                 </div>
             </div>
+        </div>
 
-            <!-- QUICK RESTOCK MODAL (from alert banner) -->
-            <div class="modal-overlay" id="quick-restock-modal">
-                <div class="modal" style="max-width:400px;">
-                    <div class="modal-header"><span class="modal-title">Quick Restock</span><button class="modal-close" onclick="closeModal('quick-restock-modal')">✕</button></div>
-                    <input type="hidden" id="qr-product-id" />
-                    <p style="font-size:.84rem;color:var(--text2);margin-bottom:12px;font-weight:600;" id="qr-product-name">—</p>
-                    <div class="form-group">
-                        <label class="form-label">Destination</label>
-                        <select class="form-select" id="qr-destination" onchange="_qrUpdateTotal()">
-                            <option value="store">Store Shelf</option>
-                            <option value="warehouse">Warehouse Stock</option>
-                        </select>
-                    </div>
-                    <div id="qr-unit-hint" style="font-size:.72rem;color:var(--text3);margin:-4px 0 8px;"></div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Cases</label><input type="number" class="form-input" id="qr-cases" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Bundle</label><input type="number" class="form-input" id="qr-bundle" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Pcs</label><input type="number" class="form-input" id="qr-pcs" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Total</label><input type="text" class="form-input" id="qr-total" readonly value="0" style="font-weight:700;background:var(--surface2);" /></div>
-                    </div>
-                    <div class="form-group"><label class="form-label">Cost Price <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="number" class="form-input" id="qr-cost-price" min="0" step="0.01" placeholder="0.00" /></div>
-                    <div class="form-group"><label class="form-label">Supplier / Reference (Optional)</label><input type="text" class="form-input" id="qr-supplier" placeholder="e.g. ABC Distributors, Inv#1234" /></div>
-                    <div class="form-group">
-                        <label class="form-label">Restocking Date</label>
-                        <input type="date" class="form-input" id="qr-restock-date" />
-                        <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">The day this delivery/restock actually happened.</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Expiration Date (Optional)</label>
-                        <input type="date" class="form-input" id="qr-expiry" />
-                    </div>
-                    <div style="display:flex;gap:8px;margin-top:6px;">
-                        <button type="button" class="btn btn-primary btn-full" onclick="submitQuickRestock()" id="qr-save-btn">Save Stock</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('quick-restock-modal')">Cancel</button>
-                    </div>
+        <!-- QUICK RESTOCK MODAL (from alert banner) -->
+        <div class="modal-overlay" id="quick-restock-modal">
+            <div class="modal" style="max-width:400px;">
+                <div class="modal-header"><span class="modal-title">Quick Restock</span><button class="modal-close" onclick="closeModal('quick-restock-modal')">✕</button></div>
+                <input type="hidden" id="qr-product-id" />
+                <p style="font-size:.84rem;color:var(--text2);margin-bottom:12px;font-weight:600;" id="qr-product-name">—</p>
+                <div class="form-group">
+                    <label class="form-label">Destination</label>
+                    <select class="form-select" id="qr-destination" onchange="_qrUpdateTotal()">
+                        <option value="store">Store Shelf</option>
+                        <option value="warehouse">Warehouse Stock</option>
+                    </select>
+                </div>
+                <div id="qr-unit-hint" style="font-size:.72rem;color:var(--text3);margin:-4px 0 8px;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Cases</label><input type="number" class="form-input" id="qr-cases" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Bundle</label><input type="number" class="form-input" id="qr-bundle" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Pcs</label><input type="number" class="form-input" id="qr-pcs" min="0" placeholder="0" oninput="_qrUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Total</label><input type="text" class="form-input" id="qr-total" readonly value="0" style="font-weight:700;background:var(--surface2);" /></div>
+                </div>
+                <div class="form-group"><label class="form-label">Cost Price <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="number" class="form-input" id="qr-cost-price" min="0" step="0.01" placeholder="0.00" /></div>
+                <div class="form-group"><label class="form-label">Supplier / Reference (Optional)</label><input type="text" class="form-input" id="qr-supplier" placeholder="e.g. ABC Distributors, Inv#1234" /></div>
+                <div class="form-group">
+                    <label class="form-label">Restocking Date</label>
+                    <input type="date" class="form-input" id="qr-restock-date" />
+                    <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">The day this delivery/restock actually happened.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Expiration Date (Optional)</label>
+                    <input type="date" class="form-input" id="qr-expiry" />
+                </div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="submitQuickRestock()" id="qr-save-btn">Save Stock</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('quick-restock-modal')">Cancel</button>
                 </div>
             </div>
+        </div>
 
-            <!-- PULL-OUT / RETURNS MODAL (from alert banner) -->
-            <div class="modal-overlay" id="pullout-modal">
-                <div class="modal" style="max-width:400px;">
-                    <div class="modal-header"><span class="modal-title">Pull-Out / Adjust Stock</span><button class="modal-close" onclick="closeModal('pullout-modal')">✕</button></div>
-                    <input type="hidden" id="po-product-id" />
-                    <p style="font-size:.84rem;color:var(--text2);margin-bottom:12px;font-weight:600;" id="po-product-name">—</p>
-                    <div class="form-group">
-                        <label class="form-label">Pull-out From</label>
-                        <select class="form-select" id="po-location" onchange="onPulloutLocationChange()">
-                            <option value="store">Store Shelf</option>
-                            <option value="warehouse">Warehouse Stock</option>
-                        </select>
-                    </div>
-                    <div id="po-unit-hint" style="font-size:.72rem;color:var(--text3);margin:-4px 0 8px;"></div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Cases</label><input type="number" class="form-input" id="po-cases" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Bundle</label><input type="number" class="form-input" id="po-bundle" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Pcs</label><input type="number" class="form-input" id="po-pcs" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
-                        <div class="form-group"><label class="form-label" style="font-size:.72rem;">Total</label><input type="text" class="form-input" id="po-total" readonly value="0" style="font-weight:700;background:var(--surface2);" /></div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Pull-out Date</label>
-                        <input type="date" class="form-input" id="po-date" />
-                        <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">The day this was actually pulled from stock.</div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Reason Code</label>
-                        <div style="display:flex;flex-direction:column;gap:6px;font-size:.85rem;">
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="DAMAGE_ON_DELIVERY" checked onclick="onPulloutReasonChange()" /> Damaged on Delivery</label>
-                            <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="EXPIRED" onclick="onPulloutReasonChange()" /> Expired</label>
-                            <label id="po-reason-customer-return-wrap" style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="CUSTOMER_RETURN" onclick="onPulloutReasonChange()" /> Customer Return</label>
-                            <label id="po-reason-return-to-supplier-wrap" style="display:none;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="RETURN_TO_SUPPLIER" onclick="onPulloutReasonChange()" /> Return to Supplier</label>
-                        </div>
-                    </div>
-                    <div class="form-group" id="po-rts-hint-wrap" style="display:none;">
-                        <div style="font-size:.72rem;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;">Removed from warehouse stock now. If the supplier sends a replacement later, record it as a new delivery — this isn't tracked as a pending return.</div>
-                    </div>
-                    <div class="form-group" id="po-return-action-wrap" style="display:none;">
-                        <label class="form-label">Customer Return — Disposition</label>
-                        <select class="form-select" id="po-return-action">
-                            <option value="restock">Return to active inventory</option>
-                            <option value="discard">Flag as defective/damaged (write-off)</option>
-                        </select>
-                    </div>
-                    <div class="form-group"><label class="form-label">Note (Optional)</label><input type="text" class="form-input" id="po-note" placeholder="Optional details…" /></div>
-                    <div style="display:flex;gap:8px;margin-top:6px;">
-                        <button type="button" class="btn btn-primary btn-full" onclick="submitPullout()" id="po-save-btn">Submit Report</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('pullout-modal')">Cancel</button>
+        <!-- PULL-OUT / RETURNS MODAL (from alert banner) -->
+        <div class="modal-overlay" id="pullout-modal">
+            <div class="modal" style="max-width:400px;">
+                <div class="modal-header"><span class="modal-title">Pull-Out / Adjust Stock</span><button class="modal-close" onclick="closeModal('pullout-modal')">✕</button></div>
+                <input type="hidden" id="po-product-id" />
+                <p style="font-size:.84rem;color:var(--text2);margin-bottom:12px;font-weight:600;" id="po-product-name">—</p>
+                <div class="form-group">
+                    <label class="form-label">Pull-out From</label>
+                    <select class="form-select" id="po-location" onchange="onPulloutLocationChange()">
+                        <option value="store">Store Shelf</option>
+                        <option value="warehouse">Warehouse Stock</option>
+                    </select>
+                </div>
+                <div id="po-unit-hint" style="font-size:.72rem;color:var(--text3);margin:-4px 0 8px;"></div>
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;">
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Cases</label><input type="number" class="form-input" id="po-cases" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Bundle</label><input type="number" class="form-input" id="po-bundle" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Pcs</label><input type="number" class="form-input" id="po-pcs" min="0" placeholder="0" oninput="_poUpdateTotal()" /></div>
+                    <div class="form-group"><label class="form-label" style="font-size:.72rem;">Total</label><input type="text" class="form-input" id="po-total" readonly value="0" style="font-weight:700;background:var(--surface2);" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Pull-out Date</label>
+                    <input type="date" class="form-input" id="po-date" />
+                    <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">The day this was actually pulled from stock.</div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Reason Code</label>
+                    <div style="display:flex;flex-direction:column;gap:6px;font-size:.85rem;">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="DAMAGE_ON_DELIVERY" checked onclick="onPulloutReasonChange()" /> Damaged on Delivery</label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="EXPIRED" onclick="onPulloutReasonChange()" /> Expired</label>
+                        <label id="po-reason-customer-return-wrap" style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="CUSTOMER_RETURN" onclick="onPulloutReasonChange()" /> Customer Return</label>
+                        <label id="po-reason-return-to-supplier-wrap" style="display:none;align-items:center;gap:8px;cursor:pointer;"><input type="radio" name="po-reason" value="RETURN_TO_SUPPLIER" onclick="onPulloutReasonChange()" /> Return to Supplier</label>
                     </div>
                 </div>
-            </div>
-
-            <!-- STOCK MOVEMENT MODAL -->
-            <div class="modal-overlay" id="move-modal">
-                <div class="modal" style="max-width:400px;">
-                    <div class="modal-header"><span class="modal-title" id="move-modal-title">Stock Movement</span><button class="modal-close" onclick="closeModal('move-modal')">✕</button></div>
-                    <div class="form-group">
-                        <label class="form-label">Product</label>
-                        <select class="form-select" id="move-product"></select>
-                    </div>
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div class="form-group">
-                            <label class="form-label">Type</label>
-                            <select class="form-select" id="move-type" onchange="toggleMoveBatchFields()">
-                                <option value="in">Stock In (Restock)</option>
-                                <option value="out">Stock Out (Remove)</option>
-                            </select>
-                        </div>
-                        <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" id="move-qty" min="1" placeholder="0" /></div>
-                    </div>
-                    <div class="form-group">
-                        <label class="form-label">Target Location</label>
-                        <select class="form-select" id="move-target">
-                            <option value="warehouse">Warehouse Stock</option>
-                            <option value="store">Store Shelf</option>
-                        </select>
-                    </div>
-                    <div id="move-batch-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                        <div class="form-group"><label class="form-label">Cost Price <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="number" class="form-input" id="move-cost-price" min="0" step="0.01" placeholder="0.00" /></div>
-                        <div class="form-group"><label class="form-label">Expiry Date <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="date" class="form-input" id="move-expiry-date" /></div>
-                    </div>
-                    <div class="form-group"><label class="form-label">Note / Reason</label><input type="text" class="form-input" id="move-note" placeholder="e.g. Delivery received, Damaged goods…" /></div>
-                    <div style="display:flex;gap:8px;margin-top:6px;">
-                        <button type="button" class="btn btn-primary btn-full" onclick="saveMovement()" id="save-move-btn">Save Movement</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('move-modal')">Cancel</button>
-                    </div>
+                <div class="form-group" id="po-rts-hint-wrap" style="display:none;">
+                    <div style="font-size:.72rem;color:var(--text3);background:var(--surface2);border-radius:8px;padding:8px 10px;">Removed from warehouse stock now. If the supplier sends a replacement later, record it as a new delivery — this isn't tracked as a pending return.</div>
+                </div>
+                <div class="form-group" id="po-return-action-wrap" style="display:none;">
+                    <label class="form-label">Customer Return — Disposition</label>
+                    <select class="form-select" id="po-return-action">
+                        <option value="restock">Return to active inventory</option>
+                        <option value="discard">Flag as defective/damaged (write-off)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label class="form-label">Note (Optional)</label><input type="text" class="form-input" id="po-note" placeholder="Optional details…" /></div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="submitPullout()" id="po-save-btn">Submit Report</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('pullout-modal')">Cancel</button>
                 </div>
             </div>
+        </div>
 
-            <!-- PRODUCT DETAILS MODAL — complete detail view based on everything set in
+        <!-- STOCK MOVEMENT MODAL -->
+        <div class="modal-overlay" id="move-modal">
+            <div class="modal" style="max-width:400px;">
+                <div class="modal-header"><span class="modal-title" id="move-modal-title">Stock Movement</span><button class="modal-close" onclick="closeModal('move-modal')">✕</button></div>
+                <div class="form-group">
+                    <label class="form-label">Product</label>
+                    <select class="form-select" id="move-product"></select>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="move-type" onchange="toggleMoveBatchFields()">
+                            <option value="in">Stock In (Restock)</option>
+                            <option value="out">Stock Out (Remove)</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label class="form-label">Quantity</label><input type="number" class="form-input" id="move-qty" min="1" placeholder="0" /></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Target Location</label>
+                    <select class="form-select" id="move-target">
+                        <option value="warehouse">Warehouse Stock</option>
+                        <option value="store">Store Shelf</option>
+                    </select>
+                </div>
+                <div id="move-batch-fields" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                    <div class="form-group"><label class="form-label">Cost Price <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="number" class="form-input" id="move-cost-price" min="0" step="0.01" placeholder="0.00" /></div>
+                    <div class="form-group"><label class="form-label">Expiry Date <span style="font-weight:400;color:var(--text3);">(optional)</span></label><input type="date" class="form-input" id="move-expiry-date" /></div>
+                </div>
+                <div class="form-group"><label class="form-label">Note / Reason</label><input type="text" class="form-input" id="move-note" placeholder="e.g. Delivery received, Damaged goods…" /></div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="saveMovement()" id="save-move-btn">Save Movement</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('move-modal')">Cancel</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PRODUCT DETAILS MODAL — complete detail view based on everything set in
      Add Product (pricing incl. promo, packaging tiers, stock, expiry, brand/
      supplier, etc.), plus that product's own recent stock movements. -->
-            <div class="modal-overlay" id="wh-details-modal">
-                <div class="modal" style="max-width:640px;max-height:90vh;overflow-y:auto;">
-                    <div class="modal-header"><span class="modal-title">Product Details</span><button class="modal-close" onclick="closeModal('wh-details-modal')">✕</button></div>
-                    <div id="wh-details-body">Loading…</div>
-                </div>
+        <div class="modal-overlay" id="wh-details-modal">
+            <div class="modal" style="max-width:640px;max-height:90vh;overflow-y:auto;">
+                <div class="modal-header"><span class="modal-title">Product Details</span><button class="modal-close" onclick="closeModal('wh-details-modal')">✕</button></div>
+                <div id="wh-details-body">Loading…</div>
             </div>
+        </div>
 
 
     <?php endif; ?>
@@ -10427,28 +10662,40 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     </div>
                     <div style="display:flex;gap:8px;align-items:center;">
                         <button type="button" class="btn btn-secondary btn-sm" onclick="openCashDrawer(false)" title="Open Cash Drawer (Kick)" style="display:inline-flex;align-items:center;gap:4px;font-weight:600;">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/><circle cx="12" cy="16" r="1"/></svg> Drawer
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <path d="M6 12h12" />
+                                <circle cx="12" cy="16" r="1" />
+                            </svg> Drawer
                         </button>
                         <button type="button" class="btn btn-secondary btn-sm" onclick="openHardwareModal()" title="Hardware Devices & Diagnostics" style="display:inline-flex;align-items:center;gap:4px;font-weight:600;">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg> Devices
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="3" width="20" height="14" rx="2" />
+                                <line x1="8" y1="21" x2="16" y2="21" />
+                                <line x1="12" y1="17" x2="12" y2="21" />
+                            </svg> Devices
                         </button>
                         <button type="button" class="btn btn-sm" onclick="openVoidOrderModal()" style="background:#C0392B;color:#fff;border:none;font-weight:700;">Void</button>
                         <button class="btn btn-primary btn-sm" onclick="openModal('cart-modal')">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:2px;"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Cart <span id="cart-badge" style="background:#fff;color:var(--accent);border-radius:99px;padding:1px 6px;font-size:.68rem;margin-left:2px;">0</span>
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:middle;margin-right:2px;">
+                                <circle cx="9" cy="21" r="1" />
+                                <circle cx="20" cy="21" r="1" />
+                                <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                            </svg> Cart <span id="cart-badge" style="background:#fff;color:var(--accent);border-radius:99px;padding:1px 6px;font-size:.68rem;margin-left:2px;">0</span>
                         </button>
                     </div>
                 </div>
                 <?php if ($isTrialAccount): ?>
-                <div class="trial-banner" style="background:linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.06));border:1.5px solid rgba(245,158,11,0.35);border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
-                    <div style="display:flex;align-items:center;gap:10px;">
-                        <span style="font-size:1.3rem;">⏱️</span>
-                        <div>
-                            <div style="font-weight:700;color:#92400e;font-size:0.95rem;">7-Day Free Trial Active</div>
-                            <div style="font-size:0.8rem;color:#78350f;">Your store account is active under the 7-day free trial with <strong><?= $trialDaysLeft ?> <?= $trialDaysLeft === 1 ? 'day' : 'days' ?> remaining</strong> (trial ends <?= htmlspecialchars(date('M j, Y g:ia', strtotime((string)$currentUser['trial_ends_at']))) ?>).</div>
+                    <div class="trial-banner" style="background:linear-gradient(90deg, rgba(245,158,11,0.12), rgba(245,158,11,0.06));border:1.5px solid rgba(245,158,11,0.35);border-radius:10px;padding:12px 16px;margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            <span style="font-size:1.3rem;">⏱️</span>
+                            <div>
+                                <div style="font-weight:700;color:#92400e;font-size:0.95rem;">7-Day Free Trial Active</div>
+                                <div style="font-size:0.8rem;color:#78350f;">Your store account is active under the 7-day free trial with <strong><?= $trialDaysLeft ?> <?= $trialDaysLeft === 1 ? 'day' : 'days' ?> remaining</strong> (trial ends <?= htmlspecialchars(date('M j, Y g:ia', strtotime((string)$currentUser['trial_ends_at']))) ?>).</div>
+                            </div>
                         </div>
+                        <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-weight:700;font-size:0.8rem;padding:4px 10px;border-radius:8px;">Trial Mode</span>
                     </div>
-                    <span class="badge" style="background:#fef3c7;color:#92400e;border:1px solid #fcd34d;font-weight:700;font-size:0.8rem;padding:4px 10px;border-radius:8px;">Trial Mode</span>
-                </div>
                 <?php endif; ?>
                 <!-- Stats -->
                 <div class="grid-4" style="margin-bottom:24px;">
@@ -10498,7 +10745,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                         <div id="ai-highlights-body" class="collapse-body ai-highlights-body">
                             <div class="ai-highlights" style="display:grid;grid-template-columns:repeat(auto-fit, minmax(260px, 1fr));gap:16px;">
                                 <a href="?page=forecast" class="ai-card ai-card-forecast">
-                                    <div class="ai-card-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                                    <div class="ai-card-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M23 6l-9.5 9.5-5-5L1 18" />
+                                            <polyline points="17 6 23 6 23 12" />
+                                        </svg></div>
                                     <div class="ai-card-body">
                                         <div class="ai-card-eyebrow">AI-Powered</div>
                                         <div class="ai-card-title">Demand Forecasting</div>
@@ -10512,7 +10762,11 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                                 </a>
 
                                 <a href="?page=analytics#combo" class="ai-card ai-card-combo" onclick="localStorage.setItem('_gotoCombo','1')">
-                                    <div class="ai-card-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg></div>
+                                    <div class="ai-card-icon"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+                                            <line x1="3" y1="6" x2="21" y2="6" />
+                                            <path d="M16 10a4 4 0 0 1-8 0" />
+                                        </svg></div>
                                     <div class="ai-card-body">
                                         <div class="ai-card-eyebrow">AI-Powered</div>
                                         <div class="ai-card-title">Combo Recommendations</div>
@@ -10592,7 +10846,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     <div style="display:flex;align-items:center;gap:10px;">
                         <span class="modal-title">Cart</span>
                         <button type="button" class="btn btn-secondary btn-sm" id="cart-camera-btn" onclick="toggleCartCameraScanner()" title="Scan barcodes with camera" style="display:inline-flex;align-items:center;gap:6px;padding:4px 10px;font-size:.82rem;border-radius:6px;">
-                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                                <circle cx="12" cy="13" r="4" />
+                            </svg>
                             <span id="cart-camera-btn-text">Camera Scan</span>
                         </button>
                     </div>
@@ -10655,7 +10912,11 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                             <div class="held-carts-dropdown" id="held-carts-menu" style="display:none;"></div>
                         </div>
                         <button type="button" class="btn btn-secondary btn-sm" style="flex:1;display:inline-flex;align-items:center;justify-content:center;gap:4px;" onclick="openCashDrawer(false)" title="Open Cash Drawer (Kick)">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 12h12"/><circle cx="12" cy="16" r="1"/></svg> Drawer
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <path d="M6 12h12" />
+                                <circle cx="12" cy="16" r="1" />
+                            </svg> Drawer
                         </button>
                         <button type="button" class="btn cart-clear-btn" style="flex:1;" onclick="clearCart()">
                             Clear Cart
@@ -10663,7 +10924,11 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
                     </div>
                 </div>
                 <div id="cart-empty" style="text-align:center;padding:36px;color:var(--text3);">
-                    <div style="display:flex;justify-content:center;margin-bottom:7px;"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--text3)" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
+                    <div style="display:flex;justify-content:center;margin-bottom:7px;"><svg viewBox="0 0 24 24" width="48" height="48" fill="none" stroke="var(--text3)" stroke-width="1.6">
+                            <circle cx="9" cy="21" r="1" />
+                            <circle cx="20" cy="21" r="1" />
+                            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                        </svg></div>
                     <p>Cart is empty</p>
                     <p style="font-size:.78rem;margin-top:3px;">Scan or tap a product to add it</p>
                 </div>
@@ -10720,7 +10985,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
         <!-- SUCCESS MODAL -->
         <div class="modal-overlay" id="success-modal">
             <div class="modal" style="max-width:380px;text-align:center;">
-                <div style="display:flex;justify-content:center;margin-bottom:6px;"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="var(--green,#2D7A3A)" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+                <div style="display:flex;justify-content:center;margin-bottom:6px;"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="var(--green,#2D7A3A)" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                        <polyline points="22 4 12 14.01 9 11.01" />
+                    </svg></div>
                 <h2 class="modal-title" style="text-align:center;font-size:1.5rem;margin-bottom:10px;">Payment Receipt</h2>
                 <div id="receipt-display" class="receipt" style="text-align:left;max-height:260px;overflow-y:auto;margin:14px 0;font-size:.76rem;"></div>
                 <div class="change-box" id="change-box">
@@ -10741,7 +11009,10 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
 
         <!-- Draggable Scanner Float Button (Dashboard only) -->
         <div id="scanner-float" style="display:none;">
-            <button id="scan-fab-new" onclick="openDashScan()" title="Camera Barcode Scanner" aria-label="Camera Barcode Scanner"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg></button>
+            <button id="scan-fab-new" onclick="openDashScan()" title="Camera Barcode Scanner" aria-label="Camera Barcode Scanner"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                    <circle cx="12" cy="13" r="4" />
+                </svg></button>
         </div>
 
         <!-- DASH SCAN MODAL -->
@@ -10783,7 +11054,11 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             <div class="modal" style="max-width:540px;">
                 <div class="modal-header">
                     <span class="modal-title" style="display:flex;align-items:center;gap:7px;">
-                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="2" y="3" width="20" height="14" rx="2" />
+                            <line x1="8" y1="21" x2="16" y2="21" />
+                            <line x1="12" y1="17" x2="12" y2="21" />
+                        </svg>
                         Hardware Devices &amp; Diagnostics
                     </span>
                     <button class="modal-close" onclick="closeModal('hw-diag-modal')">✕</button>
@@ -10894,925 +11169,985 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
     <!-- ══════════════════════════════════════════
      WAREHOUSE PAGE
 ══════════════════════════════════════════ -->
-        <?php if ($page === 'warehouse'): ?>
-            <main class="page">
-                <div class="container">
-                    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                        <div>
-                            <h1 class="page-title">Warehouse <span>Inventory</span></h1>
-                            <p class="page-sub">Stock movements & expiry tracking</p>
-                        </div>
-                        <div style="display:flex;gap:7px;flex-wrap:wrap;">
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openPrintAllModal()">Print All Barcodes</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openHistoryModal()">Product History</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="openMoveModal()">+ Stock Movement</button>
-                        </div>
+    <?php if ($page === 'warehouse'): ?>
+        <main class="page">
+            <div class="container">
+                <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <div>
+                        <h1 class="page-title">Warehouse <span>Inventory</span></h1>
+                        <p class="page-sub">Stock movements & expiry tracking</p>
                     </div>
-
-                    <!-- Search bar: filters the table below by name, brand, or supplier -->
-                    <div class="search-wrap" style="margin-bottom:14px;width:100%;position:relative;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        <input type="text" class="form-input search-input" id="wh-search" placeholder="Search by name, brand, or supplier…" oninput="onWhSearchInput(this)" onfocus="onWhSearchInput(this)" onblur="hideWhSearchSuggestSoon()" style="width:100%;" autocomplete="off" />
-                        <div id="wh-search-suggest" class="search-suggest-dropdown" style="display:none;"></div>
-                    </div>
-
-                    <!-- Stats row -->
-                    <div class="grid-4 wh-stats-grid" style="margin-bottom:20px;">
-                        <div class="stat-card orange">
-                            <div class="stat-label">Total Products</div>
-                            <div class="stat-value" id="wh-total">—</div>
-                            <div class="stat-sub">in system</div>
-                        </div>
-                        <div class="stat-card red">
-                            <div class="stat-label">Low Stock</div>
-                            <div class="stat-value" id="wh-low">—</div>
-                            <div class="stat-sub">at or below threshold, incl. out of stock</div>
-                        </div>
-                        <div class="stat-card green">
-                            <div class="stat-label">Total Stock Value</div>
-                            <div class="stat-value" id="wh-value" style="font-size:1.3rem;">—</div>
-                            <div class="stat-sub" id="wh-value-sub">at cost price</div>
-                        </div>
-                        <div class="stat-card blue">
-                            <div class="stat-label">Expiring Soon</div>
-                            <div class="stat-value" id="wh-expiring">—</div>
-                            <div class="stat-sub" id="wh-expiring-sub">within 30 days</div>
-                        </div>
-                    </div>
-
-                    <!-- Daily Stock & Expiry Alerts -->
-                    <div id="alert-banner-wrap">
-                        <div id="expiry-alerts"></div>
-                    </div>
-
-                    <!-- Filter tabs -->
-                    <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
-                        <div class="cat-scroll" id="wh-filter-pills" style="flex:1;margin-bottom:0;">
-                            <button class="cat-pill active" onclick="setWhFilter('all',this)">All Products</button>
-                            <button class="cat-pill" onclick="setWhFilter('low',this)">Low Stock</button>
-                            <button class="cat-pill" onclick="setWhFilter('out',this)">Out of Stock</button>
-                            <button class="cat-pill" onclick="setWhFilter('expiring',this)">Expiring</button>
-                            <button class="cat-pill" onclick="setWhFilter('expired',this)">Expired</button>
-                        </div>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportWhToExcel()">Export to Excel</button>
-                    </div>
-
-                    <!-- Products table -->
-                    <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px;">
-                        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;margin:0;padding:16px 16px 0;">
-                            <span>Products</span>
-                        </div>
-                        <div id="wh-products-wrap" style="margin-top:8px;">
-                            <div class="table-wrap wh-table scroll-panel" tabindex="0" aria-label="Products table — scrollable with arrow keys">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th rowspan="2">Product</th>
-                                            <th rowspan="2">Barcode</th>
-                                            <th colspan="4">Store</th>
-                                            <th rowspan="2">Restock</th>
-                                            <th rowspan="2">Pull-out</th>
-                                            <th colspan="4">Warehouse</th>
-                                            <th rowspan="2">Wh-In</th>
-                                            <th rowspan="2">Restocking Date</th>
-                                            <th rowspan="2">Wh-Out</th>
-                                            <th rowspan="2">Pull-out Date</th>
-                                            <th rowspan="2">Adjustments</th>
-                                            <th rowspan="2">Delivery Date</th>
-                                            <th rowspan="2">Expiry</th>
-                                            <th rowspan="2">Status</th>
-                                            <th rowspan="2">Actions</th>
-                                        </tr>
-                                        <tr>
-                                            <th>Cases</th>
-                                            <th>Bundle</th>
-                                            <th>Pcs</th>
-                                            <th>Total</th>
-                                            <th>Cases</th>
-                                            <th>Bundle</th>
-                                            <th>Pcs</th>
-                                            <th>Total</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="wh-body"></tbody>
-                                </table>
-                                <div id="wh-empty" class="empty-state" style="display:none;">
-                                    <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></div>
-                                    <div class="empty-text">No products found</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Movement Log -->
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                        <div style="display:flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-size:1.1rem;font-style:italic;color:var(--text2);">
-                            <span>Recent Stock Movements</span>
-                        </div>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadWhLog()">↺ Refresh</button>
-                    </div>
-                    <div id="wh-log-wrap">
-                        <div class="card" style="padding:0;overflow:hidden;">
-                            <div class="table-wrap scroll-panel" tabindex="0" aria-label="Recent Stock Movements table — scrollable with arrow keys">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Product</th>
-                                            <th>Type</th>
-                                            <th>Qty</th>
-                                            <th>Restocking Date</th>
-                                            <th>Pull-out Date</th>
-                                            <th>Delivery Date</th>
-                                            <th>Batch</th>
-                                            <th>Note</th>
-                                            <th>By</th>
-                                            <th>Date</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="wh-log-body"></tbody>
-                                </table>
-                                <div id="wh-log-empty" class="empty-state" style="display:none;">
-                                    <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg></div>
-                                    <div class="empty-text">No movements yet</div>
-                                </div>
-                            </div>
-                        </div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openPrintAllModal()">Print All Barcodes</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openHistoryModal()">Product History</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openMoveModal()">+ Stock Movement</button>
                     </div>
                 </div>
-            </main>
 
-            <!-- PRINT ALL BARCODES MODAL -->
-            <div class="modal-overlay" id="print-all-modal">
-                <div class="modal" style="max-width:540px;max-height:88vh;overflow-y:auto;">
-                    <div class="modal-header"><span class="modal-title">Print Barcodes</span><button class="modal-close" onclick="closeModal('print-all-modal')">✕</button></div>
-                    <p style="font-size:.82rem;color:var(--text2);margin-bottom:10px;">Search for products, tick the ones you want, set quantities, then Print.</p>
-                    <div class="form-group" style="margin-bottom:12px;">
-                        <label class="form-label">Label Sticker Size</label>
-                        <select class="form-select" id="print-label-size">
-                            <option value="r6">2 pcs per row (biggest label)</option>
-                            <option value="r5">3 pcs per row</option>
-                            <option value="r4">4 pcs per row</option>
-                            <option value="r3" selected>5 pcs per row</option>
-                            <option value="r2">6 pcs per row (smallest label)</option>
-                        </select>
-                        <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Match this to the sticker roll loaded in your label printer — e.g. a 30×20mm 3-in-1-row roll.</div>
+                <!-- Search bar: filters the table below by name, brand, or supplier -->
+                <div class="search-wrap" style="margin-bottom:14px;width:100%;position:relative;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" class="form-input search-input" id="wh-search" placeholder="Search by name, brand, or supplier…" oninput="onWhSearchInput(this)" onfocus="onWhSearchInput(this)" onblur="hideWhSearchSuggestSoon()" style="width:100%;" autocomplete="off" />
+                    <div id="wh-search-suggest" class="search-suggest-dropdown" style="display:none;"></div>
+                </div>
+
+                <!-- Stats row -->
+                <div class="grid-4 wh-stats-grid" style="margin-bottom:20px;">
+                    <div class="stat-card orange">
+                        <div class="stat-label">Total Products</div>
+                        <div class="stat-value" id="wh-total">—</div>
+                        <div class="stat-sub">in system</div>
                     </div>
-                    <div class="search-wrap" style="margin-bottom:12px;width:100%;">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8" />
-                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
-                        </svg>
-                        <input type="text" class="form-input search-input" id="print-all-search" placeholder="Search by product name or barcode…" oninput="filterPrintAllList()" style="width:100%;" />
+                    <div class="stat-card red">
+                        <div class="stat-label">Low Stock</div>
+                        <div class="stat-value" id="wh-low">—</div>
+                        <div class="stat-sub">at or below threshold, incl. out of stock</div>
                     </div>
-                    <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-                        <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;">
-                            <input type="checkbox" id="print-all-select-all" onchange="togglePrintAllSelectAll(this)" /> Select All
-                        </label>
-                        <span id="print-all-selected-count" style="font-size:.75rem;color:var(--text3);">0 selected</span>
+                    <div class="stat-card green">
+                        <div class="stat-label">Total Stock Value</div>
+                        <div class="stat-value" id="wh-value" style="font-size:1.3rem;">—</div>
+                        <div class="stat-sub" id="wh-value-sub">at cost price</div>
                     </div>
-                    <div id="print-all-list" style="margin-bottom:14px;max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;"></div>
-                    <div style="display:flex;gap:8px;">
-                        <button type="button" class="btn btn-primary btn-full" onclick="doPrintAll()">Print</button>
-                        <button type="button" class="btn btn-secondary" onclick="closeModal('print-all-modal')">Cancel</button>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Expiring Soon</div>
+                        <div class="stat-value" id="wh-expiring">—</div>
+                        <div class="stat-sub" id="wh-expiring-sub">within 30 days</div>
                     </div>
                 </div>
-            </div>
 
-            <!-- BARCODE SCANNER MODAL (Warehouse) -->
+                <!-- Daily Stock & Expiry Alerts -->
+                <div id="alert-banner-wrap">
+                    <div id="expiry-alerts"></div>
+                </div>
 
-
-
-            <!-- PRODUCT HISTORY MODAL -->
-            <div class="modal-overlay" id="history-modal">
-                <div class="modal" style="max-width:960px;max-height:92vh;overflow-y:auto;">
-                    <div class="modal-header"><span class="modal-title">Product History</span><button class="modal-close" onclick="closeModal('history-modal')">✕</button></div>
-
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label class="form-label" style="font-size:.72rem;">Product Name / Barcode</label>
-                            <input type="text" class="form-input" id="hist-q" placeholder="Search…" oninput="renderHistory()" />
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label class="form-label" style="font-size:.72rem;">Brand</label>
-                            <select class="form-select" id="hist-brand" onchange="renderHistory()">
-                                <option value="">All Brands</option>
-                            </select>
-                        </div>
-                        <div class="form-group" style="margin-bottom:0;">
-                            <label class="form-label" style="font-size:.72rem;">Supplier</label>
-                            <select class="form-select" id="hist-supplier" onchange="renderHistory()">
-                                <option value="">All Suppliers</option>
-                            </select>
-                        </div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label class="form-label" style="font-size:.72rem;">From</label>
-                                <input type="date" class="form-input" id="hist-date-from" onchange="loadHistory()" />
-                            </div>
-                            <div class="form-group" style="margin-bottom:0;">
-                                <label class="form-label" style="font-size:.72rem;">To</label>
-                                <input type="date" class="form-input" id="hist-date-to" onchange="loadHistory()" />
-                            </div>
-                        </div>
+                <!-- Filter tabs -->
+                <div style="display:flex;gap:7px;margin-bottom:14px;flex-wrap:wrap;align-items:center;">
+                    <div class="cat-scroll" id="wh-filter-pills" style="flex:1;margin-bottom:0;">
+                        <button class="cat-pill active" onclick="setWhFilter('all',this)">All Products</button>
+                        <button class="cat-pill" onclick="setWhFilter('low',this)">Low Stock</button>
+                        <button class="cat-pill" onclick="setWhFilter('out',this)">Out of Stock</button>
+                        <button class="cat-pill" onclick="setWhFilter('expiring',this)">Expiring</button>
+                        <button class="cat-pill" onclick="setWhFilter('expired',this)">Expired</button>
                     </div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportWhToExcel()">Export to Excel</button>
+                </div>
 
-                    <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportHistoryToExcel()">Export to Excel</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="printHistoryReport()">Print Report</button>
-                        <button type="button" class="btn btn-secondary btn-sm" onclick="loadHistory()">↺ Refresh</button>
+                <!-- Products table -->
+                <div class="card" style="padding:0;overflow:hidden;margin-bottom:20px;">
+                    <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;margin:0;padding:16px 16px 0;">
+                        <span>Products</span>
                     </div>
-
-                    <div class="card" style="padding:0;overflow:hidden;">
-                        <div class="table-wrap">
+                    <div id="wh-products-wrap" style="margin-top:8px;">
+                        <div class="table-wrap wh-table scroll-panel" tabindex="0" aria-label="Products table — scrollable with arrow keys">
                             <table>
                                 <thead>
                                     <tr>
-                                        <th>Date</th>
+                                        <th rowspan="2">Product</th>
+                                        <th rowspan="2">Barcode</th>
+                                        <th colspan="4">Store</th>
+                                        <th rowspan="2">Restock</th>
+                                        <th rowspan="2">Pull-out</th>
+                                        <th colspan="4">Warehouse</th>
+                                        <th rowspan="2">Wh-In</th>
+                                        <th rowspan="2">Restocking Date</th>
+                                        <th rowspan="2">Wh-Out</th>
+                                        <th rowspan="2">Pull-out Date</th>
+                                        <th rowspan="2">Adjustments</th>
+                                        <th rowspan="2">Delivery Date</th>
+                                        <th rowspan="2">Expiry</th>
+                                        <th rowspan="2">Status</th>
+                                        <th rowspan="2">Actions</th>
+                                    </tr>
+                                    <tr>
+                                        <th>Cases</th>
+                                        <th>Bundle</th>
+                                        <th>Pcs</th>
+                                        <th>Total</th>
+                                        <th>Cases</th>
+                                        <th>Bundle</th>
+                                        <th>Pcs</th>
+                                        <th>Total</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="wh-body"></tbody>
+                            </table>
+                            <div id="wh-empty" class="empty-state" style="display:none;">
+                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z" />
+                                        <polyline points="9 22 9 12 15 12 15 22" />
+                                    </svg></div>
+                                <div class="empty-text">No products found</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Movement Log -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-size:1.1rem;font-style:italic;color:var(--text2);">
+                        <span>Recent Stock Movements</span>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadWhLog()">↺ Refresh</button>
+                </div>
+                <div id="wh-log-wrap">
+                    <div class="card" style="padding:0;overflow:hidden;">
+                        <div class="table-wrap scroll-panel" tabindex="0" aria-label="Recent Stock Movements table — scrollable with arrow keys">
+                            <table>
+                                <thead>
+                                    <tr>
                                         <th>Product</th>
-                                        <th>Brand</th>
-                                        <th>Supplier</th>
+                                        <th>Type</th>
+                                        <th>Qty</th>
                                         <th>Restocking Date</th>
                                         <th>Pull-out Date</th>
                                         <th>Delivery Date</th>
-                                        <th>Type</th>
-                                        <th>In</th>
-                                        <th>Out</th>
                                         <th>Batch</th>
                                         <th>Note</th>
                                         <th>By</th>
+                                        <th>Date</th>
                                     </tr>
                                 </thead>
-                                <tbody id="history-body"></tbody>
+                                <tbody id="wh-log-body"></tbody>
                             </table>
-                            <div id="history-empty" class="empty-state" style="display:none;">
-                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
-                                <div class="empty-text">No history found</div>
+                            <div id="wh-log-empty" class="empty-state" style="display:none;">
+                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                                        <rect x="8" y="2" width="8" height="4" rx="1" ry="1" />
+                                    </svg></div>
+                                <div class="empty-text">No movements yet</div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
+        </main>
 
-            
-        <?php endif; ?>
+        <!-- PRINT ALL BARCODES MODAL -->
+        <div class="modal-overlay" id="print-all-modal">
+            <div class="modal" style="max-width:540px;max-height:88vh;overflow-y:auto;">
+                <div class="modal-header"><span class="modal-title">Print Barcodes</span><button class="modal-close" onclick="closeModal('print-all-modal')">✕</button></div>
+                <p style="font-size:.82rem;color:var(--text2);margin-bottom:10px;">Search for products, tick the ones you want, set quantities, then Print.</p>
+                <div class="form-group" style="margin-bottom:12px;">
+                    <label class="form-label">Label Sticker Size</label>
+                    <select class="form-select" id="print-label-size">
+                        <option value="r6">2 pcs per row (biggest label)</option>
+                        <option value="r5">3 pcs per row</option>
+                        <option value="r4">4 pcs per row</option>
+                        <option value="r3" selected>5 pcs per row</option>
+                        <option value="r2">6 pcs per row (smallest label)</option>
+                    </select>
+                    <div style="font-size:.72rem;color:var(--text3);margin-top:3px;">Match this to the sticker roll loaded in your label printer — e.g. a 30×20mm 3-in-1-row roll.</div>
+                </div>
+                <div class="search-wrap" style="margin-bottom:12px;width:100%;">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="11" cy="11" r="8" />
+                        <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                    </svg>
+                    <input type="text" class="form-input search-input" id="print-all-search" placeholder="Search by product name or barcode…" oninput="filterPrintAllList()" style="width:100%;" />
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+                    <label style="display:flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;">
+                        <input type="checkbox" id="print-all-select-all" onchange="togglePrintAllSelectAll(this)" /> Select All
+                    </label>
+                    <span id="print-all-selected-count" style="font-size:.75rem;color:var(--text3);">0 selected</span>
+                </div>
+                <div id="print-all-list" style="margin-bottom:14px;max-height:380px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r-sm);padding:8px 12px;"></div>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-primary btn-full" onclick="doPrintAll()">Print</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal('print-all-modal')">Cancel</button>
+                </div>
+            </div>
+        </div>
 
-        <!-- ══════════════════════════════════════════
+        <!-- BARCODE SCANNER MODAL (Warehouse) -->
+
+
+
+        <!-- PRODUCT HISTORY MODAL -->
+        <div class="modal-overlay" id="history-modal">
+            <div class="modal" style="max-width:960px;max-height:92vh;overflow-y:auto;">
+                <div class="modal-header"><span class="modal-title">Product History</span><button class="modal-close" onclick="closeModal('history-modal')">✕</button></div>
+
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px;">
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" style="font-size:.72rem;">Product Name / Barcode</label>
+                        <input type="text" class="form-input" id="hist-q" placeholder="Search…" oninput="renderHistory()" />
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" style="font-size:.72rem;">Brand</label>
+                        <select class="form-select" id="hist-brand" onchange="renderHistory()">
+                            <option value="">All Brands</option>
+                        </select>
+                    </div>
+                    <div class="form-group" style="margin-bottom:0;">
+                        <label class="form-label" style="font-size:.72rem;">Supplier</label>
+                        <select class="form-select" id="hist-supplier" onchange="renderHistory()">
+                            <option value="">All Suppliers</option>
+                        </select>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" style="font-size:.72rem;">From</label>
+                            <input type="date" class="form-input" id="hist-date-from" onchange="loadHistory()" />
+                        </div>
+                        <div class="form-group" style="margin-bottom:0;">
+                            <label class="form-label" style="font-size:.72rem;">To</label>
+                            <input type="date" class="form-input" id="hist-date-to" onchange="loadHistory()" />
+                        </div>
+                    </div>
+                </div>
+
+                <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="exportHistoryToExcel()">Export to Excel</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="printHistoryReport()">Print Report</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadHistory()">↺ Refresh</button>
+                </div>
+
+                <div class="card" style="padding:0;overflow:hidden;">
+                    <div class="table-wrap">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Product</th>
+                                    <th>Brand</th>
+                                    <th>Supplier</th>
+                                    <th>Restocking Date</th>
+                                    <th>Pull-out Date</th>
+                                    <th>Delivery Date</th>
+                                    <th>Type</th>
+                                    <th>In</th>
+                                    <th>Out</th>
+                                    <th>Batch</th>
+                                    <th>Note</th>
+                                    <th>By</th>
+                                </tr>
+                            </thead>
+                            <tbody id="history-body"></tbody>
+                        </table>
+                        <div id="history-empty" class="empty-state" style="display:none;">
+                            <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                    <polyline points="14 2 14 8 20 8" />
+                                    <line x1="16" y1="13" x2="8" y2="13" />
+                                    <line x1="16" y1="17" x2="8" y2="17" />
+                                </svg></div>
+                            <div class="empty-text">No history found</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+    <?php endif; ?>
+
+    <!-- ══════════════════════════════════════════
      SALES PAGE
 ══════════════════════════════════════════ -->
-        <?php if ($page === 'sales'): ?>
-            <main class="page">
-                <div class="container">
-                    <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                        <div>
-                            <h1 class="page-title">Sales <span>History</span></h1>
-                            <p class="page-sub" id="tx-label">Loading…</p>
-                        </div>
-                        <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
-                            <!-- Far-left, per spec: red Void Order button before the date filter -->
-                            <button type="button" class="btn btn-sm" onclick="openVoidOrderModal()" style="background:#C0392B;color:#fff;border:none;font-weight:700;">Void Order</button>
+    <?php if ($page === 'sales'): ?>
+        <main class="page">
+            <div class="container">
+                <div class="page-header" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                    <div>
+                        <h1 class="page-title">Sales <span>History</span></h1>
+                        <p class="page-sub" id="tx-label">Loading…</p>
+                    </div>
+                    <div style="display:flex;gap:7px;flex-wrap:wrap;align-items:center;">
+                        <!-- Far-left, per spec: red Void Order button before the date filter -->
+                        <button type="button" class="btn btn-sm" onclick="openVoidOrderModal()" style="background:#C0392B;color:#fff;border:none;font-weight:700;">Void Order</button>
 
-                            <!-- Unified date-range dropdown — looks/behaves like a single button
+                        <!-- Unified date-range dropdown — looks/behaves like a single button
            ("styled exactly like the All dropdown") that expands into a small
            popover with Start/End date pickers, instead of a bare date input
            sitting next to a separate "All" button. -->
-                            <div style="position:relative;display:inline-block;" id="date-range-wrap">
-                                <button type="button" class="btn btn-secondary btn-sm" id="date-range-btn" onclick="toggleDateRangePopover(event)"><span id="date-range-label">Filter by Date</span> ▾</button>
-                                <div id="date-range-popover" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:60;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:var(--shadow-lg);min-width:220px;">
-                                    <div style="display:flex;flex-direction:column;gap:6px;">
-                                        <label style="font-size:.72rem;font-weight:700;color:var(--text2);">Start Date</label>
-                                        <input type="date" class="form-input" id="date-from-filter" style="width:100%;" />
-                                        <label style="font-size:.72rem;font-weight:700;color:var(--text2);margin-top:4px;">End Date</label>
-                                        <input type="date" class="form-input" id="date-to-filter" style="width:100%;" />
-                                        <div style="display:flex;gap:6px;margin-top:8px;">
-                                            <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="applyDateRange()">Apply</button>
-                                            <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="clearDateFilter()">Clear</button>
-                                        </div>
+                        <div style="position:relative;display:inline-block;" id="date-range-wrap">
+                            <button type="button" class="btn btn-secondary btn-sm" id="date-range-btn" onclick="toggleDateRangePopover(event)"><span id="date-range-label">Filter by Date</span> ▾</button>
+                            <div id="date-range-popover" style="display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:60;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px;box-shadow:var(--shadow-lg);min-width:220px;">
+                                <div style="display:flex;flex-direction:column;gap:6px;">
+                                    <label style="font-size:.72rem;font-weight:700;color:var(--text2);">Start Date</label>
+                                    <input type="date" class="form-input" id="date-from-filter" style="width:100%;" />
+                                    <label style="font-size:.72rem;font-weight:700;color:var(--text2);margin-top:4px;">End Date</label>
+                                    <input type="date" class="form-input" id="date-to-filter" style="width:100%;" />
+                                    <div style="display:flex;gap:6px;margin-top:8px;">
+                                        <button type="button" class="btn btn-primary btn-sm" style="flex:1;" onclick="applyDateRange()">Apply</button>
+                                        <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="clearDateFilter()">Clear</button>
                                     </div>
                                 </div>
                             </div>
-
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportCSV()">CSV</button>
-                            <button type="button" class="btn btn-secondary btn-sm" onclick="exportJSON()">JSON</button>
-                            <button type="button" class="btn btn-danger btn-sm" onclick="deleteAllTx()">Delete All</button>
                         </div>
+
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportCSV()">CSV</button>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="exportJSON()">JSON</button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="deleteAllTx()">Delete All</button>
                     </div>
-                    <!-- ── SHARED DAILY/WEEKLY/MONTHLY TOGGLE — drives Top Products, Sales by
+                </div>
+                <!-- ── SHARED DAILY/WEEKLY/MONTHLY TOGGLE — drives Top Products, Sales by
        Category, AND the 7-Day/Weekly/Monthly Sales chart all at once, so
        switching it here re-scopes every summary card below to the same
        window (Today / Last 7 Days / Last 30 Days) in one action instead of
        three separate controls. ── -->
-                    <div class="period-toggle" style="display:flex;gap:6px;margin-bottom:16px;">
-                        <button type="button" class="btn btn-sm period-btn active" data-period="daily" onclick="setSharedSalesPeriod('daily', this)">Daily</button>
-                        <button type="button" class="btn btn-sm period-btn" data-period="weekly" onclick="setSharedSalesPeriod('weekly', this)">Weekly</button>
-                        <button type="button" class="btn btn-sm period-btn" data-period="monthly" onclick="setSharedSalesPeriod('monthly', this)">Monthly</button>
-                    </div>
+                <div class="period-toggle" style="display:flex;gap:6px;margin-bottom:16px;">
+                    <button type="button" class="btn btn-sm period-btn active" data-period="daily" onclick="setSharedSalesPeriod('daily', this)">Daily</button>
+                    <button type="button" class="btn btn-sm period-btn" data-period="weekly" onclick="setSharedSalesPeriod('weekly', this)">Weekly</button>
+                    <button type="button" class="btn btn-sm period-btn" data-period="monthly" onclick="setSharedSalesPeriod('monthly', this)">Monthly</button>
+                </div>
 
-                    <!-- ── TOP PRODUCTS ── -->
-                    <div class="card" style="margin-bottom:16px;">
+                <!-- ── TOP PRODUCTS ── -->
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+                        <span id="top-list-title">Top Products</span>
+                    </div>
+                    <div id="top-list-wrap">
+                        <div id="top-list">
+                            <div style="text-align:center;padding:16px;color:var(--text3);font-size:.83rem;">Loading…</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── SALES BY CATEGORY & 7-DAY SALES ── -->
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" class="dash-layout">
+                    <div class="card">
                         <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
-                            <span id="top-list-title">Top Products</span>
+                            <span id="cat-chart-title">Sales by Category</span>
                         </div>
-                        <div id="top-list-wrap">
-                            <div id="top-list">
-                                <div style="text-align:center;padding:16px;color:var(--text3);font-size:.83rem;">Loading…</div>
+                        <div id="cat-chart-wrap">
+                            <div class="bar-chart" id="cat-chart">
+                                <div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>
                             </div>
                         </div>
                     </div>
-
-                    <!-- ── SALES BY CATEGORY & 7-DAY SALES ── -->
-                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;" class="dash-layout">
-                        <div class="card">
-                            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
-                                <span id="cat-chart-title">Sales by Category</span>
-                            </div>
-                            <div id="cat-chart-wrap">
-                                <div class="bar-chart" id="cat-chart">
-                                    <div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>
-                                </div>
-                            </div>
+                    <div class="card">
+                        <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
+                            <span id="daily-chart-title">7-Day Sales</span>
                         </div>
-                        <div class="card">
-                            <div class="card-title" style="display:flex;align-items:center;justify-content:space-between;">
-                                <span id="daily-chart-title">7-Day Sales</span>
-                            </div>
-                            <div id="daily-chart-wrap">
-                                <div class="bar-chart" id="daily-chart">
-                                    <div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ── SALES HISTORY ── -->
-                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-                        <div style="display:flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-size:1.1rem;font-style:italic;color:var(--text2);">
-                            <span>Sales History</span>
-                        </div>
-                    </div>
-                    <div id="tx-history-wrap">
-                        <div class="card" style="padding:0;overflow:hidden;">
-                            <div class="table-wrap scroll-panel" tabindex="0" aria-label="Sales History table — scrollable with arrow keys">
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>#</th>
-                                            <th>Order Ref</th>
-                                            <th>Items</th>
-                                            <th>Total</th>
-                                            <th>Cash</th>
-                                            <th>Change</th>
-                                            <th>Cashier</th>
-                                            <th>Date/Time</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="tx-body"></tbody>
-                                </table>
-                                <div id="tx-empty" class="empty-state">
-                                    <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
-                                    <div class="empty-text">No transactions yet</div>
-                                </div>
+                        <div id="daily-chart-wrap">
+                            <div class="bar-chart" id="daily-chart">
+                                <div style="color:var(--text3);font-size:.83rem;text-align:center;padding:20px;">Loading…</div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </main>
 
-            <!-- TX DETAIL MODAL -->
-            <div class="modal-overlay" id="tx-modal">
-                <div class="modal" style="max-width:420px;">
-                    <div class="modal-header"><span class="modal-title" id="tx-modal-title">Order Details</span><button class="modal-close" onclick="closeModal('tx-modal')">✕</button></div>
-                    <div id="tx-modal-body"></div>
+                <!-- ── SALES HISTORY ── -->
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <div style="display:flex;align-items:center;gap:8px;font-family:'Poppins',sans-serif;font-size:1.1rem;font-style:italic;color:var(--text2);">
+                        <span>Sales History</span>
+                    </div>
                 </div>
-            </div>
-
-            <!-- DELETE CONFIRM MODAL -->
-            <div class="modal-overlay" id="del-all-modal">
-                <div class="modal" style="max-width:380px;text-align:center;">
-                    <div style="display:flex;justify-content:center;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="var(--danger,#C0392B)" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></div>
-                    <h2 style="font-family:'Poppins',sans-serif;font-style:italic;font-size:1.4rem;margin-bottom:10px;">Delete All History?</h2>
-                    <p style="font-size:.86rem;color:var(--text2);margin-bottom:20px;line-height:1.6;">This will permanently delete <strong>all transaction records</strong> and reset all product sold counts. This <strong>cannot be undone</strong>.</p>
-                    <div style="display:flex;gap:8px;">
-                        <button type="button" class="btn btn-secondary btn-full" onclick="closeModal('del-all-modal')">Cancel</button>
-                        <button type="button" class="btn btn-danger btn-full" onclick="confirmDeleteAll()" id="confirm-del-all-btn">Yes, Delete All</button>
+                <div id="tx-history-wrap">
+                    <div class="card" style="padding:0;overflow:hidden;">
+                        <div class="table-wrap scroll-panel" tabindex="0" aria-label="Sales History table — scrollable with arrow keys">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Order Ref</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Cash</th>
+                                        <th>Change</th>
+                                        <th>Cashier</th>
+                                        <th>Date/Time</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tx-body"></tbody>
+                            </table>
+                            <div id="tx-empty" class="empty-state">
+                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                                        <polyline points="14 2 14 8 20 8" />
+                                    </svg></div>
+                                <div class="empty-text">No transactions yet</div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
+        </main>
 
-        <?php endif; ?>
+        <!-- TX DETAIL MODAL -->
+        <div class="modal-overlay" id="tx-modal">
+            <div class="modal" style="max-width:420px;">
+                <div class="modal-header"><span class="modal-title" id="tx-modal-title">Order Details</span><button class="modal-close" onclick="closeModal('tx-modal')">✕</button></div>
+                <div id="tx-modal-body"></div>
+            </div>
+        </div>
 
-        <!-- ══════════════════════════════════════════
+        <!-- DELETE CONFIRM MODAL -->
+        <div class="modal-overlay" id="del-all-modal">
+            <div class="modal" style="max-width:380px;text-align:center;">
+                <div style="display:flex;justify-content:center;margin-bottom:8px;"><svg viewBox="0 0 24 24" width="52" height="52" fill="none" stroke="var(--danger,#C0392B)" stroke-width="2">
+                        <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+                        <line x1="12" y1="9" x2="12" y2="13" />
+                        <line x1="12" y1="17" x2="12.01" y2="17" />
+                    </svg></div>
+                <h2 style="font-family:'Poppins',sans-serif;font-style:italic;font-size:1.4rem;margin-bottom:10px;">Delete All History?</h2>
+                <p style="font-size:.86rem;color:var(--text2);margin-bottom:20px;line-height:1.6;">This will permanently delete <strong>all transaction records</strong> and reset all product sold counts. This <strong>cannot be undone</strong>.</p>
+                <div style="display:flex;gap:8px;">
+                    <button type="button" class="btn btn-secondary btn-full" onclick="closeModal('del-all-modal')">Cancel</button>
+                    <button type="button" class="btn btn-danger btn-full" onclick="confirmDeleteAll()" id="confirm-del-all-btn">Yes, Delete All</button>
+                </div>
+            </div>
+        </div>
+
+    <?php endif; ?>
+
+    <!-- ══════════════════════════════════════════
      ANALYTICS PAGE
 ══════════════════════════════════════════ -->
-        <?php if ($page === 'analytics'): ?>
-            <main class="page">
-                <div class="container">
-                    <div class="page-header">
-                        <h1 class="page-title">Analytics &amp; <span>Insights</span></h1>
-                        <p class="page-sub">Data-driven decisions for your canteen</p>
+    <?php if ($page === 'analytics'): ?>
+        <main class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Analytics &amp; <span>Insights</span></h1>
+                    <p class="page-sub">Data-driven decisions for your canteen</p>
+                </div>
+                <div class="grid-4" style="margin-bottom:20px;">
+                    <div class="stat-card orange">
+                        <div class="stat-label">Total Revenue</div>
+                        <div class="stat-value" id="a-rev">—</div>
+                        <div class="stat-sub">all time</div>
                     </div>
-                    <div class="grid-4" style="margin-bottom:20px;">
-                        <div class="stat-card orange">
-                            <div class="stat-label">Total Revenue</div>
-                            <div class="stat-value" id="a-rev">—</div>
-                            <div class="stat-sub">all time</div>
+                    <div class="stat-card green">
+                        <div class="stat-label">Total Orders</div>
+                        <div class="stat-value" id="a-orders">—</div>
+                        <div class="stat-sub">all time</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Avg Order</div>
+                        <div class="stat-value" id="a-avg">—</div>
+                        <div class="stat-sub">per transaction</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-label">Best Seller</div>
+                        <div class="stat-value" id="a-best" style="font-size:1rem;">—</div>
+                        <div class="stat-sub">most sold item</div>
+                    </div>
+                </div>
+                <div class="insight-card">
+                    <h3>AI-Powered Insight</h3>
+                    <p id="ai-insight">Analyzing your sales data…</p>
+                </div>
+
+                <!-- ── MARKET BASKET ANALYSIS (TOP) ── -->
+                <div style="margin-top:4px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                        <div>
+                            <div style="font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;">Market Basket Analysis</div>
+                            <div style="font-size:.85rem;color:var(--text2);margin-top:2px;">Local Apriori — discover products frequently bought together. For ML-powered associations, see <strong>Product Combos</strong> below.</div>
                         </div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <div>
+                                <label style="font-size:.75rem;font-weight:700;color:var(--text3);display:block;margin-bottom:3px;">MIN SUPPORT %</label>
+                                <input type="number" id="mba-support" class="form-input" value="5" min="1" max="100" step="1" style="width:80px;padding:6px 9px;font-size:.85rem;" />
+                            </div>
+                            <div>
+                                <label style="font-size:.75rem;font-weight:700;color:var(--text3);display:block;margin-bottom:3px;">MIN CONFIDENCE %</label>
+                                <input type="number" id="mba-conf" class="form-input" value="30" min="1" max="100" step="5" style="width:80px;padding:6px 9px;font-size:.85rem;" />
+                            </div>
+                            <button type="button" class="btn btn-primary btn-sm" onclick="loadBasketAnalysis()" style="margin-top:16px;">Analyze</button>
+                        </div>
+                    </div>
+
+                    <!-- Legend -->
+                    <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
+                        <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(45,122,58,.7);display:inline-block;"></span>High Lift (&gt;2.0)</div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(244,160,36,.7);display:inline-block;"></span>Medium Lift (1–2)</div>
+                        <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(212,80,10,.5);display:inline-block;"></span>Low Lift (&lt;1)</div>
+                    </div>
+
+                    <div id="mba-stats" style="display:none;margin-bottom:14px;" class="grid-3">
                         <div class="stat-card green">
-                            <div class="stat-label">Total Orders</div>
-                            <div class="stat-value" id="a-orders">—</div>
-                            <div class="stat-sub">all time</div>
+                            <div class="stat-label">Transactions Analyzed</div>
+                            <div class="stat-value" id="mba-tx-count">—</div>
                         </div>
                         <div class="stat-card blue">
-                            <div class="stat-label">Avg Order</div>
-                            <div class="stat-value" id="a-avg">—</div>
-                            <div class="stat-sub">per transaction</div>
+                            <div class="stat-label">Association Rules Found</div>
+                            <div class="stat-value" id="mba-rules-count">—</div>
                         </div>
-                        <div class="stat-card red">
-                            <div class="stat-label">Best Seller</div>
-                            <div class="stat-value" id="a-best" style="font-size:1rem;">—</div>
-                            <div class="stat-sub">most sold item</div>
+                        <div class="stat-card orange">
+                            <div class="stat-label">Top Pair Lift Score</div>
+                            <div class="stat-value" id="mba-top-lift">—</div>
                         </div>
-                    </div>
-                    <div class="insight-card">
-                        <h3>AI-Powered Insight</h3>
-                        <p id="ai-insight">Analyzing your sales data…</p>
                     </div>
 
-                    <!-- ── MARKET BASKET ANALYSIS (TOP) ── -->
-                    <div style="margin-top:4px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                    <div id="mba-result">
+                        <div class="empty-state">
+                            <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                    <circle cx="9" cy="21" r="1" />
+                                    <circle cx="20" cy="21" r="1" />
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+                                </svg></div>
+                            <div class="empty-text">Click Analyze to discover product associations</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ── ML PRODUCT COMBO RECOMMENDATIONS (NEXT) ── -->
+                <div style="margin-top:28px;" id="combo">
+                    <div class="card">
+                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
                             <div>
-                                <div style="font-family:'Poppins',sans-serif;font-size:1.4rem;font-weight:800;">Market Basket Analysis</div>
-                                <div style="font-size:.85rem;color:var(--text2);margin-top:2px;">Local Apriori — discover products frequently bought together. For ML-powered associations, see <strong>Product Combos</strong> below.</div>
+                                <div class="card-title" style="margin-bottom:4px;">Product Combo Recommendations <span style="font-size:.75rem;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;vertical-align:middle;font-weight:700;">ML Powered</span></div>
+                                <div style="font-size:.85rem;color:var(--text2);">Based on transactional patterns via <strong>pos-ml-api-johv.onrender.com/recommend</strong>. Suggests products to bundle or cross-sell.</div>
                             </div>
-                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                                <div>
-                                    <label style="font-size:.75rem;font-weight:700;color:var(--text3);display:block;margin-bottom:3px;">MIN SUPPORT %</label>
-                                    <input type="number" id="mba-support" class="form-input" value="5" min="1" max="100" step="1" style="width:80px;padding:6px 9px;font-size:.85rem;" />
+                            <button type="button" class="btn btn-primary btn-sm" onclick="loadCombos()">Load Combos</button>
+                        </div>
+                        <div style="margin-bottom:12px;">
+                            <label class="form-label" style="font-size:.75rem;">Cart Items to base on (comma-separated, or leave blank for auto top-sellers)</label>
+                            <div style="display:flex;gap:8px;position:relative;flex:1;">
+                                <div style="position:relative;flex:1;">
+                                    <input type="text" class="form-input" id="combo-cart" placeholder="e.g. Rice 5kg, Ganador Sardines..." style="font-size:.85rem;width:100%;" autocomplete="off" oninput="onComboCartInput()" onfocus="onComboCartInput()" onkeydown="dropdownKeyNav(event,'combo-cart-dropdown')" />
+                                    <div id="combo-cart-dropdown" class="cat-dropdown"></div>
                                 </div>
-                                <div>
-                                    <label style="font-size:.75rem;font-weight:700;color:var(--text3);display:block;margin-bottom:3px;">MIN CONFIDENCE %</label>
-                                    <input type="number" id="mba-conf" class="form-input" value="30" min="1" max="100" step="5" style="width:80px;padding:6px 9px;font-size:.85rem;" />
-                                </div>
-                                <button type="button" class="btn btn-primary btn-sm" onclick="loadBasketAnalysis()" style="margin-top:16px;">Analyze</button>
+                                <input type="number" class="form-input" id="combo-topn" value="5" min="1" max="10" style="width:70px;font-size:.85rem;" title="Top N results" />
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="loadCombos()" style="white-space:nowrap;">Run</button>
                             </div>
                         </div>
-
-                        <!-- Legend -->
-                        <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:14px;">
-                            <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(45,122,58,.7);display:inline-block;"></span>High Lift (&gt;2.0)</div>
-                            <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(244,160,36,.7);display:inline-block;"></span>Medium Lift (1–2)</div>
-                            <div style="display:flex;align-items:center;gap:5px;font-size:.78rem;color:var(--text2);font-weight:600;"><span style="width:12px;height:12px;border-radius:3px;background:rgba(212,80,10,.5);display:inline-block;"></span>Low Lift (&lt;1)</div>
-                        </div>
-
-                        <div id="mba-stats" style="display:none;margin-bottom:14px;" class="grid-3">
-                            <div class="stat-card green">
-                                <div class="stat-label">Transactions Analyzed</div>
-                                <div class="stat-value" id="mba-tx-count">—</div>
-                            </div>
-                            <div class="stat-card blue">
-                                <div class="stat-label">Association Rules Found</div>
-                                <div class="stat-value" id="mba-rules-count">—</div>
-                            </div>
-                            <div class="stat-card orange">
-                                <div class="stat-label">Top Pair Lift Score</div>
-                                <div class="stat-value" id="mba-top-lift">—</div>
-                            </div>
-                        </div>
-
-                        <div id="mba-result">
+                        <div id="combo-result">
                             <div class="empty-state">
-                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg></div>
-                                <div class="empty-text">Click Analyze to discover product associations</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- ── ML PRODUCT COMBO RECOMMENDATIONS (NEXT) ── -->
-                    <div style="margin-top:28px;" id="combo">
-                        <div class="card">
-                            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:6px;">
-                                <div>
-                                    <div class="card-title" style="margin-bottom:4px;">Product Combo Recommendations <span style="font-size:.75rem;background:var(--accent);color:#fff;border-radius:99px;padding:2px 8px;vertical-align:middle;font-weight:700;">ML Powered</span></div>
-                                    <div style="font-size:.85rem;color:var(--text2);">Based on transactional patterns via <strong>pos-ml-api-johv.onrender.com/recommend</strong>. Suggests products to bundle or cross-sell.</div>
-                                </div>
-                                <button type="button" class="btn btn-primary btn-sm" onclick="loadCombos()">Load Combos</button>
-                            </div>
-                            <div style="margin-bottom:12px;">
-                                <label class="form-label" style="font-size:.75rem;">Cart Items to base on (comma-separated, or leave blank for auto top-sellers)</label>
-                                <div style="display:flex;gap:8px;position:relative;flex:1;">
-                                    <div style="position:relative;flex:1;">
-                                        <input type="text" class="form-input" id="combo-cart" placeholder="e.g. Rice 5kg, Ganador Sardines..." style="font-size:.85rem;width:100%;" autocomplete="off" oninput="onComboCartInput()" onfocus="onComboCartInput()" onkeydown="dropdownKeyNav(event,'combo-cart-dropdown')" />
-                                        <div id="combo-cart-dropdown" class="cat-dropdown"></div>
-                                    </div>
-                                    <input type="number" class="form-input" id="combo-topn" value="5" min="1" max="10" style="width:70px;font-size:.85rem;" title="Top N results" />
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="loadCombos()" style="white-space:nowrap;">Run</button>
-                                </div>
-                            </div>
-                            <div id="combo-result">
-                                <div class="empty-state">
-                                    <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></div>
-                                    <div class="empty-text">Click "Load Combos" to get ML-powered combo suggestions</div>
-                                </div>
+                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg></div>
+                                <div class="empty-text">Click "Load Combos" to get ML-powered combo suggestions</div>
                             </div>
                         </div>
                     </div>
                 </div>
-            </main>
-        <?php endif; ?>
+            </div>
+        </main>
+    <?php endif; ?>
 
-        <!-- ══════════════════════════════════════════
+    <!-- ══════════════════════════════════════════
      FORECAST PAGE
 ══════════════════════════════════════════ -->
-        <?php if ($page === 'forecast'): ?>
-            <main class="page">
-                <div class="container">
-                    <div class="page-header">
-                        <h1 class="page-title">Demand <span>Forecasting</span></h1>
-                        <p class="page-sub">AI-powered stock predictions via <strong>pos-ml-api-johv.onrender.com</strong> — daily, weekly &amp; monthly</p>
-                    </div>
-
-                    <!-- Store Selector + Period Tabs -->
-                    <div style="margin-bottom:20px;">
-                        <!-- Store ID dropdown — populated live from the ML API's trained models -->
-                        <div style="margin-bottom:14px;">
-                            <div style="font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:8px;">Select Store</div>
-                            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                                <select id="fc-store-select" class="form-input" style="max-width:340px;" onchange="onFcStoreChange(this.value)">
-                                    <option value="">Loading stores…</option>
-                                </select>
-                                <button type="button" class="btn btn-secondary" style="padding:8px 12px;" onclick="loadStoreDropdown(true)" id="fc-store-refresh-btn" title="Reload store list from the ML API">Refresh</button>
-                            </div>
-                            <div style="margin-top:7px;font-size:.78rem;color:var(--text3);">
-                                Selected: <strong id="fc-store-display" style="color:var(--accent);">—</strong>
-                                <span id="fc-store-count" style="margin-left:6px;"></span>
-                                <input type="hidden" id="fc-store-id" value="" />
-                            </div>
-                        </div>
-                        <!-- Period Tabs — same label-left/buttons-right bar design as the Sales
-         page's Summary Period toggle (no card wrapper), for visual consistency. -->
-                        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-                            <span style="font-weight:700;font-size:.88rem;color:var(--text2);">Forecast Period</span>
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                                <button type="button" class="btn btn-primary" id="fc-tab-daily" onclick="setFcPeriod('daily')">Daily</button>
-                                <button type="button" class="btn btn-secondary" id="fc-tab-weekly" onclick="setFcPeriod('weekly')">Weekly</button>
-                                <button type="button" class="btn btn-secondary" id="fc-tab-monthly" onclick="setFcPeriod('monthly')">Monthly</button>
-                                <button type="button" class="btn btn-secondary" style="margin-left:8px;" onclick="runAllForecasts()" id="fc-run-btn">Run Forecast</button>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Summary Cards -->
-                    <div class="grid-4" style="margin-bottom:20px;" id="fc-summary" style="display:none;">
-                        <div class="stat-card green">
-                            <div class="stat-label">Products Forecasted</div>
-                            <div class="stat-value" id="fc-count">—</div>
-                        </div>
-                        <div class="stat-card orange">
-                            <div class="stat-label">Total Predicted Units</div>
-                            <div class="stat-value" id="fc-total-pred">—</div>
-                        </div>
-                        <div class="stat-card red">
-                            <div class="stat-label">Total Restock Needed</div>
-                            <div class="stat-value" id="fc-total-restock">—</div>
-                        </div>
-                        <div class="stat-card blue">
-                            <div class="stat-label">Period</div>
-                            <div class="stat-value" id="fc-period-label">Daily</div>
-                        </div>
-                    </div>
-
-                    <!-- Single Product Quick Forecast -->
-                    <div class="card" style="margin-bottom:20px;">
-                        <div class="card-title">Quick Single Forecast</div>
-                        <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;flex-wrap:wrap;" class="dash-layout">
-                            <div class="form-group" style="margin:0;position:relative;">
-                                <label class="form-label">Product Name</label>
-                                <input type="text" class="form-input" id="fc-product" placeholder="e.g. Hotdog on Stick" autocomplete="off" oninput="onFcProductInput()" onfocus="onFcProductInput()" onkeydown="dropdownKeyNav(event,'fc-product-dropdown')" />
-                                <div id="fc-product-dropdown" class="cat-dropdown"></div>
-                            </div>
-                            <div class="form-group" style="margin:0;position:relative;">
-                                <label class="form-label">Category</label>
-                                <input type="text" class="form-input" id="fc-category" placeholder="e.g. Hot Snacks" autocomplete="off" oninput="onFcCategoryInput()" onfocus="onFcCategoryInput()" onkeydown="dropdownKeyNav(event,'fc-category-dropdown')" />
-                                <div id="fc-category-dropdown" class="cat-dropdown"></div>
-                            </div>
-                            <div class="form-group" style="margin:0;">
-                                <label class="form-label">Price (₱)</label>
-                                <input type="number" class="form-input" id="fc-price" placeholder="0.00" min="0" step="0.5" />
-                            </div>
-                            <button type="button" class="btn btn-primary" onclick="runSingleForecast()" id="fc-single-btn" style="white-space:nowrap;">Forecast</button>
-                        </div>
-                        <div id="fc-single-result" style="display:none;margin-top:16px;">
-                            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" class="dash-layout">
-                                <div class="stat-card green" style="padding:16px;">
-                                    <div class="stat-label">Daily Prediction</div>
-                                    <div class="stat-value" id="fc-r-daily-pred">—</div>
-                                    <div class="stat-sub">Restock: <strong id="fc-r-daily-restock">—</strong> units</div>
-                                </div>
-                                <div class="stat-card orange" style="padding:16px;">
-                                    <div class="stat-label">Weekly Prediction</div>
-                                    <div class="stat-value" id="fc-r-weekly-pred">—</div>
-                                    <div class="stat-sub">Restock: <strong id="fc-r-weekly-restock">—</strong> units</div>
-                                </div>
-                                <div class="stat-card blue" style="padding:16px;">
-                                    <div class="stat-label">Monthly Prediction</div>
-                                    <div class="stat-value" id="fc-r-monthly-pred">—</div>
-                                    <div class="stat-sub">Restock: <strong id="fc-r-monthly-restock">—</strong> units</div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- All Products Forecast Table -->
-                    <div class="card">
-                        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
-                            <div class="card-title" style="margin:0;">All Products Forecast <span id="fc-table-period-label" style="font-size:.8rem;font-weight:400;color:var(--text3);">(Daily)</span></div>
-                            <div style="display:flex;gap:8px;">
-                                <input type="text" class="form-input" id="fc-search" placeholder="Search product…" oninput="filterFcTable()" style="width:160px;padding:6px 10px;font-size:.83rem;" />
-                            </div>
-                        </div>
-                        <div id="fc-table-wrap" class="table-wrap scroll-panel" tabindex="0" aria-label="All products forecast table — scrollable up, down, left, and right">
-                            <div class="empty-state">
-                                <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M23 6l-9.5 9.5-5-5L1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
-                                <div class="empty-text">Click "Run Forecast" to generate predictions for all products</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Restock Action Panel -->
-                    <div id="fc-restock-panel" style="display:none;margin-top:20px;">
-                        <div class="card">
-                            <div class="card-title">Restock Recommendations</div>
-                            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Products where predicted demand exceeds current store stock.</p>
-                            <div id="fc-restock-list"></div>
-                        </div>
-                    </div>
-
+    <?php if ($page === 'forecast'): ?>
+        <main class="page">
+            <div class="container">
+                <div class="page-header">
+                    <h1 class="page-title">Demand <span>Forecasting</span></h1>
+                    <p class="page-sub">AI-powered stock predictions via <strong>pos-ml-api-johv.onrender.com</strong> — daily, weekly &amp; monthly</p>
                 </div>
-            </main>
-        <?php endif; ?>
 
-        <!-- ══════════════════════════════════════════
+                <!-- Store Selector + Period Tabs -->
+                <div style="margin-bottom:20px;">
+                    <!-- Store ID dropdown — populated live from the ML API's trained models -->
+                    <div style="margin-bottom:14px;">
+                        <div style="font-size:.76rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);margin-bottom:8px;">Select Store</div>
+                        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                            <select id="fc-store-select" class="form-input" style="max-width:340px;" onchange="onFcStoreChange(this.value)">
+                                <option value="">Loading stores…</option>
+                            </select>
+                            <button type="button" class="btn btn-secondary" style="padding:8px 12px;" onclick="loadStoreDropdown(true)" id="fc-store-refresh-btn" title="Reload store list from the ML API">Refresh</button>
+                        </div>
+                        <div style="margin-top:7px;font-size:.78rem;color:var(--text3);">
+                            Selected: <strong id="fc-store-display" style="color:var(--accent);">—</strong>
+                            <span id="fc-store-count" style="margin-left:6px;"></span>
+                            <input type="hidden" id="fc-store-id" value="" />
+                        </div>
+                    </div>
+                    <!-- Period Tabs — same label-left/buttons-right bar design as the Sales
+         page's Summary Period toggle (no card wrapper), for visual consistency. -->
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+                        <span style="font-weight:700;font-size:.88rem;color:var(--text2);">Forecast Period</span>
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                            <button type="button" class="btn btn-primary" id="fc-tab-daily" onclick="setFcPeriod('daily')">Daily</button>
+                            <button type="button" class="btn btn-secondary" id="fc-tab-weekly" onclick="setFcPeriod('weekly')">Weekly</button>
+                            <button type="button" class="btn btn-secondary" id="fc-tab-monthly" onclick="setFcPeriod('monthly')">Monthly</button>
+                            <button type="button" class="btn btn-secondary" style="margin-left:8px;" onclick="runAllForecasts()" id="fc-run-btn">Run Forecast</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Cards -->
+                <div class="grid-4" style="margin-bottom:20px;" id="fc-summary" style="display:none;">
+                    <div class="stat-card green">
+                        <div class="stat-label">Products Forecasted</div>
+                        <div class="stat-value" id="fc-count">—</div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-label">Total Predicted Units</div>
+                        <div class="stat-value" id="fc-total-pred">—</div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-label">Total Restock Needed</div>
+                        <div class="stat-value" id="fc-total-restock">—</div>
+                    </div>
+                    <div class="stat-card blue">
+                        <div class="stat-label">Period</div>
+                        <div class="stat-value" id="fc-period-label">Daily</div>
+                    </div>
+                </div>
+
+                <!-- Single Product Quick Forecast -->
+                <div class="card" style="margin-bottom:20px;">
+                    <div class="card-title">Quick Single Forecast</div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr 1fr auto;gap:10px;align-items:end;flex-wrap:wrap;" class="dash-layout">
+                        <div class="form-group" style="margin:0;position:relative;">
+                            <label class="form-label">Product Name</label>
+                            <input type="text" class="form-input" id="fc-product" placeholder="e.g. Hotdog on Stick" autocomplete="off" oninput="onFcProductInput()" onfocus="onFcProductInput()" onkeydown="dropdownKeyNav(event,'fc-product-dropdown')" />
+                            <div id="fc-product-dropdown" class="cat-dropdown"></div>
+                        </div>
+                        <div class="form-group" style="margin:0;position:relative;">
+                            <label class="form-label">Category</label>
+                            <input type="text" class="form-input" id="fc-category" placeholder="e.g. Hot Snacks" autocomplete="off" oninput="onFcCategoryInput()" onfocus="onFcCategoryInput()" onkeydown="dropdownKeyNav(event,'fc-category-dropdown')" />
+                            <div id="fc-category-dropdown" class="cat-dropdown"></div>
+                        </div>
+                        <div class="form-group" style="margin:0;">
+                            <label class="form-label">Price (₱)</label>
+                            <input type="number" class="form-input" id="fc-price" placeholder="0.00" min="0" step="0.5" />
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="runSingleForecast()" id="fc-single-btn" style="white-space:nowrap;">Forecast</button>
+                    </div>
+                    <div id="fc-single-result" style="display:none;margin-top:16px;">
+                        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;" class="dash-layout">
+                            <div class="stat-card green" style="padding:16px;">
+                                <div class="stat-label">Daily Prediction</div>
+                                <div class="stat-value" id="fc-r-daily-pred">—</div>
+                                <div class="stat-sub">Restock: <strong id="fc-r-daily-restock">—</strong> units</div>
+                            </div>
+                            <div class="stat-card orange" style="padding:16px;">
+                                <div class="stat-label">Weekly Prediction</div>
+                                <div class="stat-value" id="fc-r-weekly-pred">—</div>
+                                <div class="stat-sub">Restock: <strong id="fc-r-weekly-restock">—</strong> units</div>
+                            </div>
+                            <div class="stat-card blue" style="padding:16px;">
+                                <div class="stat-label">Monthly Prediction</div>
+                                <div class="stat-value" id="fc-r-monthly-pred">—</div>
+                                <div class="stat-sub">Restock: <strong id="fc-r-monthly-restock">—</strong> units</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- All Products Forecast Table -->
+                <div class="card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                        <div class="card-title" style="margin:0;">All Products Forecast <span id="fc-table-period-label" style="font-size:.8rem;font-weight:400;color:var(--text3);">(Daily)</span></div>
+                        <div style="display:flex;gap:8px;">
+                            <input type="text" class="form-input" id="fc-search" placeholder="Search product…" oninput="filterFcTable()" style="width:160px;padding:6px 10px;font-size:.83rem;" />
+                        </div>
+                    </div>
+                    <div id="fc-table-wrap" class="table-wrap scroll-panel" tabindex="0" aria-label="All products forecast table — scrollable up, down, left, and right">
+                        <div class="empty-state">
+                            <div class="empty-icon"><svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.6">
+                                    <path d="M23 6l-9.5 9.5-5-5L1 18" />
+                                    <polyline points="17 6 23 6 23 12" />
+                                </svg></div>
+                            <div class="empty-text">Click "Run Forecast" to generate predictions for all products</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Restock Action Panel -->
+                <div id="fc-restock-panel" style="display:none;margin-top:20px;">
+                    <div class="card">
+                        <div class="card-title">Restock Recommendations</div>
+                        <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Products where predicted demand exceeds current store stock.</p>
+                        <div id="fc-restock-list"></div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+    <?php endif; ?>
+
+    <!-- ══════════════════════════════════════════
      SETTINGS PAGE
 ══════════════════════════════════════════ -->
-        <?php if ($page === 'settings'): ?>
-            <main class="page">
-                <div class="container" style="max-width:680px;">
-                    <div class="page-header">
-                        <h1 class="page-title">Store <span>Settings</span></h1>
-                        <p class="page-sub">Configure your store</p>
+    <?php if ($page === 'settings'): ?>
+        <main class="page">
+            <div class="container" style="max-width:680px;">
+                <div class="page-header">
+                    <h1 class="page-title">Store <span>Settings</span></h1>
+                    <p class="page-sub">Configure your store</p>
+                </div>
+
+
+
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('shop-info-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>Shop Information</span><span class="collapse-chevron">▾</span>
                     </div>
-
-
-
-                    <div class="card" style="margin-bottom:16px;">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('shop-info-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>Shop Information</span><span class="collapse-chevron">▾</span>
-                        </div>
-                        <div id="shop-info-wrap" class="collapse-body" style="display:none;">
-                            <!-- Shop logo — shown on the Login page, the nav bar, and as the
+                    <div id="shop-info-wrap" class="collapse-body" style="display:none;">
+                        <!-- Shop logo — shown on the Login page, the nav bar, and as the
            browser tab favicon once uploaded. -->
-                            <div class="form-group">
-                                <label class="form-label">Shop Logo</label>
-                                <div style="display:flex;align-items:center;gap:12px;">
-                                    <div id="shop-logo-preview-wrap" style="width:64px;height:64px;border-radius:12px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;background:var(--surface2);">
-                                        <img id="shop-logo-preview" src="" alt="" style="width:100%;height:100%;object-fit:contain;display:none;" />
-                                        <span id="shop-logo-placeholder" style="font-size:.7rem;color:var(--text3);text-align:center;">No logo</span>
-                                    </div>
-                                    <div style="display:flex;flex-direction:column;gap:6px;">
-                                        <input type="file" id="shop-logo-file-inp" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onShopLogoFileChosen(this)" />
-                                        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('shop-logo-file-inp').click()">Upload Logo</button>
-                                        <button type="button" class="btn btn-danger btn-sm" id="shop-logo-remove-btn" onclick="removeShopLogo()" style="display:none;">Remove Logo</button>
-                                    </div>
+                        <div class="form-group">
+                            <label class="form-label">Shop Logo</label>
+                            <div style="display:flex;align-items:center;gap:12px;">
+                                <div id="shop-logo-preview-wrap" style="width:64px;height:64px;border-radius:12px;border:1.5px dashed var(--border);display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;background:var(--surface2);">
+                                    <img id="shop-logo-preview" src="" alt="" style="width:100%;height:100%;object-fit:contain;display:none;" />
+                                    <span id="shop-logo-placeholder" style="font-size:.7rem;color:var(--text3);text-align:center;">No logo</span>
                                 </div>
-                                <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">JPG, PNG, WEBP, or GIF — up to 5MB. You'll be able to crop it to a square next. (An animated GIF will flatten to a static image once cropped.)</div>
+                                <div style="display:flex;flex-direction:column;gap:6px;">
+                                    <input type="file" id="shop-logo-file-inp" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none;" onchange="onShopLogoFileChosen(this)" />
+                                    <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('shop-logo-file-inp').click()">Upload Logo</button>
+                                    <button type="button" class="btn btn-danger btn-sm" id="shop-logo-remove-btn" onclick="removeShopLogo()" style="display:none;">Remove Logo</button>
+                                </div>
                             </div>
+                            <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">JPG, PNG, WEBP, or GIF — up to 5MB. You'll be able to crop it to a square next. (An animated GIF will flatten to a static image once cropped.)</div>
+                        </div>
 
-                            <!-- CROP LOGO MODAL — opens right after a file is chosen, before it's
+                        <!-- CROP LOGO MODAL — opens right after a file is chosen, before it's
            ever uploaded, so the shop logo always ends up a clean square
            instead of whatever aspect ratio the original photo happened to
            be. Built with a plain <canvas> (drag to pan, slider to zoom) so
            no extra library/CDN dependency is needed. -->
-                            <div class="modal-overlay" id="crop-logo-modal">
-                                <div class="modal" style="max-width:360px;">
-                                    <div class="modal-header"><span class="modal-title">Crop Logo</span><button class="modal-close" onclick="cancelLogoCrop()">✕</button></div>
-                                    <p style="font-size:.8rem;color:var(--text3);margin-bottom:10px;">Drag the image to reposition it, and use the slider to zoom. The frame shown is exactly what will be used as your logo.</p>
-                                    <!-- Frame shape — some logos are already circular artwork (like a
+                        <div class="modal-overlay" id="crop-logo-modal">
+                            <div class="modal" style="max-width:360px;">
+                                <div class="modal-header"><span class="modal-title">Crop Logo</span><button class="modal-close" onclick="cancelLogoCrop()">✕</button></div>
+                                <p style="font-size:.8rem;color:var(--text3);margin-bottom:10px;">Drag the image to reposition it, and use the slider to zoom. The frame shown is exactly what will be used as your logo.</p>
+                                <!-- Frame shape — some logos are already circular artwork (like a
                coin/badge design), so cropping them into a square leaves
                awkward corner background showing; Circle exports with
                transparent corners instead. -->
-                                    <div style="display:flex;gap:8px;margin-bottom:10px;">
-                                        <button type="button" class="btn btn-secondary btn-sm" id="crop-shape-square" style="flex:1;" onclick="setCropShape('square')">Square</button>
-                                        <button type="button" class="btn btn-secondary btn-sm" id="crop-shape-circle" style="flex:1;" onclick="setCropShape('circle')">Circle</button>
-                                    </div>
-                                    <div id="crop-frame-wrap" style="width:280px;height:280px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--accent);touch-action:none;background:#1a1a1a;">
-                                        <canvas id="crop-canvas" width="280" height="280" style="display:block;cursor:grab;touch-action:none;"></canvas>
-                                    </div>
-                                    <div style="display:flex;align-items:center;gap:10px;margin-top:14px;">
-                                        <span style="font-size:.95rem;display:inline-flex;align-items:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-                                        <input type="range" id="crop-zoom-slider" min="1" max="3" step="0.01" value="1" style="flex:1;" oninput="onCropZoomChange()" />
-                                    </div>
-                                    <div style="display:flex;gap:8px;margin-top:16px;">
-                                        <button type="button" class="btn btn-secondary" style="flex:1;" onclick="cancelLogoCrop()">Cancel</button>
-                                        <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyLogoCrop()">Apply &amp; Upload</button>
-                                    </div>
+                                <div style="display:flex;gap:8px;margin-bottom:10px;">
+                                    <button type="button" class="btn btn-secondary btn-sm" id="crop-shape-square" style="flex:1;" onclick="setCropShape('square')">Square</button>
+                                    <button type="button" class="btn btn-secondary btn-sm" id="crop-shape-circle" style="flex:1;" onclick="setCropShape('circle')">Circle</button>
+                                </div>
+                                <div id="crop-frame-wrap" style="width:280px;height:280px;margin:0 auto;border-radius:14px;overflow:hidden;border:2px solid var(--accent);touch-action:none;background:#1a1a1a;">
+                                    <canvas id="crop-canvas" width="280" height="280" style="display:block;cursor:grab;touch-action:none;"></canvas>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:10px;margin-top:14px;">
+                                    <span style="font-size:.95rem;display:inline-flex;align-items:center;"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                            <circle cx="11" cy="11" r="8" />
+                                            <line x1="21" y1="21" x2="16.65" y2="16.65" />
+                                        </svg></span>
+                                    <input type="range" id="crop-zoom-slider" min="1" max="3" step="0.01" value="1" style="flex:1;" oninput="onCropZoomChange()" />
+                                </div>
+                                <div style="display:flex;gap:8px;margin-top:16px;">
+                                    <button type="button" class="btn btn-secondary" style="flex:1;" onclick="cancelLogoCrop()">Cancel</button>
+                                    <button type="button" class="btn btn-primary" style="flex:1;" onclick="applyLogoCrop()">Apply &amp; Upload</button>
                                 </div>
                             </div>
-                            <div class="form-group"><label class="form-label">Shop Name</label><input type="text" class="form-input" id="shop-name-inp" placeholder="ProCast" /></div>
-                            <div class="form-group"><label class="form-label">Currency Symbol</label><input type="text" class="form-input" id="currency-inp" placeholder="₱" maxlength="5" /></div>
-                            <!-- New: printed on the redesigned receipt header (Section 1 of the BIR-style
-           template) — all optional, the receipt simply skips a line if left blank. -->
-                            <div class="form-group"><label class="form-label">Store Address <span style="color:var(--text3);font-weight:400;">(printed on receipts)</span></label><input type="text" class="form-input" id="shop-address-inp" placeholder="123 Business Road, City, Province" /></div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                                <div class="form-group"><label class="form-label">TIN <span style="color:var(--text3);font-weight:400;">(optional)</span></label><input type="text" class="form-input" id="shop-tin-inp" placeholder="000-000-000-000" /></div>
-                                <div class="form-group"><label class="form-label">Terminal ID</label><input type="text" class="form-input" id="terminal-id-inp" placeholder="POS-01" /></div>
-                            </div>
-                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-                                <div class="form-group"><label class="form-label">VAT (%)</label><input type="number" class="form-input" id="vat-rate-inp" min="0" max="100" step="0.01" placeholder="0" /></div>
-                                <div class="form-group"><label class="form-label">Tax (%)</label><input type="number" class="form-input" id="tax-rate-inp" min="0" max="100" step="0.01" placeholder="0" /></div>
-                            </div>
-                            <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
                         </div>
+                        <div class="form-group"><label class="form-label">Shop Name</label><input type="text" class="form-input" id="shop-name-inp" placeholder="ProCast" /></div>
+                        <div class="form-group"><label class="form-label">Currency Symbol</label><input type="text" class="form-input" id="currency-inp" placeholder="₱" maxlength="5" /></div>
+                        <!-- New: printed on the redesigned receipt header (Section 1 of the BIR-style
+           template) — all optional, the receipt simply skips a line if left blank. -->
+                        <div class="form-group"><label class="form-label">Store Address <span style="color:var(--text3);font-weight:400;">(printed on receipts)</span></label><input type="text" class="form-input" id="shop-address-inp" placeholder="123 Business Road, City, Province" /></div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group"><label class="form-label">TIN <span style="color:var(--text3);font-weight:400;">(optional)</span></label><input type="text" class="form-input" id="shop-tin-inp" placeholder="000-000-000-000" /></div>
+                            <div class="form-group"><label class="form-label">Terminal ID</label><input type="text" class="form-input" id="terminal-id-inp" placeholder="POS-01" /></div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+                            <div class="form-group"><label class="form-label">VAT (%)</label><input type="number" class="form-input" id="vat-rate-inp" min="0" max="100" step="0.01" placeholder="0" /></div>
+                            <div class="form-group"><label class="form-label">Tax (%)</label><input type="number" class="form-input" id="tax-rate-inp" min="0" max="100" step="0.01" placeholder="0" /></div>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveSettings()">Save Settings</button>
                     </div>
+                </div>
 
-                    <!-- (Cloud Image Storage settings removed — Supabase Storage via
+                <!-- (Cloud Image Storage settings removed — Supabase Storage via
        SUPABASE_URL/SUPABASE_SERVICE_KEY env vars remains the automatic,
        zero-config cloud image path; see cloudUploadImage() in the backend.) -->
 
-                    <!-- ── SYSTEM THEME ── Background, Surface, Text, and Accent colors
+                <!-- ── SYSTEM THEME ── Background, Surface, Text, and Accent colors
        (every other color the app uses — borders, muted text, hover shades —
        is derived automatically from these 4, see applyCustomThemeVars()),
        plus font and text size. Live-previews instantly as you pick; Save
        Theme makes it stick (stored per-browser, same as the existing
        Light/Dark toggle). Open to every role, not just the owner — it's a
        personal display preference, not a store-wide/security setting. -->
-                    <!-- ── SYSTEM THEME (Unified Theme Mode, Presets & Custom Palette) ── -->
-                    <div class="card" style="margin-bottom:16px;">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('system-theme-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>System Theme</span><span class="collapse-chevron">▾</span>
-                        </div>
-                        <div id="system-theme-wrap" class="collapse-body" style="display:none;">
-                            <p style="font-size:.78rem;color:var(--text2);margin-bottom:14px;">Select your display mode, pick from curated palette presets, or customize background, surfaces, font, and text size. Changes save directly to this browser.</p>
+                <!-- ── SYSTEM THEME (Unified Theme Mode, Presets & Custom Palette) ── -->
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('system-theme-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>System Theme</span><span class="collapse-chevron">▾</span>
+                    </div>
+                    <div id="system-theme-wrap" class="collapse-body" style="display:none;">
+                        <p style="font-size:.78rem;color:var(--text2);margin-bottom:14px;">Select your display mode, pick from curated palette presets, or customize background, surfaces, font, and text size. Changes save directly to this browser.</p>
 
-                            <!-- 1. COLOR MODE SELECTOR (Segmented Buttons, Clean SVGs) -->
-                            <div style="margin-bottom:16px;">
-                                <label class="form-label" style="margin-bottom:6px;">Display Mode</label>
-                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;" id="theme-mode-group">
-                                    <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-system" onclick="setThemeMode('system', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                                        <span>System</span>
-                                    </button>
-                                    <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-light" onclick="setThemeMode('light', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
-                                        <span>Light</span>
-                                    </button>
-                                    <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-dark" onclick="setThemeMode('dark', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
-                                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-                                        <span>Dark</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- 2. CURATED PRESETS -->
-                            <div style="margin-bottom:16px;">
-                                <label class="form-label" style="margin-bottom:6px;">Theme Presets</label>
-                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('white')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
-                                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff;border:1px solid #cbd5e1;flex-shrink:0;"></span> <span>Clean White</span>
-                                    </button>
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('midnight')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
-                                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0a1628;border:1px solid #334155;flex-shrink:0;"></span> <span>Midnight Navy</span>
-                                    </button>
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('emerald')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
-                                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#10b981;flex-shrink:0;"></span> <span>Emerald Forest</span>
-                                    </button>
-                                    <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('sapphire')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
-                                        <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#3b82f6;flex-shrink:0;"></span> <span>Royal Sapphire</span>
-                                    </button>
-                                </div>
-                            </div>
-
-                            <!-- 3. CUSTOM COLOR PICKERS -->
-                            <div style="margin-bottom:14px;">
-                                <label class="form-label" style="margin-bottom:6px;">Custom Colors</label>
-                                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;">
-                                    <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Background</label><input type="color" class="form-input" id="theme-bg-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
-                                    <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Surface</label><input type="color" class="form-input" id="theme-surface-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
-                                    <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Text</label><input type="color" class="form-input" id="theme-text-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
-                                    <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Accent</label><input type="color" class="form-input" id="theme-accent-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
-                                </div>
-                            </div>
-
-                            <!-- 4. TYPOGRAPHY & TEXT SIZE -->
-                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;">
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label class="form-label">Font</label>
-                                    <select class="form-input" id="theme-font-inp" onchange="previewSystemTheme()" style="min-height:38px;">
-                                        <option value="'Inter', sans-serif">Inter (Default)</option>
-                                        <option value="'Poppins', sans-serif">Poppins</option>
-                                        <option value="'Sora', sans-serif">Sora</option>
-                                        <option value="'Roboto', Arial, sans-serif">Roboto</option>
-                                        <option value="Georgia, 'Times New Roman', serif">Georgia (Serif)</option>
-                                        <option value="'Courier New', monospace">Courier New (Monospace)</option>
-                                    </select>
-                                </div>
-                                <div class="form-group" style="margin-bottom:0;">
-                                    <label class="form-label">Text Size</label>
-                                    <select class="form-input" id="theme-fontsize-inp" onchange="previewSystemTheme()" style="min-height:38px;">
-                                        <option value="87.5">Small (87.5%)</option>
-                                        <option value="100">Medium (100% Default)</option>
-                                        <option value="112.5">Large (112.5%)</option>
-                                        <option value="125">Extra Large (125%)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- 5. ACTIONS -->
-                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-                                <button type="button" class="btn btn-primary" style="flex:1;min-width:130px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="saveSystemTheme()">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
-                                    <span>Save Theme</span>
+                        <!-- 1. COLOR MODE SELECTOR (Segmented Buttons, Clean SVGs) -->
+                        <div style="margin-bottom:16px;">
+                            <label class="form-label" style="margin-bottom:6px;">Display Mode</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:8px;" id="theme-mode-group">
+                                <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-system" onclick="setThemeMode('system', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <rect x="2" y="3" width="20" height="14" rx="2" ry="2" />
+                                        <line x1="8" y1="21" x2="16" y2="21" />
+                                        <line x1="12" y1="17" x2="12" y2="21" />
+                                    </svg>
+                                    <span>System</span>
                                 </button>
-                                <button type="button" class="btn btn-secondary" style="flex:1;min-width:130px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="resetSystemTheme()">
-                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-                                    <span>Reset to Default</span>
+                                <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-light" onclick="setThemeMode('light', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <circle cx="12" cy="12" r="5" />
+                                        <line x1="12" y1="1" x2="12" y2="3" />
+                                        <line x1="12" y1="21" x2="12" y2="23" />
+                                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
+                                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
+                                        <line x1="1" y1="12" x2="3" y2="12" />
+                                        <line x1="21" y1="12" x2="23" y2="12" />
+                                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
+                                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
+                                    </svg>
+                                    <span>Light</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary theme-mode-btn" id="theme-mode-dark" onclick="setThemeMode('dark', true)" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:9px 10px;font-size:.82rem;min-height:42px;">
+                                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                                    </svg>
+                                    <span>Dark</span>
                                 </button>
                             </div>
                         </div>
-                    </div>
 
-                    <div class="card" style="margin-bottom:16px;">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('my-email-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>My Email</span><span class="collapse-chevron">▾</span>
-                        </div>
-                        <div id="my-email-wrap" class="collapse-body" style="display:none;">
-                            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Used for password reset links. <?= !empty($currentUser['email']) ? '' : 'No email set yet — Forgot Password won\'t work until you add one.' ?></p>
-                            <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" id="my-email" placeholder="you@example.com" value="<?= htmlspecialchars($currentUser['email'] ?? '') ?>" /></div>
-                            <button class="btn btn-primary" onclick="saveMyEmail()">Save Email</button>
-                        </div>
-                    </div>
-
-                    <div class="card" style="margin-bottom:16px;">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('change-pw-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>Change Password</span><span class="collapse-chevron">▾</span>
-                        </div>
-                        <div id="change-pw-wrap" class="collapse-body" style="display:none;">
-                            <div class="form-group"><label class="form-label">Current Password</label><div class="pw-eye-wrap"><input type="password" class="form-input" id="old-pw" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div></div>
-                            <div class="form-group"><label class="form-label">New Password</label><div class="pw-eye-wrap"><input type="password" class="form-input" id="new-pw" placeholder="Min 6 characters" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div></div>
-                            <button class="btn btn-primary" onclick="changePW()">Update Password</button>
-                        </div>
-                    </div>
-
-                    <?php if ($currentUser['role'] === 'owner'): ?>
-                        <div class="card" style="margin-bottom:16px;">
-                            <div class="card-title collapse-toggle" onclick="toggleCollapseCard('users-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                                <span>User Accounts</span><span class="collapse-chevron">▾</span>
-                            </div>
-                            <div id="users-wrap" class="collapse-body" style="display:none;">
-                                <div id="users-list" style="margin-bottom:14px;"></div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                    <input type="text" class="form-input" id="new-uname" placeholder="Username" />
-                                    <div class="pw-eye-wrap"><input type="password" class="form-input" id="new-upass" placeholder="Password" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div>
-                                </div>
-                                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-                                    <input type="text" class="form-input" id="new-uname-full" placeholder="Full Name" />
-                                    <select class="form-select" id="new-urole">
-                                        <option value="staff">Staff</option>
-                                        <option value="owner">Owner</option>
-                                    </select>
-                                </div>
-                                <div style="margin-bottom:8px;">
-                                    <input type="email" class="form-input" id="new-uemail" placeholder="Email (for password reset)" />
-                                </div>
-                                <button class="btn btn-primary btn-sm" onclick="addUser()">+ Add User</button>
+                        <!-- 2. CURATED PRESETS -->
+                        <div style="margin-bottom:16px;">
+                            <label class="form-label" style="margin-bottom:6px;">Theme Presets</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;">
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('white')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
+                                    <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#ffffff;border:1px solid #cbd5e1;flex-shrink:0;"></span> <span>Clean White</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('midnight')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
+                                    <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#0a1628;border:1px solid #334155;flex-shrink:0;"></span> <span>Midnight Navy</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('emerald')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
+                                    <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#10b981;flex-shrink:0;"></span> <span>Emerald Forest</span>
+                                </button>
+                                <button type="button" class="btn btn-secondary btn-sm" onclick="applyPreset('sapphire')" style="display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;min-height:38px;">
+                                    <span style="display:inline-block;width:12px;height:12px;border-radius:50%;background:#3b82f6;flex-shrink:0;"></span> <span>Royal Sapphire</span>
+                                </button>
                             </div>
                         </div>
-                    <?php endif; ?>
 
-                    <?php if ($currentUser['role'] === 'owner'): ?>
-                        <!-- CASHIER SHIFT MONITOR — owner-only, shown LAST on the page. Who's clocked
+                        <!-- 3. CUSTOM COLOR PICKERS -->
+                        <div style="margin-bottom:14px;">
+                            <label class="form-label" style="margin-bottom:6px;">Custom Colors</label>
+                            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;">
+                                <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Background</label><input type="color" class="form-input" id="theme-bg-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
+                                <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Surface</label><input type="color" class="form-input" id="theme-surface-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
+                                <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Text</label><input type="color" class="form-input" id="theme-text-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
+                                <div class="form-group" style="margin-bottom:0;"><label class="form-label" style="font-size:.72rem;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Accent</label><input type="color" class="form-input" id="theme-accent-inp" style="height:38px;padding:3px;cursor:pointer;width:100%;" oninput="previewSystemTheme()" /></div>
+                            </div>
+                        </div>
+
+                        <!-- 4. TYPOGRAPHY & TEXT SIZE -->
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-bottom:16px;">
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label class="form-label">Font</label>
+                                <select class="form-input" id="theme-font-inp" onchange="previewSystemTheme()" style="min-height:38px;">
+                                    <option value="'Inter', sans-serif">Inter (Default)</option>
+                                    <option value="'Poppins', sans-serif">Poppins</option>
+                                    <option value="'Sora', sans-serif">Sora</option>
+                                    <option value="'Roboto', Arial, sans-serif">Roboto</option>
+                                    <option value="Georgia, 'Times New Roman', serif">Georgia (Serif)</option>
+                                    <option value="'Courier New', monospace">Courier New (Monospace)</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom:0;">
+                                <label class="form-label">Text Size</label>
+                                <select class="form-input" id="theme-fontsize-inp" onchange="previewSystemTheme()" style="min-height:38px;">
+                                    <option value="87.5">Small (87.5%)</option>
+                                    <option value="100">Medium (100% Default)</option>
+                                    <option value="112.5">Large (112.5%)</option>
+                                    <option value="125">Extra Large (125%)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 5. ACTIONS -->
+                        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                            <button type="button" class="btn btn-primary" style="flex:1;min-width:130px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="saveSystemTheme()">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z" />
+                                    <polyline points="17 21 17 13 7 13 7 21" />
+                                    <polyline points="7 3 7 8 15 8" />
+                                </svg>
+                                <span>Save Theme</span>
+                            </button>
+                            <button type="button" class="btn btn-secondary" style="flex:1;min-width:130px;min-height:42px;display:flex;align-items:center;justify-content:center;gap:6px;" onclick="resetSystemTheme()">
+                                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                                    <path d="M3 3v5h5" />
+                                </svg>
+                                <span>Reset to Default</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('my-email-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>My Email</span><span class="collapse-chevron">▾</span>
+                    </div>
+                    <div id="my-email-wrap" class="collapse-body" style="display:none;">
+                        <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">Used for password reset links. <?= !empty($currentUser['email']) ? '' : 'No email set yet — Forgot Password won\'t work until you add one.' ?></p>
+                        <div class="form-group"><label class="form-label">Email Address</label><input type="email" class="form-input" id="my-email" placeholder="you@example.com" value="<?= htmlspecialchars($currentUser['email'] ?? '') ?>" /></div>
+                        <button class="btn btn-primary" onclick="saveMyEmail()">Save Email</button>
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom:16px;">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('change-pw-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>Change Password</span><span class="collapse-chevron">▾</span>
+                    </div>
+                    <div id="change-pw-wrap" class="collapse-body" style="display:none;">
+                        <div class="form-group"><label class="form-label">Current Password</label>
+                            <div class="pw-eye-wrap"><input type="password" class="form-input" id="old-pw" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div>
+                        </div>
+                        <div class="form-group"><label class="form-label">New Password</label>
+                            <div class="pw-eye-wrap"><input type="password" class="form-input" id="new-pw" placeholder="Min 6 characters" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div>
+                        </div>
+                        <button class="btn btn-primary" onclick="changePW()">Update Password</button>
+                    </div>
+                </div>
+
+                <?php if ($currentUser['role'] === 'owner'): ?>
+                    <div class="card" style="margin-bottom:16px;">
+                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('users-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                            <span>User Accounts</span><span class="collapse-chevron">▾</span>
+                        </div>
+                        <div id="users-wrap" class="collapse-body" style="display:none;">
+                            <div id="users-list" style="margin-bottom:14px;"></div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                                <input type="text" class="form-input" id="new-uname" placeholder="Username" />
+                                <div class="pw-eye-wrap"><input type="password" class="form-input" id="new-upass" placeholder="Password" /><button type="button" class="show-pass-btn" onclick="togglePass(this)" aria-label="Show password">👁️</button></div>
+                            </div>
+                            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
+                                <input type="text" class="form-input" id="new-uname-full" placeholder="Full Name" />
+                                <select class="form-select" id="new-urole">
+                                    <option value="staff">Staff</option>
+                                    <option value="owner">Owner</option>
+                                </select>
+                            </div>
+                            <div style="margin-bottom:8px;">
+                                <input type="email" class="form-input" id="new-uemail" placeholder="Email (for password reset)" />
+                            </div>
+                            <button class="btn btn-primary btn-sm" onclick="addUser()">+ Add User</button>
+                        </div>
+                    </div>
+                <?php endif; ?>
+
+                <?php if ($currentUser['role'] === 'owner'): ?>
+                    <!-- CASHIER SHIFT MONITOR — owner-only, shown LAST on the page. Who's clocked
        in right now, what SHOULD be in their drawer, and a shortage/overage
        track record per cashier. -->
-                        <div class="card" style="margin-bottom:16px;" id="shift-monitor-card">
-                            <div class="card-title collapse-toggle" onclick="toggleCollapseCard('shift-monitor-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                                <span>Cashier Shift Monitor</span><span class="collapse-chevron">▾</span>
-                            </div>
-                            <div id="shift-monitor-wrap" class="collapse-body" style="display:none;">
-                                <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
-                                    Live drawer status for every cashier, plus a shortage/overage track record so you can see who's consistently
-                                    accurate and who tends to run short — without walking the floor.
-                                </p>
-                                <div id="sm-active" style="margin-bottom:16px;"></div>
-                                <div id="sm-summary" style="margin-bottom:16px;"></div>
-                                <div id="sm-recent"></div>
-                            </div>
+                    <div class="card" style="margin-bottom:16px;" id="shift-monitor-card">
+                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('shift-monitor-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                            <span>Cashier Shift Monitor</span><span class="collapse-chevron">▾</span>
                         </div>
-                    <?php endif; ?>
+                        <div id="shift-monitor-wrap" class="collapse-body" style="display:none;">
+                            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
+                                Live drawer status for every cashier, plus a shortage/overage track record so you can see who's consistently
+                                accurate and who tends to run short — without walking the floor.
+                            </p>
+                            <div id="sm-active" style="margin-bottom:16px;"></div>
+                            <div id="sm-summary" style="margin-bottom:16px;"></div>
+                            <div id="sm-recent"></div>
+                        </div>
+                    </div>
+                <?php endif; ?>
 
-                    <!-- HARDWARE DIAGNOSTICS — real, run-able checks only. No cash-drawer
+                <!-- HARDWARE DIAGNOSTICS — real, run-able checks only. No cash-drawer
        trigger here: browsers have no channel to pulse a drawer's kick-out
        port (that needs a local print agent like QZ Tray, or a backend
        raw-socket ESC/POS send to a network printer — neither exists yet in
@@ -11824,132 +12159,132 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
        only reports accurately when called directly from a click (an
        automatic check on page load would nearly always read "blocked"
        regardless of the real setting). -->
-                    <div class="card" style="margin-bottom:16px;" id="hw-diagnostics-card">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('hw-diagnostics-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>Hardware Diagnostics</span><span class="collapse-chevron">▾</span>
-                        </div>
-                        <div id="hw-diagnostics-wrap" class="collapse-body" style="display:none;">
-                            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
-                                Run these after setting up a new printer, or if a cashier reports printing isn't working, to see exactly which
-                                step is failing instead of guessing.
-                            </p>
-
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
-                                <div>
-                                    <div style="font-size:.85rem;font-weight:700;">Barcode Library (JsBarcode)</div>
-                                    <div style="font-size:.72rem;color:var(--text3);">Required by both test prints below</div>
-                                </div>
-                                <span id="hw-diag-lib-status" style="font-size:.78rem;font-weight:700;">Checking…</span>
-                            </div>
-
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);">
-                                <div>
-                                    <div style="font-size:.85rem;font-weight:700;">Receipt Printer</div>
-                                    <div style="font-size:.72rem;color:var(--text3);">Prints a sample receipt through the same pipeline as a real sale</div>
-                                </div>
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="testPrintReceipt()">Test Print</button>
-                            </div>
-
-                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);">
-                                <div>
-                                    <div style="font-size:.85rem;font-weight:700;">Barcode Label Printer</div>
-                                    <div style="font-size:.72rem;color:var(--text3);">Renders + prints one scannable CODE128 test label</div>
-                                </div>
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="testPrintBarcodeLabel()">Test Print</button>
-                            </div>
-
-                            <div style="padding:11px 0;border-bottom:1px solid var(--border);">
-                                <div style="margin-bottom:8px;">
-                                    <div style="font-size:.85rem;font-weight:700;">USB / Handheld Scanner</div>
-                                    <div style="font-size:.72rem;color:var(--text3);">Click the box below, then scan any barcode — this only checks the wedge is reading correctly, no product lookup happens</div>
-                                </div>
-                                <div id="hw-diag-scanner-box" tabindex="0" style="border:1.5px dashed var(--border);border-radius:8px;padding:14px;text-align:center;font-size:.85rem;color:var(--text3);cursor:text;outline:none;">Click here, then scan a barcode…</div>
-                                <div id="hw-diag-scanner-result" style="margin-top:8px;font-size:.78rem;"></div>
-                            </div>
-
-                            <!-- Physical cash drawer & Direct Thermal Printing -->
-                            <div style="padding:11px 0;">
-                                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
-                                    <div>
-                                        <div style="font-size:.85rem;font-weight:700;">Cash Drawer &amp; Direct Thermal Printing</div>
-                                        <div style="font-size:.72rem;color:var(--text3);">Auto-detected via POS Native Print Agent (port 9100) or QZ Tray</div>
-                                    </div>
-                                </div>
-                                <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:8px;">
-                                    <input type="checkbox" id="hw-diag-drawer-enabled" /> Automatically open the drawer after a cash sale
-                                </label>
-                                <input type="text" class="form-input" id="hw-diag-drawer-printer" placeholder="Optional fallback QZ printer name (e.g. Xprinter XP-58)" style="margin-bottom:8px;" />
-                                <div style="display:flex;gap:8px;">
-                                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="saveDrawerConfig()">Save</button>
-                                    <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="openCashDrawer(false)">Test Drawer</button>
-                                </div>
-                            </div>
-
-                            <div id="hw-diag-result" style="margin-top:12px;font-size:.78rem;"></div>
-                        </div>
+                <div class="card" style="margin-bottom:16px;" id="hw-diagnostics-card">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('hw-diagnostics-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>Hardware Diagnostics</span><span class="collapse-chevron">▾</span>
                     </div>
+                    <div id="hw-diagnostics-wrap" class="collapse-body" style="display:none;">
+                        <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
+                            Run these after setting up a new printer, or if a cashier reports printing isn't working, to see exactly which
+                            step is failing instead of guessing.
+                        </p>
 
-                    <!-- ── SALES HISTORY RETENTION & CLEANUP CARD ── -->
-                    <div class="card" style="margin-bottom:16px;" id="sales-retention-card">
-                        <div class="card-title collapse-toggle" onclick="toggleCollapseCard('sales-retention-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
-                            <span>Sales History Retention &amp; Auto-Cleanup</span><span class="collapse-chevron">▾</span>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--border);">
+                            <div>
+                                <div style="font-size:.85rem;font-weight:700;">Barcode Library (JsBarcode)</div>
+                                <div style="font-size:.72rem;color:var(--text3);">Required by both test prints below</div>
+                            </div>
+                            <span id="hw-diag-lib-status" style="font-size:.78rem;font-weight:700;">Checking…</span>
                         </div>
-                        <div id="sales-retention-wrap" class="collapse-body" style="display:none;">
-                            <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
-                                Automatically cleans raw transactions older than the selected retention period to keep your database fast and lean, while preserving all historical revenue, profit, items sold, and earnings totals in monthly summaries.
-                            </p>
 
-                            <div class="form-group">
-                                <label class="form-label" for="sales-retention-select">Auto-Cleanup Retention Period</label>
-                                <select class="form-input" id="sales-retention-select" onchange="saveSalesRetentionSetting()">
-                                    <option value="7">7 Days (1 Week)</option>
-                                    <option value="15">15 Days (Half Month)</option>
-                                    <option value="30">30 Days (1 Month) — Recommended</option>
-                                    <option value="60">60 Days (2 Months)</option>
-                                    <option value="90">90 Days (3 Months)</option>
-                                    <option value="180">180 Days (6 Months)</option>
-                                    <option value="0">Keep All (Never Auto-Clean)</option>
-                                </select>
-                                <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">
-                                    Orders older than the selected retention period will be automatically summarized and cleaned daily in the background.
-                                </div>
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);">
+                            <div>
+                                <div style="font-size:.85rem;font-weight:700;">Receipt Printer</div>
+                                <div style="font-size:.72rem;color:var(--text3);">Prints a sample receipt through the same pipeline as a real sale</div>
                             </div>
-
-                            <div style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:.82rem;">
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="color:var(--text2);">Active Transactions in DB:</span>
-                                    <strong id="sales-retention-active-count" style="color:var(--text1);">Loading…</strong>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="color:var(--text2);">Transactions Older than Retention:</span>
-                                    <strong id="sales-retention-old-count" style="color:var(--amber, #E67E22);">Loading…</strong>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;">
-                                    <span style="color:var(--text2);">Historical Archived Orders:</span>
-                                    <strong id="sales-retention-archived-count" style="color:var(--green, #2D7A3A);">Loading…</strong>
-                                </div>
-                                <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:6px;margin-top:2px;">
-                                    <span style="color:var(--text3);font-size:.76rem;">Last Cleanup Run:</span>
-                                    <span id="sales-retention-last-run" style="color:var(--text3);font-size:.76rem;">Never</span>
-                                </div>
-                            </div>
-
-                            <div style="display:flex;gap:10px;align-items:center;">
-                                <button type="button" class="btn btn-secondary" id="sales-cleanup-now-btn" onclick="triggerManualSalesCleanup()" style="flex:1;">
-                                    Clean Old Transactions Now
-                                </button>
-                                <button type="button" class="btn btn-secondary btn-sm" onclick="loadSalesCleanupStatus()" title="Refresh Status">
-                                    Refresh
-                                </button>
-                            </div>
-                            <div id="sales-cleanup-result-msg" style="margin-top:10px;font-size:.78rem;display:none;"></div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="testPrintReceipt()">Test Print</button>
                         </div>
+
+                        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);">
+                            <div>
+                                <div style="font-size:.85rem;font-weight:700;">Barcode Label Printer</div>
+                                <div style="font-size:.72rem;color:var(--text3);">Renders + prints one scannable CODE128 test label</div>
+                            </div>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="testPrintBarcodeLabel()">Test Print</button>
+                        </div>
+
+                        <div style="padding:11px 0;border-bottom:1px solid var(--border);">
+                            <div style="margin-bottom:8px;">
+                                <div style="font-size:.85rem;font-weight:700;">USB / Handheld Scanner</div>
+                                <div style="font-size:.72rem;color:var(--text3);">Click the box below, then scan any barcode — this only checks the wedge is reading correctly, no product lookup happens</div>
+                            </div>
+                            <div id="hw-diag-scanner-box" tabindex="0" style="border:1.5px dashed var(--border);border-radius:8px;padding:14px;text-align:center;font-size:.85rem;color:var(--text3);cursor:text;outline:none;">Click here, then scan a barcode…</div>
+                            <div id="hw-diag-scanner-result" style="margin-top:8px;font-size:.78rem;"></div>
+                        </div>
+
+                        <!-- Physical cash drawer & Direct Thermal Printing -->
+                        <div style="padding:11px 0;">
+                            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;">
+                                <div>
+                                    <div style="font-size:.85rem;font-weight:700;">Cash Drawer &amp; Direct Thermal Printing</div>
+                                    <div style="font-size:.72rem;color:var(--text3);">Auto-detected via POS Native Print Agent (port 9100) or QZ Tray</div>
+                                </div>
+                            </div>
+                            <label style="display:flex;align-items:center;gap:8px;font-size:.82rem;margin-bottom:8px;">
+                                <input type="checkbox" id="hw-diag-drawer-enabled" /> Automatically open the drawer after a cash sale
+                            </label>
+                            <input type="text" class="form-input" id="hw-diag-drawer-printer" placeholder="Optional fallback QZ printer name (e.g. Xprinter XP-58)" style="margin-bottom:8px;" />
+                            <div style="display:flex;gap:8px;">
+                                <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="saveDrawerConfig()">Save</button>
+                                <button type="button" class="btn btn-secondary btn-sm" style="flex:1;" onclick="openCashDrawer(false)">Test Drawer</button>
+                            </div>
+                        </div>
+
+                        <div id="hw-diag-result" style="margin-top:12px;font-size:.78rem;"></div>
                     </div>
                 </div>
-            </main>
-        <?php endif; ?>
 
-        <?php if (!$isAuthPage): ?>
+                <!-- ── SALES HISTORY RETENTION & CLEANUP CARD ── -->
+                <div class="card" style="margin-bottom:16px;" id="sales-retention-card">
+                    <div class="card-title collapse-toggle" onclick="toggleCollapseCard('sales-retention-wrap', this)" style="cursor:pointer;display:flex;align-items:center;justify-content:space-between;">
+                        <span>Sales History Retention &amp; Auto-Cleanup</span><span class="collapse-chevron">▾</span>
+                    </div>
+                    <div id="sales-retention-wrap" class="collapse-body" style="display:none;">
+                        <p style="font-size:.83rem;color:var(--text2);margin-bottom:14px;">
+                            Automatically cleans raw transactions older than the selected retention period to keep your database fast and lean, while preserving all historical revenue, profit, items sold, and earnings totals in monthly summaries.
+                        </p>
+
+                        <div class="form-group">
+                            <label class="form-label" for="sales-retention-select">Auto-Cleanup Retention Period</label>
+                            <select class="form-input" id="sales-retention-select" onchange="saveSalesRetentionSetting()">
+                                <option value="7">7 Days (1 Week)</option>
+                                <option value="15">15 Days (Half Month)</option>
+                                <option value="30">30 Days (1 Month) — Recommended</option>
+                                <option value="60">60 Days (2 Months)</option>
+                                <option value="90">90 Days (3 Months)</option>
+                                <option value="180">180 Days (6 Months)</option>
+                                <option value="0">Keep All (Never Auto-Clean)</option>
+                            </select>
+                            <div style="font-size:.74rem;color:var(--text3);margin-top:4px;">
+                                Orders older than the selected retention period will be automatically summarized and cleaned daily in the background.
+                            </div>
+                        </div>
+
+                        <div style="background:var(--surface2);border-radius:10px;padding:12px 14px;margin:14px 0;display:flex;flex-direction:column;gap:8px;font-size:.82rem;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span style="color:var(--text2);">Active Transactions in DB:</span>
+                                <strong id="sales-retention-active-count" style="color:var(--text1);">Loading…</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span style="color:var(--text2);">Transactions Older than Retention:</span>
+                                <strong id="sales-retention-old-count" style="color:var(--amber, #E67E22);">Loading…</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span style="color:var(--text2);">Historical Archived Orders:</span>
+                                <strong id="sales-retention-archived-count" style="color:var(--green, #2D7A3A);">Loading…</strong>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--border);padding-top:6px;margin-top:2px;">
+                                <span style="color:var(--text3);font-size:.76rem;">Last Cleanup Run:</span>
+                                <span id="sales-retention-last-run" style="color:var(--text3);font-size:.76rem;">Never</span>
+                            </div>
+                        </div>
+
+                        <div style="display:flex;gap:10px;align-items:center;">
+                            <button type="button" class="btn btn-secondary" id="sales-cleanup-now-btn" onclick="triggerManualSalesCleanup()" style="flex:1;">
+                                Clean Old Transactions Now
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" onclick="loadSalesCleanupStatus()" title="Refresh Status">
+                                Refresh
+                            </button>
+                        </div>
+                        <div id="sales-cleanup-result-msg" style="margin-top:10px;font-size:.78rem;display:none;"></div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    <?php endif; ?>
+
+    <?php if (!$isAuthPage): ?>
         <!-- ── TOAST ── -->
         <div id="toast-wrap"></div>
 
@@ -11993,12 +12328,13 @@ $seoImage = (!empty($storeSettings['shop_logo']) && strpos($storeSettings['shop_
             const CASHIER_NAME = <?= json_encode($currentUser['full_name'] ?? '') ?>;
             const SHOW_SHIFT_LOCK_ON_LOAD = <?= $showShiftLockOnLoad ? 'true' : 'false' ?>;
 
-            const JSBARCODE_URL = 'assets/jsbarcode.all.min.js?v=<?= @filemtime(__DIR__ . '/assets/jsbarcode.all.min.js') ?: '1' ?>';
+            window.JSBARCODE_URL = 'assets/jsbarcode.all.min.js?v=<?= @filemtime(__DIR__ . '/assets/jsbarcode.all.min.js') ?: '1' ?>';
             window.__BOOT_SETTINGS = <?= json_encode(['success' => true, 'data' => $storeSettings]) ?>;
             window.__BOOT_SHIFT = <?= json_encode(['checked' => $isCashierRole, 'initialized' => !$showShiftLockOnLoad, 'role' => $currentUser['role'] ?? '']) ?>;
         </script>
+        <script defer src="assets/jsbarcode.all.min.js?v=<?= @filemtime(__DIR__ . '/assets/jsbarcode.all.min.js') ?: '1' ?>"></script>
         <script defer fetchpriority="high" src="assets/app.js?v=<?= @filemtime(__DIR__ . '/assets/app.js') ?: '1' ?>"></script>
-        <?php endif; ?>
-        </body>
+    <?php endif; ?>
+    </body>
 
 </html>
