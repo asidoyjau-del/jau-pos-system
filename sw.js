@@ -1,4 +1,4 @@
-const SHELL = 'pos-shell-v18';
+const SHELL = 'pos-shell-v19';
 const IMGS = 'pos-img-v2';
 const IMG_LIMIT = 400; // ~a few hundred photos max on the device
 const BASE = new URL('./', self.location).href;
@@ -11,9 +11,7 @@ self.addEventListener('install', e => {
         new URL('assets/icon-192-maskable.png', BASE).href,
         new URL('assets/icon-512-maskable.png', BASE).href,
         new URL('assets/default-logo.png', BASE).href,
-        new URL('assets/default-product.png', BASE).href,
-        'https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js',
-        'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js'
+        new URL('assets/default-product.png', BASE).href
     ]).catch(() => { })));
     self.skipWaiting();
 });
@@ -38,10 +36,16 @@ self.addEventListener('message', e => {
 function isImageRequest(url, req) {
     if (req.method !== 'GET') return false;
     if (url.pathname.includes('get_product_image')) return true;
-    if (url.pathname.includes('/assets/') && (url.pathname.endsWith('.png') || url.pathname.endsWith('.webp') || url.pathname.endsWith('.jpg'))) return true;
+    if (url.pathname.includes('/assets/') && (url.pathname.endsWith('.png') || url.pathname.endsWith('.webp') || url.pathname.endsWith('.jpg') || url.pathname.endsWith('.jpeg'))) return true;
     if (url.hostname.endsWith('.supabase.co') && url.pathname.includes('/storage/v1/object/public/')) return true;
     if (url.hostname.endsWith('.cloudinary.com') && url.pathname.includes('/image/upload/')) return true;
     return false;
+}
+
+function isStaticAssetRequest(url, req) {
+    if (req.method !== 'GET') return false;
+    if (url.hostname !== location.hostname) return false;
+    return url.pathname.includes('/assets/') && (url.pathname.endsWith('.css') || url.pathname.endsWith('.js'));
 }
 
 async function trimCache(cacheName, max) {
@@ -70,6 +74,25 @@ self.addEventListener('fetch', e => {
     // Never intercept auth/session transitions (login, logout, signup, forgot, reset)
     const pageParam = url.searchParams.get('page');
     if (pageParam === 'logout' || pageParam === 'login' || pageParam === 'signup' || pageParam === 'forgot' || pageParam === 'reset') {
+        return;
+    }
+
+    // ── VERSIONED STATIC ASSETS (CSS/JS under /assets/): cache-first ──
+    if (isStaticAssetRequest(url, req)) {
+        e.respondWith((async () => {
+            const cache = await caches.open(SHELL);
+            const hit = await cache.match(req);
+            if (hit) return hit;
+            try {
+                const resp = await fetch(req);
+                if (resp && resp.status === 200) {
+                    await cache.put(req, resp.clone());
+                }
+                return resp;
+            } catch (err) {
+                return hit || Response.error();
+            }
+        })());
         return;
     }
 

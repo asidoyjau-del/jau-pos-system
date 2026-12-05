@@ -3,9 +3,21 @@ FROM php:8.3-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpq-dev libcurl4-openssl-dev libpng-dev libjpeg62-turbo-dev libwebp-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp \
-    && docker-php-ext-install pdo_pgsql curl gd \
-    && a2enmod rewrite \
+    && docker-php-ext-install pdo_pgsql curl gd opcache \
+    && a2enmod rewrite deflate expires headers \
     && rm -rf /var/lib/apt/lists/*
+
+# Tune PHP OPcache and realpath cache for production single-container performance
+RUN { \
+        echo 'opcache.enable=1'; \
+        echo 'opcache.memory_consumption=128'; \
+        echo 'opcache.interned_strings_buffer=16'; \
+        echo 'opcache.max_accelerated_files=4000'; \
+        echo 'opcache.validate_timestamps=0'; \
+        echo 'opcache.save_comments=1'; \
+        echo 'realpath_cache_size=4096K'; \
+        echo 'realpath_cache_ttl=600'; \
+    } > /usr/local/etc/php/conf.d/opcache-prod.ini
 
 WORKDIR /var/www/html
 COPY . /var/www/html/
