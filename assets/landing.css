@@ -1,0 +1,382 @@
+            .lp {
+                font-family: 'Poppins', -apple-system, sans-serif;
+                position: relative;
+                background: #0a1628;
+                color: #e8eef7;
+                min-height: 100vh;
+                overflow-x: hidden;
+            }
+
+            .lp::before {
+                content: '';
+                position: absolute;
+                z-index: 0;
+                inset: 0;
+                background: linear-gradient(rgba(5, 15, 30, .58), rgba(5, 15, 30, .58)), url('pos-background.webp') center/cover;
+                opacity: .9;
+            }
+
+            .lp > *:not(.modal-overlay) {
+                position: relative;
+                z-index: 1;
+            }
+
+            .lp * {
+                box-sizing: border-box;
+            }
+
+            .lp-nav {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 20px 5%;
+                position: relative;
+                z-index: 10;
+            }
+
+            .lp-logo {
+                font-size: 1.3rem;
+                font-weight: 800;
+                color: #fff;
+                letter-spacing: .3px;
+            }
+
+            .lp-logo span {
+                color: #4da3ff;
+            }
+
+            .lp-nav-actions {
+                display: flex;
+                gap: 10px;
+            }
+
+            .lp-btn {
+                padding: 10px 22px;
+                border-radius: 10px;
+                font-weight: 700;
+                font-size: .88rem;
+                text-decoration: none;
+                display: inline-block;
+                cursor: pointer;
+                border: none;
+                transition: transform .15s, box-shadow .15s;
+            }
+
+            .lp-btn:hover {
+                transform: translateY(-1px);
+            }
+
+            .lp-btn-ghost {
+                background: rgba(255, 255, 255, .08);
+                color: #fff;
+                border: 1px solid rgba(255, 255, 255, .18);
+            }
+
+            .lp-btn-primary {
+                background: linear-gradient(135deg, #2f7ff5, #1a56c4);
+                color: #fff;
+                box-shadow: 0 6px 20px rgba(47, 127, 245, .4);
+            }
+
+            .lp-hero {
+                position: relative;
+                padding: 40px 5% 70px;
+                overflow: hidden;
+            }
+
+            .lp-hero-bg-shape {
+                position: absolute;
+                top: -10%;
+                left: -15%;
+                width: 60%;
+                height: 120%;
+                background: radial-gradient(circle, rgba(47, 127, 245, .25) 0%, transparent 70%);
+                pointer-events: none;
+            }
+
+            .lp-hero-inner {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 48px;
+                align-items: center;
+                max-width: 1200px;
+                margin: 0 auto;
+                position: relative;
+            }
+
+            .lp-eyebrow {
+                display: inline-block;
+                background: rgba(77, 163, 255, .15);
+                color: #7cb8ff;
+                border: 1px solid rgba(77, 163, 255, .3);
+                padding: 6px 14px;
+                border-radius: 99px;
+                font-size: .75rem;
+                font-weight: 700;
+                letter-spacing: .5px;
+                margin-bottom: 18px;
+            }
+
+            .lp-hero h1 {
+                font-size: 2.5rem;
+                font-weight: 800;
+                line-height: 1.15;
+                margin: 0 0 16px;
+                color: #fff;
+            }
+
+            .lp-hero h1 em {
+                font-style: normal;
+                background: linear-gradient(135deg, #4da3ff, #7cd4ff);
+                -webkit-background-clip: text;
+                background-clip: text;
+                -webkit-text-fill-color: transparent;
+            }
+
+            .lp-hero p {
+                font-size: 1.02rem;
+                color: #a8bdd6;
+                line-height: 1.65;
+                margin: 0 0 28px;
+                max-width: 480px;
+            }
+
+            .lp-hero-actions {
+                display: flex;
+                gap: 12px;
+                flex-wrap: wrap;
+            }
+
+            .lp-btn-lg {
+                padding: 14px 28px;
+                font-size: .95rem;
+                border-radius: 12px;
+            }
+
+            .lp-hero-img-wrap {
+                position: relative;
+                border-radius: 20px;
+                overflow: hidden;
+                box-shadow: 0 30px 70px rgba(0, 0, 0, .5);
+                border: 1px solid rgba(255, 255, 255, .1);
+            }
+
+            .lp-hero-img-wrap img {
+                width: 100%;
+                display: block;
+            }
+
+            .lp-section {
+                padding: 60px 5%;
+                max-width: 1200px;
+                margin: 0 auto;
+            }
+
+            .lp-section-title {
+                text-align: center;
+                margin-bottom: 44px;
+            }
+
+            .lp-section-title h2 {
+                font-size: 1.9rem;
+                font-weight: 800;
+                color: #fff;
+                margin: 0 0 10px;
+            }
+
+            .lp-section-title p {
+                color: #8ba3c2;
+                font-size: .95rem;
+                max-width: 520px;
+                margin: 0 auto;
+            }
+
+            .lp-steps {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 20px;
+            }
+
+            .lp-step {
+                background: rgba(255, 255, 255, .04);
+                border: 1px solid rgba(255, 255, 255, .08);
+                border-radius: 16px;
+                padding: 26px 20px;
+                position: relative;
+                transition: transform .2s, background .2s, border-color .2s;
+                cursor: pointer;
+                text-align: left;
+                width: 100%;
+                font-family: inherit;
+                display: block;
+            }
+
+            .lp-step:hover,
+            .lp-step:focus-visible {
+                transform: translateY(-4px);
+                background: rgba(255, 255, 255, .07);
+                border-color: rgba(77, 163, 255, .5);
+            }
+
+            .lp-step-learn {
+                margin-top: 14px;
+                font-size: .78rem;
+                font-weight: 700;
+                color: #4da3ff;
+                display: flex;
+                align-items: center;
+                gap: 4px;
+            }
+
+            .lp-step-num {
+                width: 36px;
+                height: 36px;
+                border-radius: 10px;
+                background: linear-gradient(135deg, #2f7ff5, #1a56c4);
+                color: #fff;
+                font-weight: 800;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-size: .95rem;
+                margin-bottom: 16px;
+            }
+
+            .lp-step-icon {
+                font-size: 1.8rem;
+                margin-bottom: 10px;
+            }
+
+            .lp-step h3 {
+                font-size: 1rem;
+                font-weight: 700;
+                color: #fff;
+                margin: 0 0 8px;
+            }
+
+            .lp-step p {
+                font-size: .83rem;
+                color: #8ba3c2;
+                line-height: 1.5;
+                margin: 0;
+            }
+
+            .lp-step-arrow {
+                position: absolute;
+                top: 26px;
+                right: -14px;
+                color: #3a5578;
+                font-size: 1.3rem;
+                z-index: 2;
+            }
+
+            .lp-features {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 18px;
+            }
+
+            .lp-feature {
+                background: rgba(255, 255, 255, .04);
+                border: 1px solid rgba(255, 255, 255, .08);
+                border-radius: 14px;
+                padding: 22px;
+                cursor: pointer;
+                text-align: left;
+                width: 100%;
+                font-family: inherit;
+                display: block;
+                transition: transform .2s, background .2s, border-color .2s;
+            }
+
+            .lp-feature:hover,
+            .lp-feature:focus-visible {
+                transform: translateY(-4px);
+                background: rgba(255, 255, 255, .07);
+                border-color: rgba(77, 163, 255, .5);
+            }
+
+            .lp-feature-learn {
+                margin-top: 12px;
+                font-size: .76rem;
+                font-weight: 700;
+                color: #4da3ff;
+            }
+
+            .lp-feature-icon {
+                font-size: 1.5rem;
+                margin-bottom: 10px;
+            }
+
+            .lp-feature h4 {
+                font-size: .92rem;
+                font-weight: 700;
+                color: #fff;
+                margin: 0 0 6px;
+            }
+
+            .lp-feature p {
+                font-size: .8rem;
+                color: #8ba3c2;
+                line-height: 1.5;
+                margin: 0;
+            }
+
+            .lp-cta {
+                text-align: center;
+                padding: 70px 5%;
+                background: linear-gradient(180deg, transparent, rgba(47, 127, 245, .08));
+            }
+
+            .lp-cta h2 {
+                font-size: 1.7rem;
+                font-weight: 800;
+                color: #fff;
+                margin: 0 0 12px;
+            }
+
+            .lp-cta p {
+                color: #a8bdd6;
+                margin: 0 0 26px;
+                font-size: .95rem;
+            }
+
+            .lp-footer {
+                text-align: center;
+                padding: 24px 5%;
+                color: #5a7191;
+                font-size: .78rem;
+                border-top: 1px solid rgba(255, 255, 255, .06);
+            }
+
+            @media(max-width:860px) {
+                .lp-hero-inner {
+                    grid-template-columns: 1fr;
+                }
+
+                .lp-hero h1 {
+                    font-size: 1.9rem;
+                }
+
+                .lp-steps {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .lp-features {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .lp-step-arrow {
+                    display: none;
+                }
+            }
+
+            @media(max-width:520px) {
+                .lp-steps {
+                    grid-template-columns: 1fr;
+                }
+
+                .lp-features {
+                    grid-template-columns: 1fr;
+                }
+            }
