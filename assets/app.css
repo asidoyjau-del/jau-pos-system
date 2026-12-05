@@ -10,7 +10,8 @@
             --accent: #2f7ff5;
             /* Default font — Settings → System Theme can override this via
                inline style on :root, same mechanism as the colors above. */
-            --user-font-family: 'Inter', sans-serif;\n            --user-font-scale: 1;
+            --user-font-family: 'Inter', sans-serif;
+            --user-font-scale: 1;
             /* Dark, high-contrast ink colors for text sitting on the LIGHT
                cream nav bar (both desktop .nav and mobile .mob-nav) — the
                main --text/--text2/--text3 tones above are made for the dark

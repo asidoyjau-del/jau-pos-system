@@ -163,6 +163,7 @@
 
             .lp-hero-img-wrap img {
                 width: 100%;
+                height: auto;
                 display: block;
             }
 
@@ -350,12 +351,59 @@
             }
 
             @media(max-width:860px) {
+                .lp-hero {
+                    padding: 20px 5% 50px;
+                }
+
                 .lp-hero-inner {
                     grid-template-columns: 1fr;
+                    gap: 20px;
+                }
+
+                .lp-hero-inner > div:first-child {
+                    display: contents;
+                }
+
+                .lp-hero .lp-eyebrow {
+                    order: 1;
+                    justify-self: start;
+                    margin-bottom: 0;
                 }
 
                 .lp-hero h1 {
+                    order: 2;
                     font-size: 1.9rem;
+                    margin: 0;
+                }
+
+                .lp-hero p {
+                    order: 3;
+                    margin: 0;
+                }
+
+                .lp-hero-img-wrap {
+                    order: 4;
+                }
+
+                .lp-hero-actions {
+                    order: 5;
+                    display: grid;
+                    grid-template-columns: repeat(2, minmax(0, 1fr));
+                    gap: 10px;
+                    align-items: stretch;
+                    width: 100%;
+                }
+
+                .lp-hero-actions .lp-btn-lg {
+                    padding: 12px 10px;
+                    font-size: .82rem;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    text-align: center;
+                    line-height: 1.25;
+                    min-width: 0;
+                    min-height: 44px;
                 }
 
                 .lp-steps {
@@ -372,6 +420,11 @@
             }
 
             @media(max-width:520px) {
+                .lp-hero-actions .lp-btn-lg {
+                    padding: 11px 8px;
+                    font-size: .78rem;
+                }
+
                 .lp-steps {
                     grid-template-columns: 1fr;
                 }

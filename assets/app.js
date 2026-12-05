@@ -29,7 +29,7 @@
                 if (typeof JsBarcode !== 'undefined') return Promise.resolve();
                 const src = (typeof window.JSBARCODE_URL === 'string' && window.JSBARCODE_URL)
                     ? window.JSBARCODE_URL
-                    : 'assets/jsbarcode.all.min.js';
+                    : (typeof JSBARCODE_URL === 'string' && JSBARCODE_URL ? JSBARCODE_URL : 'assets/jsbarcode.all.min.js');
                 return loadExternalScript(src);
             }
 
@@ -3486,6 +3486,9 @@
                 if (showQrBtn) showQrBtn.style.display = 'none';
                 const qrWrap = document.getElementById('qr-preview-wrap');
                 if (qrWrap) qrWrap.style.display = 'none';
+                const bcCanvas = document.getElementById('barcode-canvas');
+                if (bcCanvas) bcCanvas.dataset.barcodeValue = '';
+                ensureJsBarcodeLoaded().catch(() => {});
                 document.getElementById('p-cat-input').value = '';
                 document.getElementById('p-cat').value = '';
                 closeCatDropdown();
@@ -3702,6 +3705,9 @@
                 const removeBtn = document.getElementById('img-remove-btn');
                 const qrWrap = document.getElementById('qr-preview-wrap');
                 if (qrWrap) qrWrap.style.display = 'none';
+                const bcCanvas = document.getElementById('barcode-canvas');
+                if (bcCanvas) bcCanvas.dataset.barcodeValue = '';
+                ensureJsBarcodeLoaded().catch(() => {});
                 if (p.has_image == 1) {
                     if (preview) {
                         preview.src = prodImgUrl(p.id, p.updated_at);
@@ -6543,18 +6549,33 @@
             // generateBarcode — renders to CANVAS (not SVG) for the on-screen preview.
             // Pipeline: value → hidden SVG (JsBarcode) → svgToCanvasPng → <canvas> displayed.
             // This eliminates all mirror/flip issues because canvas pixels are always LTR.
+            let _barcodeRenderSeq = 0;
+
             function generateBarcode(value, svgId) {
                 // svgId param kept for backwards compat but we always use barcode-canvas for display
                 const wrap = document.getElementById('qr-preview-wrap');
                 const canvas = document.getElementById('barcode-canvas');
                 const hiddenSvg = document.getElementById('barcode-svg'); // off-screen, never shown
                 if (!canvas && !hiddenSvg) return;
+
+                const cleanValue = String(value ?? '').trim();
+                const seq = ++_barcodeRenderSeq;
+                if (!cleanValue) {
+                    if (canvas) {
+                        canvas.width = 0;
+                        canvas.height = 0;
+                        canvas.dataset.barcodeValue = '';
+                    }
+                    if (wrap) wrap.style.display = 'none';
+                    return;
+                }
                 if (wrap) wrap.style.display = 'block';
 
                 if (typeof JsBarcode === 'undefined') {
                     if (canvas) {
                         canvas.width = 260;
                         canvas.height = 70;
+                        canvas.dataset.barcodeValue = '';
                         const ctx = canvas.getContext('2d');
                         ctx.fillStyle = '#fff';
                         ctx.fillRect(0, 0, 260, 70);
@@ -6563,18 +6584,37 @@
                         ctx.textAlign = 'center';
                         ctx.fillText('Loading barcode…', 130, 38);
                     }
-                    ensureJsBarcodeLoaded().then(() => generateBarcode(value, svgId)).catch(() => {});
+                    ensureJsBarcodeLoaded().then(() => {
+                        if (seq === _barcodeRenderSeq) generateBarcode(cleanValue, svgId);
+                    }).catch(() => {
+                        if (canvas && seq === _barcodeRenderSeq) {
+                            canvas.width = 260;
+                            canvas.height = 50;
+                            canvas.dataset.barcodeValue = '';
+                            const ctx = canvas.getContext('2d');
+                            ctx.fillStyle = '#fff';
+                            ctx.fillRect(0, 0, 260, 50);
+                            ctx.fillStyle = '#c00';
+                            ctx.font = '11px sans-serif';
+                            ctx.textAlign = 'center';
+                            ctx.fillText('Barcode library failed to load', 130, 28);
+                        }
+                    });
                     return;
                 }
 
-                // Step 1 — Render into the hidden off-screen SVG
-                const svg = hiddenSvg || document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                // Step 1 — Render into a fresh off-screen SVG so prior attributes never leak
+                const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                tmpSvg.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;';
+                document.body.appendChild(tmpSvg);
                 try {
-                    JsBarcode(svg, value, BC_OPTS);
+                    JsBarcode(tmpSvg, cleanValue, BC_OPTS);
                 } catch (e) {
+                    document.body.removeChild(tmpSvg);
                     if (canvas) {
                         canvas.width = 260;
                         canvas.height = 50;
+                        canvas.dataset.barcodeValue = '';
                         const ctx = canvas.getContext('2d');
                         ctx.fillStyle = '#fff';
                         ctx.fillRect(0, 0, 260, 50);
@@ -6587,15 +6627,18 @@
                 }
 
                 // Step 2 — Rasterize the SVG to PNG, then paint onto the visible canvas
-                svgToCanvasPng(svg, (png) => {
-                    if (!png || !canvas) return;
+                svgToCanvasPng(tmpSvg, (png) => {
+                    if (tmpSvg.parentNode) tmpSvg.parentNode.removeChild(tmpSvg);
+                    if (!png || !canvas || seq !== _barcodeRenderSeq) return;
                     const img = new Image();
                     img.onload = () => {
+                        if (seq !== _barcodeRenderSeq) return;
                         // Display at 1× logical pixels (the PNG is already 2× from svgToCanvasPng)
                         canvas.width = Math.round(img.naturalWidth / 2);
                         canvas.height = Math.round(img.naturalHeight / 2);
                         canvas.style.width = Math.min(canvas.width, 280) + 'px';
                         canvas.style.height = Math.min(canvas.height, 90) + 'px';
+                        canvas.dataset.barcodeValue = cleanValue;
                         const ctx = canvas.getContext('2d');
                         ctx.imageSmoothingEnabled = false;
                         ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
@@ -6724,7 +6767,7 @@
                         const showQrBtn = document.getElementById('show-qr-btn');
                         if (showQrBtn) showQrBtn.style.display = '';
                         generateBarcode(bc, 'barcode-svg');
-                        onBarcodeFieldChange();
+                        onBarcodeFieldChange(true);
                     }
                 }
             }
@@ -7001,11 +7044,20 @@
             // accidentally overwrites or shares a code between two items.
             let _barcodeCheckTimer = null;
 
-            function onBarcodeFieldChange() {
+            function onBarcodeFieldChange(skipPreview = false) {
                 clearTimeout(_barcodeCheckTimer);
                 const msgEl = document.getElementById('p-barcode-check');
                 const barcode = document.getElementById('p-barcode')?.value.trim();
                 const editingId = document.getElementById('edit-id')?.value;
+                if (!skipPreview) {
+                    const wrap = document.getElementById('qr-preview-wrap');
+                    if (wrap && wrap.style.display !== 'none') {
+                        generateBarcode(barcode || '', 'barcode-svg');
+                    } else {
+                        const bcCanvas = document.getElementById('barcode-canvas');
+                        if (bcCanvas) bcCanvas.dataset.barcodeValue = '';
+                    }
+                }
                 if (!msgEl) return;
                 if (!barcode) {
                     msgEl.textContent = '';
@@ -7284,17 +7336,31 @@
                 }
             }
 
-            function downloadBarcode() {
-                // Canvas already contains the correct rasterized PNG — read it directly
-                const canvas = document.getElementById('barcode-canvas');
-                const barcode = document.getElementById('p-barcode')?.value || 'bc';
-                if (!canvas || !canvas.width) {
+            async function downloadBarcode() {
+                const barcode = (document.getElementById('p-barcode')?.value || '').trim();
+                if (!barcode) {
                     toast('Generate a barcode first', 'warning');
+                    return;
+                }
+                const canvas = document.getElementById('barcode-canvas');
+                let png = null;
+                if (canvas && canvas.width > 0 && canvas.dataset.barcodeValue === barcode) {
+                    png = canvas.toDataURL('image/png');
+                } else {
+                    const tmpCanvas = canvas || document.createElement('canvas');
+                    png = await renderBarcodeToCanvas(barcode, tmpCanvas);
+                    if (png && canvas) {
+                        canvas.dataset.barcodeValue = barcode;
+                        generateBarcode(barcode, 'barcode-svg');
+                    }
+                }
+                if (!png) {
+                    toast('Invalid barcode value', 'error');
                     return;
                 }
                 const a = document.createElement('a');
                 a.download = 'barcode_' + barcode + '.png';
-                a.href = canvas.toDataURL('image/png');
+                a.href = png;
                 a.click();
                 toast('Barcode downloaded!', 'success');
             }
@@ -7303,31 +7369,65 @@
                 downloadBarcode();
             }
 
-            function printBarcode() {
-                // Read PNG straight from the already-rasterized canvas — zero chance of mirroring
-                const canvas = document.getElementById('barcode-canvas');
-                const name = document.getElementById('p-name')?.value || 'Product';
-                const barcode = document.getElementById('p-barcode')?.value || '';
-                if (!canvas || !canvas.width || !barcode) {
+            async function printBarcode() {
+                const barcode = (document.getElementById('p-barcode')?.value || '').trim();
+                const name = (document.getElementById('p-name')?.value || '').trim() || 'Product';
+                if (!barcode) {
                     toast('No barcode to print', 'warning');
                     return;
                 }
-                const png = canvas.toDataURL('image/png');
-                const barcodeHtml =
-                    '<!DOCTYPE html><html><head><title>' + name.replace(/</g, '&lt;') + '</title>' +
-                    '<style>*{margin:0;padding:0;box-sizing:border-box;}' +
-                    'body{font-family:Arial,sans-serif;text-align:center;padding:4px;background:#fff;}' +
-                    'h3{font-size:12px;margin-bottom:2px;font-weight:700;word-break:break-word;}' +
-                    'p{font-size:10px;color:#444;margin-bottom:4px;letter-spacing:.05em;font-family:monospace;}' +
-                    'img{display:block;margin:0 auto;max-width:100%;height:auto;image-rendering:crisp-edges;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated;}' +
-                    '@media print{@page{margin:1mm 2mm;size:auto;}body{padding:2px;}}' +
-                    '</style></head><body>' +
-                    '<h3>' + name.replace(/</g, '&lt;') + '</h3>' +
-                    '<p>' + barcode.replace(/</g, '&lt;') + '</p>' +
-                    '<img src="' + png + '" alt="barcode"/>' +
-                    receiptPrintScript() +
-                    '</body></html>';
-                executeUniversalReceiptPrint(barcodeHtml);
+                const win = window.open('', '_blank');
+                if (!win) {
+                    toast('Pop-up blocked — allow pop-ups for printing', 'warning');
+                    return;
+                }
+                try {
+                    await ensureJsBarcodeLoaded();
+                } catch (e) {}
+                if (typeof JsBarcode === 'undefined') {
+                    win.close();
+                    toast('Barcode library failed to load', 'error');
+                    return;
+                }
+                const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+                tmpSvg.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;';
+                document.body.appendChild(tmpSvg);
+                try {
+                    JsBarcode(tmpSvg, barcode, BC_OPTS);
+                } catch (e) {
+                    document.body.removeChild(tmpSvg);
+                    win.close();
+                    toast('Invalid barcode value', 'error');
+                    return;
+                }
+                svgToCanvasPng(tmpSvg, (png) => {
+                    if (tmpSvg.parentNode) tmpSvg.parentNode.removeChild(tmpSvg);
+                    if (!png) {
+                        win.close();
+                        toast('Could not render barcode', 'error');
+                        return;
+                    }
+                    const wrap = document.getElementById('qr-preview-wrap');
+                    if (wrap && wrap.style.display !== 'none') {
+                        generateBarcode(barcode, 'barcode-svg');
+                    }
+                    const barcodeHtml =
+                        '<!DOCTYPE html><html><head><title>' + receiptEsc(name) + '</title>' +
+                        '<style>*{margin:0;padding:0;box-sizing:border-box;}' +
+                        'body{font-family:Arial,sans-serif;text-align:center;padding:8px;background:#fff;}' +
+                        'h3{font-size:12px;margin-bottom:2px;font-weight:700;word-break:break-word;}' +
+                        'p{font-size:10px;color:#444;margin-bottom:4px;letter-spacing:.05em;font-family:monospace;}' +
+                        'img{display:block;margin:0 auto;max-width:100%;height:auto;image-rendering:crisp-edges;image-rendering:-webkit-optimize-contrast;image-rendering:pixelated;}' +
+                        '@media print{@page{margin:1mm 2mm;size:auto;}body{padding:2px;}}' +
+                        '</style></head><body>' +
+                        '<h3>' + receiptEsc(name) + '</h3>' +
+                        '<p>' + receiptEsc(barcode) + '</p>' +
+                        '<img src="' + png + '" alt="barcode"/>' +
+                        receiptPrintScript() +
+                        '</body></html>';
+                    win.document.write(barcodeHtml);
+                    win.document.close();
+                });
             }
             // Alias
             function printQR() {
@@ -9884,55 +9984,59 @@
                 toast('QR Downloaded!', 'success');
             }
 
-            function printWhBarcode(barcode, name) {
+            async function printWhBarcode(barcode, name) {
+                barcode = String(barcode ?? '').trim();
                 if (!barcode) {
                     toast('No barcode to print', 'warning');
                     return;
                 }
-                // Render to offscreen SVG, rasterize, then print PNG — never raw SVG
+                const win = window.open('', '_blank');
+                if (!win) {
+                    toast('Pop-up blocked — allow pop-ups for printing', 'warning');
+                    return;
+                }
+                try {
+                    await ensureJsBarcodeLoaded();
+                } catch (e) {}
+                if (typeof JsBarcode === 'undefined') {
+                    win.close();
+                    toast('Barcode library failed to load', 'error');
+                    return;
+                }
                 const tmpSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
                 tmpSvg.style.cssText = 'position:absolute;left:-9999px;top:-9999px;width:300px;height:80px;';
                 document.body.appendChild(tmpSvg);
-                const ready = () => {
-                    try {
-                        JsBarcode(tmpSvg, barcode, BC_OPTS);
-                    } catch (e) {
-                        document.body.removeChild(tmpSvg);
-                        toast('Invalid barcode value', 'error');
+                try {
+                    JsBarcode(tmpSvg, barcode, BC_OPTS);
+                } catch (e) {
+                    document.body.removeChild(tmpSvg);
+                    win.close();
+                    toast('Invalid barcode value', 'error');
+                    return;
+                }
+                svgToCanvasPng(tmpSvg, (png) => {
+                    if (tmpSvg.parentNode) tmpSvg.parentNode.removeChild(tmpSvg);
+                    if (!png) {
+                        win.close();
+                        toast('Could not render barcode', 'error');
                         return;
                     }
-                    svgToCanvasPng(tmpSvg, (png) => {
-                        document.body.removeChild(tmpSvg);
-                        if (!png) {
-                            toast('Could not render barcode', 'error');
-                            return;
-                        }
-                        const win = window.open('', '_blank');
-                        if (!win) {
-                            toast('Pop-up blocked — allow pop-ups for printing', 'warning');
-                            return;
-                        }
-                        win.document.write(
-                            '<!DOCTYPE html><html><head>' +
-                            '<style>*{margin:0;padding:0;box-sizing:border-box;}' +
-                            'body{font-family:Arial,sans-serif;text-align:center;padding:20px;background:#fff;}' +
-                            'h3{font-size:13px;margin-bottom:3px;}' +
-                            'p{font-size:10px;color:#666;margin-bottom:8px;}' +
-                            'img{display:block;margin:0 auto;max-width:300px;image-rendering:crisp-edges;}' +
-                            '@media print{@page{margin:8mm;}body{padding:10px;}}' +
-                            '</style></head><body>' +
-                            '<h3>' + (name || '').replace(/</g, '&lt;') + '</h3>' +
-                            '<p>' + barcode.replace(/</g, '&lt;') + '</p>' +
-                            '<img src="' + png + '" alt="barcode"/>' +
-                            '<script>window.onload=function(){window.print();window.close();}<\/script>' +
-                            '</body></html>'
-                        );
-                        win.document.close();
-                    });
-                };
-                ensureJsBarcodeLoaded().then(ready).catch(() => {
-                    document.body.removeChild(tmpSvg);
-                    toast('Barcode library failed to load', 'error');
+                    win.document.write(
+                        '<!DOCTYPE html><html><head><title>' + receiptEsc(name || 'Barcode') + '</title>' +
+                        '<style>*{margin:0;padding:0;box-sizing:border-box;}' +
+                        'body{font-family:Arial,sans-serif;text-align:center;padding:20px;background:#fff;}' +
+                        'h3{font-size:13px;margin-bottom:3px;}' +
+                        'p{font-size:10px;color:#666;margin-bottom:8px;letter-spacing:.05em;font-family:monospace;}' +
+                        'img{display:block;margin:0 auto;max-width:300px;image-rendering:crisp-edges;}' +
+                        '@media print{@page{margin:8mm;}body{padding:10px;}}' +
+                        '</style></head><body>' +
+                        '<h3>' + receiptEsc(name || '') + '</h3>' +
+                        '<p>' + receiptEsc(barcode) + '</p>' +
+                        '<img src="' + png + '" alt="barcode"/>' +
+                        receiptPrintScript() +
+                        '</body></html>'
+                    );
+                    win.document.close();
                 });
             }
 
